@@ -402,7 +402,7 @@ void CPWindow5::pmenu2_Properties_EvMenuActive(CControl* control) {
 
         if (lxFileExists(lxString::FromUTF8(fname))) {
             CButton* button;
-            Windows[PW_WPROP]->SetName(wxT("window1"));  // must be the same as in xml
+            Windows[PW_WPROP]->SetName(lxT("window1"));  // must be the same as in xml
             Application->ACreateWindow(Windows[PW_WPROP]);
             Windows[PW_WPROP]->DestroyChilds();
             if (Windows[PW_WPROP]->LoadXMLContextAndCreateChilds(lxString::FromUTF8(fname))) {

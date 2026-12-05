@@ -144,39 +144,43 @@ void CPICSimLab::SetCpuState(const PICSimlabCPUState cs) {
 }
 
 void CPICSimLab::StartRControl(void) {
-    char line[1024];
     char fname[1024];
-    char* name;
-    char* value;
 
     int lc;
+    int ivalue;
 
-    std::string sstatus;
+    std::string name;
+    std::string value;
 
     mcurun = 1;
     mcupwr = 1;
     mcurst = 0;
 
-    snprintf(fname, 1023, "%s/picsimlab.ini", (const char*)HOME.c_str());
+    snprintf(fname, sizeof(fname), "%s/picsimlab.ini", (const char*)HOME.c_str());
 
     prefs.clear();
     if (SystemCmd(PSC_FILEEXISTS, fname)) {
         if (LoadFromFile(prefs, fname)) {
             for (lc = 0; lc < (int)prefs.size(); lc++) {
-                strncpy(line, prefs.at(lc).c_str(), 1023);
-
-                name = strtok(line, "\t= ");
-                strtok(NULL, " ");
-                value = strtok(NULL, "\"");
-                if ((name == NULL) || (value == NULL))
+                if (!SplitPrefsLine(prefs.at(lc), name, value)) {
                     continue;
-
-                if (!strcmp(name, "picsimlab_remotecp")) {
-                    sscanf(value, "%hu", &remotec_port);
                 }
 
-                if (!strcmp(name, "picsimlab_debugp")) {
-                    sscanf(value, "%hu", &debug_port);
+                if (name == "picsimlab_remotecp") {
+                    if (ParseIntPref(value, ivalue) && (ivalue > 0) && (ivalue <= (65535 - 100))) {
+                        remotec_port = ivalue;
+                    } else {
+                        printf("PICSimLab: Invalid picsimlab_remotecp \"%s\", using %hu\n", value.c_str(),
+                               remotec_port);
+                    }
+                }
+
+                if (name == "picsimlab_debugp") {
+                    if (ParseIntPref(value, ivalue) && (ivalue > 0) && (ivalue <= (65535 - 100))) {
+                        debug_port = ivalue;
+                    } else {
+                        printf("PICSimLab: Invalid picsimlab_debugp \"%s\", using %hu\n", value.c_str(), debug_port);
+                    }
                 }
             }
         }
@@ -199,8 +203,10 @@ void CPICSimLab::Set_mcudbg(int pd) {
 
     if (mcudbg) {
         JUMPSTEPS = 0;
+        NSTEPJ = NSTEP;
     } else {
         JUMPSTEPS = DEFAULTJS;
+        NSTEPJ = (JUMPSTEPS) ? (NSTEP / JUMPSTEPS) : NSTEP;
     }
 }
 
@@ -221,7 +227,7 @@ int CPICSimLab::GetDebugStatus(void) {
 }
 
 void CPICSimLab::SetDebugStatus(int dbs) {
-    debug = dbs;
+    debug = (dbs != 0) ? 1 : 0;
 }
 
 void CPICSimLab::UpdateStatus(const PICSimlabStatus field, const std::string msg) {
@@ -244,12 +250,19 @@ int CPICSimLab::CanvasCmd(const CanvasCmd_t cmd) {
 }
 
 void CPICSimLab::SetClock(const float clk, const int update) {
+    if ((!std::isfinite(clk)) || (clk < 0.001f) || (clk > 1000.0f)) {
+        printf("PICSimLab: Invalid clock value %f ignored!\n", clk);
+        return;
+    }
+
     if ((OnClockSet)) {
         (*OnClockSet)(clk, update);
     }
     NSTEP = (int)(clk * NSTEPKT);
-    NSTEPJ = NSTEP / JUMPSTEPS;
-    pboard->MSetFreq(NSTEP * NSTEPKF);
+    NSTEPJ = (JUMPSTEPS) ? (NSTEP / JUMPSTEPS) : NSTEP;
+    if (pboard) {
+        pboard->MSetFreq(NSTEP * NSTEPKF);
+    }
 }
 
 float CPICSimLab::GetClock(void) {
@@ -257,21 +270,15 @@ float CPICSimLab::GetClock(void) {
 }
 
 void CPICSimLab::SavePrefs(std::string name, std::string value) {
-    char line[1024];
-    char* pname;
-    char* pvalue;
+    std::string pname;
+    std::string pvalue;
 
     for (int lc = 0; lc < (int)prefs.size(); lc++) {
-        strncpy(line, prefs.at(lc).c_str(), 1023);
-
-        pname = strtok(line, "\t= ");
-        strtok(NULL, " ");
-        pvalue = strtok(NULL, "\"");
-
-        if ((pname == NULL) || (pvalue == NULL))
+        if (!SplitPrefsLine(prefs.at(lc), pname, pvalue)) {
             continue;
+        }
 
-        if (std::string(pname) == name) {
+        if (pname == name) {
             prefs[lc] = name + "\t= \"" + value + "\"";
 
             return;
@@ -1022,15 +1029,15 @@ int CPICSimLab::GetSimulationRun(void) {
 
 void CPICSimLab::Configure(const char* home, int use_default_board, int create, const char* lfile,
                            const int disable_debug) {
-    char line[1024];
     char fname[2048];
     char fname_[2048];
 
-    char* name;
-    char* value;
+    std::string pname;
+    std::string pvalue;
 
     int i;
     int lc;
+    int ivalue;
     int load_demo = 0;
 
     int osc_on = 0;
@@ -1056,26 +1063,41 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
         printf("PICSimLab: Load Config from file \"%s\"\n", fname);
         if (PrefsLoadFromFile(fname)) {
             for (lc = 0; lc < (int)PrefsGetLinesCount(); lc++) {
-                strncpy(line, PrefsGetLine(lc).c_str(), 1023);
-
-                name = strtok(line, "\t= ");
-                strtok(NULL, " ");
-                value = strtok(NULL, "\"");
-                if ((name == NULL) || (value == NULL))
+                if (!SplitPrefsLine(PrefsGetLine(lc), pname, pvalue)) {
                     continue;
+                }
+                std::vector<char> name_buf(pname.begin(), pname.end());
+                name_buf.push_back('\0');
+                std::vector<char> value_buf(pvalue.begin(), pvalue.end());
+                value_buf.push_back('\0');
+
+                char* name = name_buf.data();
+                char* value = value_buf.data();
 #ifndef _WIN_
-                if (!strcmp("picsimlab_lser", name))
-                    strcpy(SERIALDEVICE, value);
+                if (!strcmp("picsimlab_lser", name)) {
+                    if (!CopyPrefString(SERIALDEVICE, sizeof(SERIALDEVICE), pvalue)) {
+                        printf("PICSimLab: Serial device name too long, truncated to \"%s\"!\n", SERIALDEVICE);
+                    }
+                }
 #ifdef _USE_PICSTARTP_
-                if (!strcmp("picsimlab_lprog", name))
-                    strcpy(PROGDEVICE, value);
+                if (!strcmp("picsimlab_lprog", name)) {
+                    if (!CopyPrefString(PROGDEVICE, sizeof(PROGDEVICE), pvalue)) {
+                        printf("PICSimLab: Programmer device name too long, truncated to \"%s\"!\n", PROGDEVICE);
+                    }
+                }
 #endif
 #else
-                if (!strcmp("picsimlab_wser", name))
-                    strcpy(SERIALDEVICE, value);
+                if (!strcmp("picsimlab_wser", name)) {
+                    if (!CopyPrefString(SERIALDEVICE, sizeof(SERIALDEVICE), pvalue)) {
+                        printf("PICSimLab: Serial device name too long, truncated to \"%s\"!\n", SERIALDEVICE);
+                    }
+                }
 #ifdef _USE_PICSTARTP_
-                if (!strcmp("picsimlab_wprog", name))
-                    strcpy(PROGDEVICE, value);
+                if (!strcmp("picsimlab_wprog", name)) {
+                    if (!CopyPrefString(PROGDEVICE, sizeof(PROGDEVICE), pvalue)) {
+                        printf("PICSimLab: Programmer device name too long, truncated to \"%s\"!\n", PROGDEVICE);
+                    }
+                }
 #endif
 #endif
 
@@ -1109,73 +1131,100 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
                 if (!strcmp(name, "picsimlab_debug")) {
                     int debug_ = 0;
 #ifndef NO_DEBUG
-                    sscanf(value, "%i", &debug_);
-                    if (disable_debug) {
-                        debug_ = 0;
+                    if (ParseIntPref(pvalue, debug_)) {
+                        if (disable_debug) {
+                            debug_ = 0;
+                        }
+                        SetDebugStatus(debug_);
+                    } else {
+                        printf("PICSimLab: Invalid picsimlab_debug \"%s\" ignored!\n", pvalue.c_str());
                     }
 #endif
-                    SetDebugStatus(debug_);
                 }
 
                 if (!strcmp(name, "picsimlab_debugt")) {
                     int debug_type_;
-                    sscanf(value, "%i", &debug_type_);
-                    SetDebugType(debug_type_);
+                    if (ParseIntPref(pvalue, debug_type_)) {
+                        SetDebugType(debug_type_);
+                    } else {
+                        printf("PICSimLab: Invalid picsimlab_debugt \"%s\" ignored!\n", pvalue.c_str());
+                    }
                 }
 
                 if (!strcmp(name, "picsimlab_c_dev")) {
-                    sscanf(value, "%i", &check_for_devel);
+                    if (ParseIntPref(pvalue, ivalue)) {
+                        SetCheckForDevelVersionUpdate(ivalue != 0);
+                    } else {
+                        printf("PICSimLab: Invalid picsimlab_c_dev \"%s\" ignored!\n", pvalue.c_str());
+                    }
                 }
 
                 if (!strcmp(name, "osc_on")) {
-                    sscanf(value, "%i", &osc_on);
+                    if (ParseIntPref(pvalue, ivalue)) {
+                        osc_on = (ivalue != 0) ? 1 : 0;
+                    } else {
+                        printf("PICSimLab: Invalid osc_on \"%s\" ignored!\n", pvalue.c_str());
+                    }
                 }
 
                 if (!strcmp(name, "spare_on")) {
-                    sscanf(value, "%i", &spare_on);
+                    if (ParseIntPref(pvalue, ivalue)) {
+                        spare_on = (ivalue != 0) ? 1 : 0;
+                    } else {
+                        printf("PICSimLab: Invalid spare_on \"%s\" ignored!\n", pvalue.c_str());
+                    }
                 }
 
                 if (!strcmp(name, "picsimlab_scale")) {
                     double s;
-                    sscanf(value, "%lf", &s);
-                    SetScale(s);
-                    if (pboard) {
-                        pboard->SetScale(GetScale());
+                    if (ParseDoublePref(pvalue, s)) {
+                        SetScale(s);
+                        if (pboard) {
+                            pboard->SetScale(GetScale());
+                        }
+                        printf("PICSimLab: Window scale %5.2f \n", GetScale());
+                    } else {
+                        printf("PICSimLab: Invalid picsimlab_scale \"%s\" ignored!\n", pvalue.c_str());
                     }
-                    printf("PICSimLab: Window scale %5.2f \n", GetScale());
                 }
 
                 if (!strcmp(name, "picsimlab_dsr_reset")) {
-                    sscanf(value, "%i", &use_dsr_reset);
+                    if (ParseIntPref(pvalue, ivalue)) {
+                        use_dsr_reset = (ivalue != 0) ? 1 : 0;
+                    } else {
+                        printf("PICSimLab: Invalid picsimlab_dsr_reset \"%s\" ignored!\n", pvalue.c_str());
+                    }
                 }
 
                 if (!strcmp(name, "picsimlab_lpath")) {
-                    SetPath(std::string(value));
+                    SetPath(pvalue);
                 }
 
                 if (!strcmp(name, "picsimlab_lfile")) {
-                    SetFNAME(std::string(value));
+                    SetFNAME(pvalue);
                 }
 
                 if (!strcmp(name, "picsimlab_pw_vscodep")) {
-                    SetPWVscodePath(std::string(value));
+                    SetPWVscodePath(pvalue);
                 }
 
                 if (!strcmp(name, "picsimlab_pw_mplabxp")) {
-                    SetPWMplabxPath(std::string(value));
+                    SetPWMplabxPath(pvalue);
                 }
 
                 if (!strcmp(name, "picsimlab_lwsfn")) {
-                    if (strlen(value) > 2) {
-                        SetLastWorkspaceFileName(value);
+                    if (pvalue.length() > 2) {
+                        SetLastWorkspaceFileName(pvalue);
                     } else {
                         SetLastWorkspaceFileName("");
                     }
                 }
 
                 if (!strcmp(name, "picsimlab_ltmpdir")) {
-                    if (strlen(value) > 2) {
-                        strncpy(lastpzwtmpdir, value, 1023);
+                    if (pvalue.length() > 2) {
+                        if (!CopyPrefString(lastpzwtmpdir, sizeof(lastpzwtmpdir), pvalue)) {
+                            printf("PICSimLab: Temporary directory name too long, truncated!\n");
+                        }
                     } else {
                         lastpzwtmpdir[0] = 0;
                     }
@@ -1219,7 +1268,9 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
 
     if (lfile) {
         if (SystemCmd(PSC_FILEEXISTS, lfile)) {
-            strcpy(fname, lfile);
+            if (!CopyPrefString(fname, sizeof(fname), lfile)) {
+                printf("PICSimLab: File name too long, truncated!\n");
+            }
         } else {
             RegisterError("PICSimLab:", std::string("File Not found \n\"") + lfile + "\"\n loading default.");
             if (Instance && !HOME.compare(home)) {
@@ -1245,9 +1296,13 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
     printf("PICSimLab: Opening \"%s\"\n", fname);
 
     // change .hex to .bin
-    strncpy(fname_, fname, 2048);
-    fname_[strlen(fname_) - 3] = 0;
-    strncat(fname_, "bin", 2047);
+    if (CopyPrefString(fname_, sizeof(fname_), fname)) {
+        size_t flen = strlen(fname_);
+        if (flen > 3) {
+            fname_[flen - 3] = 0;
+            strncat(fname_, "bin", sizeof(fname_) - strlen(fname_) - 1);
+        }
+    }
 
     if (!((SystemCmd(PSC_FILEEXISTS, fname)) || (SystemCmd(PSC_FILEEXISTS, fname_)))) {
         printf("PICSimLab: File not found! Creating new empty file. \n");

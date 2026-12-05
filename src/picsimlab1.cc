@@ -1021,11 +1021,14 @@ void CPWindow1::OnReadPreferences(const char* name, const char* value, const int
     }
 
     if (!strcmp(name, "picsimlab_position")) {
-        int i, j;
-        sscanf(value, "%i,%i", &i, &j);
-        Window1.SetX(i);
-        Window1.SetY(j);
-        printf("PICSimLab: Window position x=%i y=%i\n", i, j);
+        int i = 0, j = 0;
+        if (sscanf(value, "%i,%i", &i, &j) == 2) {
+            Window1.SetX(i);
+            Window1.SetY(j);
+            printf("PICSimLab: Window position x=%i y=%i\n", i, j);
+        } else {
+            printf("PICSimLab: Invalid picsimlab_position \"%s\" ignored!\n", value);
+        }
     }
 
     if (!strcmp(name, "picsimlab_scale")) {
@@ -1054,7 +1057,7 @@ void CPWindow1::OnLoadHexFile(const std::string fname) {
         Window1.SetTitle(
             ((PICSimLab.GetInstanceNumber() > 0)
                  ? lxString::FromUTF8("PICSimLab[" + std::to_string(PICSimLab.GetInstanceNumber()) + "] - ")
-                 : lxGetTempDir(wxT("PICSimLab - "))) +
+                 : lxGetTempDir(lxT("PICSimLab - "))) +
             lxString::FromUTF8(PICSimLab.GetBoard()->GetName() + " - " + PICSimLab.GetBoard()->GetProcessorName() +
                                " - " + ((const char*)basename(lxString::FromUTF8(fname)).utf8_str())));
     else

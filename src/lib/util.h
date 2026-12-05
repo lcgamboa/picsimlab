@@ -32,6 +32,10 @@
 std::string FloatStrFormat(const char* str, const float value);
 int LoadFromFile(std::vector<std::string>& strlist, const char* fname);
 int SaveToFile(std::vector<std::string> strlist, const char* fname);
+int SplitPrefsLine(const std::string& line, std::string& name, std::string& value);
+int ParseIntPref(const std::string& text, int& value);
+int ParseDoublePref(const std::string& text, double& value);
+int CopyPrefString(char* dest, size_t size, const std::string& value);
 FILE* fopen_UTF8(const char* fname, const char* mode);
 FILE* freopen_UTF8(const char* fname, const char* mode, FILE* stream);
 std::string GetLocalFile(const std::string file);

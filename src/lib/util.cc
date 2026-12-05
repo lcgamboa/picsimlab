@@ -26,6 +26,12 @@
 #include "util.h"
 #include <string.h>
 
+#include <cerrno>
+#include <climits>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+
 #ifdef _WIN_
 #include <windows.h>
 #endif
@@ -38,22 +44,23 @@ std::string FloatStrFormat(const char* str, const float value) {
 
 static int FGetLine(FILE* file, std::string& str) {
     char line[5000];
-    line[0] = 0;
 
     if (file) {
-        fgets(line, 5000, file);
+        if (fgets(line, sizeof(line), file) == NULL) {
+            str.clear();
+            return false;
+        }
 
-        if (line[0] != 0) {
-            line[strlen(line) - 1] = '\0';
-        } else
-            line[0] = '\0';
+        size_t len = strlen(line);
+        if ((len > 0) && (line[len - 1] == '\n')) {
+            line[--len] = '\0';
+            if ((len > 0) && (line[len - 1] == '\r')) {
+                line[--len] = '\0';
+            }
+        }
 
         str = line;
-
-        if (!feof(file))
-            return true;
-        else
-            return false;
+        return true;
     } else {
         printf("fatal error in function fgetline!\n");
         exit(-1);
@@ -88,6 +95,82 @@ int SaveToFile(std::vector<std::string> strlist, const char* fname) {
         return 1;
     }
     return 0;
+}
+
+int SplitPrefsLine(const std::string& line, std::string& name, std::string& value) {
+    std::vector<char> buffer(line.begin(), line.end());
+    buffer.push_back('\0');
+
+    char* pname = strtok(buffer.data(), "\t= ");
+    strtok(NULL, " ");
+    char* pvalue = strtok(NULL, "\"");
+
+    if ((pname == NULL) || (pvalue == NULL)) {
+        return 0;
+    }
+
+    name = pname;
+    value = pvalue;
+    return 1;
+}
+
+int ParseIntPref(const std::string& text, int& value) {
+    if (text.empty()) {
+        return 0;
+    }
+
+    errno = 0;
+    char* end = NULL;
+    long v = strtol(text.c_str(), &end, 10);
+
+    if ((end == text.c_str()) || (errno == ERANGE) || (v < INT_MIN) || (v > INT_MAX)) {
+        return 0;
+    }
+
+    while ((*end == ' ') || (*end == '\t') || (*end == '\r') || (*end == '\n')) {
+        end++;
+    }
+
+    if (*end != '\0') {
+        return 0;
+    }
+
+    value = (int)v;
+    return 1;
+}
+
+int ParseDoublePref(const std::string& text, double& value) {
+    if (text.empty()) {
+        return 0;
+    }
+
+    errno = 0;
+    char* end = NULL;
+    double v = strtod(text.c_str(), &end);
+
+    if ((end == text.c_str()) || (errno == ERANGE) || (!std::isfinite(v))) {
+        return 0;
+    }
+
+    while ((*end == ' ') || (*end == '\t') || (*end == '\r') || (*end == '\n')) {
+        end++;
+    }
+
+    if (*end != '\0') {
+        return 0;
+    }
+
+    value = v;
+    return 1;
+}
+
+int CopyPrefString(char* dest, size_t size, const std::string& value) {
+    if ((dest == NULL) || (size == 0)) {
+        return 0;
+    }
+
+    int n = snprintf(dest, size, "%s", value.c_str());
+    return ((n >= 0) && ((size_t)n < size));
 }
 
 FILE* fopen_UTF8(const char* fname, const char* mode) {

@@ -352,7 +352,12 @@ void COscilloscope::ReadPreferences(char* name, char* value) {
 
     if (!strcmp(name, "osc_ch1")) {
         WindowCmd(PW_MAIN, "combo2", PWA_COMBOSETTEXT, value);
-        SetChannelPin(0, atoi(value) - 1);
+        int pin = atoi(value);
+        if ((pin >= 1) && (pin <= MAX_PIN_COUNT)) {
+            SetChannelPin(0, pin - 1);
+        } else {
+            printf("Oscilloscope: Invalid osc_ch1 \"%s\" ignored!\n", value);
+        }
     }
 
     if (!strcmp(name, "osc_scale2")) {
@@ -377,7 +382,12 @@ void COscilloscope::ReadPreferences(char* name, char* value) {
 
     if (!strcmp(name, "osc_ch2")) {
         WindowCmd(PW_MAIN, "combo3", PWA_COMBOSETTEXT, value);
-        SetChannelPin(1, atoi(value) - 1);
+        int pin = atoi(value);
+        if ((pin >= 1) && (pin <= MAX_PIN_COUNT)) {
+            SetChannelPin(1, pin - 1);
+        } else {
+            printf("Oscilloscope: Invalid osc_ch2 \"%s\" ignored!\n", value);
+        }
     }
 
     if (!strcmp(name, "osc_tscale")) {
@@ -402,19 +412,29 @@ void COscilloscope::ReadPreferences(char* name, char* value) {
     }
 
     if (!strcmp(name, "osc_position")) {
-        int i, j;
-        sscanf(value, "%i,%i", &i, &j);
-        WindowCmd(PW_MAIN, NULL, PWA_SETX, std::to_string(i).c_str());
-        WindowCmd(PW_MAIN, NULL, PWA_SETY, std::to_string(j).c_str());
+        int i = 0, j = 0;
+        if (sscanf(value, "%i,%i", &i, &j) == 2) {
+            WindowCmd(PW_MAIN, NULL, PWA_SETX, std::to_string(i).c_str());
+            WindowCmd(PW_MAIN, NULL, PWA_SETY, std::to_string(j).c_str());
+        } else {
+            printf("Oscilloscope: Invalid osc_position \"%s\" ignored!\n", value);
+        }
     }
 
     if (!strcmp(name, "osc_measures")) {
-        int measures_[5];
-        sscanf(value, "%i,%i,%i,%i,%i", &measures_[0], &measures_[1], &measures_[2], &measures_[3], &measures_[4]);
-        for (int i = 0; i < 5; i++) {
-            SetMeasure(i, measures_[i]);
+        int measures_[5] = {0, 0, 0, 0, 0};
+        if (sscanf(value, "%i,%i,%i,%i,%i", &measures_[0], &measures_[1], &measures_[2], &measures_[3],
+                   &measures_[4]) == 5) {
+            for (int i = 0; i < 5; i++) {
+                if ((measures_[i] < 0) || (measures_[i] >= MAX_MEASURES)) {
+                    measures_[i] = 0;
+                }
+                SetMeasure(i, measures_[i]);
+            }
+            SetBaseTimer();
+        } else {
+            printf("Oscilloscope: Invalid osc_measures \"%s\" ignored!\n", value);
         }
-        SetBaseTimer();
     }
 }
 
@@ -516,7 +536,12 @@ void COscilloscope::ReadPreferencesList(std::vector<std::string>& pl) {
         return;
     }
 
-    strncpy(line, (const char*)pl.at(0).c_str(), 1023);
+    if (pl.size() < 3) {
+        printf("Oscilloscope: Read preferences error! Incomplete data\n");
+        return;
+    }
+
+    snprintf(line, sizeof(line), "%s", pl.at(0).c_str());
     tokens[0] = strtok(line, ",:\n");
     for (int i = 1; i < 14; i++) {
         tokens[i] = strtok(NULL, ",:\n");
@@ -548,10 +573,15 @@ void COscilloscope::ReadPreferencesList(std::vector<std::string>& pl) {
 
     // osc_measures
     for (int i = 0; i < 5; i++) {
-        SetMeasure(i, atoi(tokens[9 + i]));
+        int measure = atoi(tokens[9 + i]);
+        if ((measure < 0) || (measure >= MAX_MEASURES)) {
+            printf("Oscilloscope: Invalid measure \"%s\" ignored!\n", tokens[9 + i]);
+            measure = 0;
+        }
+        SetMeasure(i, measure);
     }
 
-    strncpy(line, (const char*)pl.at(1).c_str(), 1023);
+    snprintf(line, sizeof(line), "%s", pl.at(1).c_str());
     tokens[0] = strtok(line, ",:\n");
     for (int i = 1; i < 10; i++) {
         tokens[i] = strtok(NULL, ",:\n");
@@ -579,9 +609,16 @@ void COscilloscope::ReadPreferencesList(std::vector<std::string>& pl) {
 
     // osc_ch1
     WindowCmd(PW_MAIN, "combo2", PWA_COMBOSETTEXT, tokens[9]);
-    SetChannelPin(0, atoi(tokens[9]) - 1);
+    {
+        int pin = atoi(tokens[9]);
+        if ((pin >= 1) && (pin <= MAX_PIN_COUNT)) {
+            SetChannelPin(0, pin - 1);
+        } else {
+            printf("Oscilloscope: Invalid osc_ch1 \"%s\" ignored!\n", tokens[9]);
+        }
+    }
 
-    strncpy(line, (const char*)pl.at(2).c_str(), 1023);
+    snprintf(line, sizeof(line), "%s", pl.at(2).c_str());
     tokens[0] = strtok(line, ",:\n");
     for (int i = 1; i < 10; i++) {
         tokens[i] = strtok(NULL, ",:\n");
@@ -608,7 +645,14 @@ void COscilloscope::ReadPreferencesList(std::vector<std::string>& pl) {
 
     // osc_ch2
     WindowCmd(PW_MAIN, "combo3", PWA_COMBOSETTEXT, tokens[9]);
-    SetChannelPin(1, atoi(tokens[9]) - 1);
+    {
+        int pin = atoi(tokens[9]);
+        if ((pin >= 1) && (pin <= MAX_PIN_COUNT)) {
+            SetChannelPin(1, pin - 1);
+        } else {
+            printf("Oscilloscope: Invalid osc_ch2 \"%s\" ignored!\n", tokens[9]);
+        }
+    }
     SetBaseTimer();
 
     // osc_stop

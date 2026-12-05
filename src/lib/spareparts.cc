@@ -363,12 +363,19 @@ bool CSpareParts::LoadConfig(std::string fname, const int disable_debug) {
         }
     }
 
-    PinsCount = pboard->MGetPinCount();
+    int pins_count = pboard->MGetPinCount();
+    if (pins_count < 0) {
+        pins_count = 0;
+    }
+    if (pins_count > IOINIT) {
+        pins_count = IOINIT;
+    }
+    PinsCount = (unsigned char)pins_count;
     Pins = (picpin*)pboard->MGetPinsValues();
 
     memset(&Pins[PinsCount], 0, sizeof(picpin) * (MAX_PIN_COUNT - PinsCount));
 
-    for (int i = PinsCount; i < (MAX_PIN_COUNT - PinsCount); i++) {
+    for (int i = PinsCount; i < MAX_PIN_COUNT; i++) {
         Pins[i].avalue = 0;
         Pins[i].lvalue = 0;
         Pins[i].pord = 0;
@@ -391,15 +398,31 @@ bool CSpareParts::LoadConfig(std::string fname, const int disable_debug) {
         partsc_ = 0;
         partsc_aup_ = 0;
 
-        if (prefs.at(0).find("version") != std::string::npos) {
+        if (!prefs.empty() && (prefs.at(0).find("version") != std::string::npos)) {
             newformat = 1;
         }
 
         for (unsigned int i = 0; i < prefs.size(); i++) {
+            int nconv;
+            name[0] = 0;
+            temp[0] = 0;
             if (newformat) {
-                sscanf(prefs.at(i).c_str(), "%255[^,],%i,%i,%i:%4095[^\r\n]", name, &x, &y, &orient, temp);
+                nconv = sscanf(prefs.at(i).c_str(), "%255[^,],%i,%i,%i:%4095[^\r\n]", name, &x, &y, &orient, temp);
+                if (nconv < 4) {
+                    printf("Spare parts: Invalid line \"%s\" ignored!\n", prefs.at(i).c_str());
+                    continue;
+                }
             } else {
-                sscanf(prefs.at(i).c_str(), "%255[^,],%i,%i:%4095[^\r\n]", name, &x, &y, temp);
+                nconv = sscanf(prefs.at(i).c_str(), "%255[^,],%i,%i:%4095[^\r\n]", name, &x, &y, temp);
+                if (nconv < 3) {
+                    printf("Spare parts: Invalid line \"%s\" ignored!\n", prefs.at(i).c_str());
+                    continue;
+                }
+            }
+
+            if (partsc_ >= MAX_PARTS) {
+                printf("Spare parts: Too many parts, ignoring the remaining ones!\n");
+                break;
             }
 
             // typo fix
@@ -416,7 +439,7 @@ bool CSpareParts::LoadConfig(std::string fname, const int disable_debug) {
             if (!strcmp(name, "scale")) {
                 sscanf(temp, "%f", &scale);
             } else if (!strcmp(name, "useAlias")) {
-                unsigned char useAlias_;
+                unsigned char useAlias_ = 0;
                 sscanf(temp, "%hhu", &useAlias_);
                 SetUseAlias(useAlias_);
                 Oscilloscope.UpdatePinList();
@@ -425,7 +448,7 @@ bool CSpareParts::LoadConfig(std::string fname, const int disable_debug) {
             } else if (!strcmp(name, "bgcolor")) {
                 bgcolor = temp;
             } else if (!strcmp(name, "position")) {
-                int w, h;
+                int w, h = 0;
                 w = orient;
                 sscanf(temp, "%i", &h);
                 if (w > 5000)
@@ -442,7 +465,7 @@ bool CSpareParts::LoadConfig(std::string fname, const int disable_debug) {
                 SpareParts.WindowCmd(PW_MAIN, "draw1", PWA_SETHEIGHT, std::to_string(h - 40).c_str());
 
             } else if (!strcmp(name, "boardp")) {
-                int w, h;
+                int w, h = 0;
                 w = orient;
                 sscanf(temp, "%i", &h);
                 PICSimLab.WindowCmd(PW_MAIN, NULL, PWA_SETX, std::to_string(x).c_str());
@@ -469,7 +492,7 @@ bool CSpareParts::LoadConfig(std::string fname, const int disable_debug) {
                 PICSimLab.SetDebugStatus(x);
                 PICSimLab.SetDebugType(y);
             } else if (!strcmp(name, "osc_on")) {
-                unsigned char osc_on;
+                unsigned char osc_on = 0;
                 sscanf(temp, "%hhu", &osc_on);
                 PICSimLab.GetBoard()->SetUseOscilloscope(osc_on);
 
@@ -604,20 +627,27 @@ void CSpareParts::Reset(void) {
 
 void CSpareParts::ReadPreferences(char* name, char* value) {
     if (!strcmp(name, "spare_position")) {
-        int x, y, w, h;
-        sscanf(value, "%i,%i,%i,%i", &x, &y, &w, &h);
-        if (w > 5000)
-            w = 5000;
-        if (h > 5000)
-            h = 5000;
+        int x = 0, y = 0, w = 0, h = 0;
+        if (sscanf(value, "%i,%i,%i,%i", &x, &y, &w, &h) == 4) {
+            if (w > 5000)
+                w = 5000;
+            if (h > 5000)
+                h = 5000;
+            if (w < 0)
+                w = 0;
+            if (h < 0)
+                h = 0;
 
-        SpareParts.WindowCmd(PW_MAIN, NULL, PWA_SETX, std::to_string(x).c_str());
-        SpareParts.WindowCmd(PW_MAIN, NULL, PWA_SETY, std::to_string(y).c_str());
-        SpareParts.WindowCmd(PW_MAIN, NULL, PWA_SETWIDTH, std::to_string(w).c_str());
-        SpareParts.WindowCmd(PW_MAIN, NULL, PWA_SETHEIGHT, std::to_string(h).c_str());
+            SpareParts.WindowCmd(PW_MAIN, NULL, PWA_SETX, std::to_string(x).c_str());
+            SpareParts.WindowCmd(PW_MAIN, NULL, PWA_SETY, std::to_string(y).c_str());
+            SpareParts.WindowCmd(PW_MAIN, NULL, PWA_SETWIDTH, std::to_string(w).c_str());
+            SpareParts.WindowCmd(PW_MAIN, NULL, PWA_SETHEIGHT, std::to_string(h).c_str());
 
-        SpareParts.WindowCmd(PW_MAIN, "draw1", PWA_SETWIDTH, std::to_string(w - 15).c_str());
-        SpareParts.WindowCmd(PW_MAIN, "draw1", PWA_SETHEIGHT, std::to_string(h - 40).c_str());
+            SpareParts.WindowCmd(PW_MAIN, "draw1", PWA_SETWIDTH, std::to_string(w - 15).c_str());
+            SpareParts.WindowCmd(PW_MAIN, "draw1", PWA_SETHEIGHT, std::to_string(h - 40).c_str());
+        } else {
+            printf("Spare parts: Invalid spare_position \"%s\" ignored!\n", value);
+        }
     }
 }
 

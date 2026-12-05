@@ -34,6 +34,7 @@
 extern char SERIALDEVICE[100];
 
 #include <atomic>
+#include <cmath>
 #include "board.h"
 #include "draw.h"
 #include "types.h"
@@ -167,7 +168,7 @@ public:
     /**
      * @brief  Set debug type (MDB or GDB)
      */
-    void SetDebugType(int dt) { debug_type = dt; };
+    void SetDebugType(int dt) { debug_type = (dt != 0) ? 1 : 0; };
 
     /**
      * @brief  Get debug status (On/Off)
@@ -242,7 +243,18 @@ public:
     int GetSimulationRun(void);
 
     double GetScale(void) { return scale; };
-    void SetScale(double s) { scale = ((int)(100 * s)) / 100.0; };
+    void SetScale(double s) {
+        if ((!std::isfinite(s)) || (s <= 0.0)) {
+            return;
+        }
+        if (s < 0.1) {
+            s = 0.1;
+        }
+        if (s > 4.0) {
+            s = 4.0;
+        }
+        scale = ((int)(100 * s)) / 100.0;
+    };
 
     int GetNeedResize(void) { return need_resize; };
     void SetNeedResize(int nr) { need_resize = nr; };
