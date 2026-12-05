@@ -407,6 +407,7 @@ int cpart_VCD_Play::LoadVCD(std::string fname) {
     int data = 0;
     char* did;
     char* value;
+    char* saveptr = NULL;
     char signal[8] = {0, 0, 0, 0, 0, 0, 0, 0};
     int signal_count = 0;
     unsigned char old_play = play;
@@ -429,7 +430,7 @@ int cpart_VCD_Play::LoadVCD(std::string fname) {
 
             if (!data)  // option read
             {
-                did = strtok(buff, " \n\r");
+                did = strtok_r(buff, " \n\r", &saveptr);
                 if (did == NULL) {
                     PICSimLab.RegisterError("VCD play", "Invalid VCD file " + fname);
                     f_vcd_name[0] = '*';
@@ -437,18 +438,18 @@ int cpart_VCD_Play::LoadVCD(std::string fname) {
                 }
                 if (!strcmp(did, "$timescale")) {
                     int itimescale;
-                    value = strtok(NULL, " ");
+                    value = strtok_r(NULL, " ", &saveptr);
                     sscanf(value, "%ips", &itimescale);
                     timescale = itimescale;
                 } else if (!strcmp(did, "$var")) {
-                    value = strtok(NULL, " ");  // wire
+                    value = strtok_r(NULL, " ", &saveptr);  // wire
                     if (strcmp(value, "wire")) {
                         PICSimLab.RegisterError("VCD play", "VCD var type [" + std::string(value) + "] not supported!");
                         f_vcd_name[0] = '*';
                         return 1;
                     }
-                    value = strtok(NULL, " ");  // 1
-                    value = strtok(NULL, " ");  // const
+                    value = strtok_r(NULL, " ", &saveptr);  // 1
+                    value = strtok_r(NULL, " ", &saveptr);  // const
                     signal[signal_count++] = value[0];
                 } else if (!strcmp(did, "$end") || (did[0] == '#')) {
                     data = 1;
@@ -478,7 +479,7 @@ int cpart_VCD_Play::LoadVCD(std::string fname) {
         while (fgets(buff, 255, fvcd)) {
             if (!data)  // option read
             {
-                did = strtok(buff, " \n\r");
+                did = strtok_r(buff, " \n\r", &saveptr);
                 if (!strcmp(did, "$end") || (did[0] == '#')) {
                     data = 1;
                 }

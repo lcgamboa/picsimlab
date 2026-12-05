@@ -214,8 +214,9 @@ void CPWindow5::pmenu2_Properties_EvMenuActive(CControl* control) {
                     char lb[21];
                     strncpy(lb, items[i].label, 20);
                     lb[19] = 0;
-                    char* lb1 = strtok(lb, ",\n");
-                    char* lb2 = strtok(NULL, ",\n");
+                    char* saveptr = NULL;
+                    char* lb1 = strtok_r(lb, ",\n", &saveptr);
+                    char* lb2 = strtok_r(NULL, ",\n", &saveptr);
 
                     sprintf(name, "label%i", i + 1);
                     label = new CLabel;

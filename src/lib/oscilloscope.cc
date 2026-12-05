@@ -528,6 +528,7 @@ std::vector<std::string> COscilloscope::WritePreferencesList(void) {
 void COscilloscope::ReadPreferencesList(std::vector<std::string>& pl) {
     char line[1024];
     char* tokens[15];
+    char* saveptr = NULL;
 
     int created = 0;
     WindowCmd(PW_MAIN, NULL, PWA_WINDOWHASCREATED, NULL, &created);
@@ -542,9 +543,9 @@ void COscilloscope::ReadPreferencesList(std::vector<std::string>& pl) {
     }
 
     snprintf(line, sizeof(line), "%s", pl.at(0).c_str());
-    tokens[0] = strtok(line, ",:\n");
+    tokens[0] = strtok_r(line, ",:\n", &saveptr);
     for (int i = 1; i < 14; i++) {
-        tokens[i] = strtok(NULL, ",:\n");
+        tokens[i] = strtok_r(NULL, ",:\n", &saveptr);
         if (tokens[i] == NULL) {
             printf("Oscilloscope: Read preferences error!\n");
             return;
@@ -582,9 +583,9 @@ void COscilloscope::ReadPreferencesList(std::vector<std::string>& pl) {
     }
 
     snprintf(line, sizeof(line), "%s", pl.at(1).c_str());
-    tokens[0] = strtok(line, ",:\n");
+    tokens[0] = strtok_r(line, ",:\n", &saveptr);
     for (int i = 1; i < 10; i++) {
-        tokens[i] = strtok(NULL, ",:\n");
+        tokens[i] = strtok_r(NULL, ",:\n", &saveptr);
         if (tokens[i] == NULL) {
             printf("Oscilloscope: Read preferences error!\n");
             return;
@@ -619,9 +620,9 @@ void COscilloscope::ReadPreferencesList(std::vector<std::string>& pl) {
     }
 
     snprintf(line, sizeof(line), "%s", pl.at(2).c_str());
-    tokens[0] = strtok(line, ",:\n");
+    tokens[0] = strtok_r(line, ",:\n", &saveptr);
     for (int i = 1; i < 10; i++) {
-        tokens[i] = strtok(NULL, ",:\n");
+        tokens[i] = strtok_r(NULL, ",:\n", &saveptr);
         if (tokens[i] == NULL) {
             printf("Oscilloscope: Read preferences error!\n");
             return;

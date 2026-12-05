@@ -583,6 +583,7 @@ void CPICSimLab::LoadWorkspace(std::string fnpzw, const int show_readme) {
     int lc;
     char* value;
     char* name;
+    char* saveptr = NULL;
 #ifdef LEGACY081
     char name_[100];
     char value_[400];
@@ -593,9 +594,9 @@ void CPICSimLab::LoadWorkspace(std::string fnpzw, const int show_readme) {
     if (LoadFromFile(prefsw, fzip)) {
         for (lc = 0; lc < (int)prefsw.size(); lc++) {
             strncpy(line, prefsw.at(lc).c_str(), 1023);
-            name = strtok(line, "\t= ");
-            strtok(NULL, " ");
-            value = strtok(NULL, "\"");
+            name = strtok_r(line, "\t= ", &saveptr);
+            strtok_r(NULL, " ", &saveptr);
+            value = strtok_r(NULL, "\"", &saveptr);
             if ((name == NULL) || (value == NULL))
                 continue;
 

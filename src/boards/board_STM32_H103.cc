@@ -934,7 +934,8 @@ void cboard_STM32_H103::board_ButtonEvent(const char* controlname, unsigned int 
                 char line[1024];
                 strncpy(buff, (const char*)cmdline.c_str(), 2047);
 
-                char* arg = strtok(buff, " \n");
+                char* saveptr = NULL;
+                char* arg = strtok_r(buff, " \n", &saveptr);
                 line[0] = 0;
 
                 while (arg) {
@@ -955,7 +956,7 @@ void cboard_STM32_H103::board_ButtonEvent(const char* controlname, unsigned int 
                             line[0] = 0;
                         }
                     }
-                    arg = strtok(NULL, " \n");
+                    arg = strtok_r(NULL, " \n", &saveptr);
 
                     if ((!arg && (line[0] == '-')) || ((arg) && (arg[0] == '-') && (line[0] == '-'))) {
                         PICSimLab.WindowCmd(wconfigId, "text1", PWA_TEXTADDLINE, line);
@@ -966,7 +967,7 @@ void cboard_STM32_H103::board_ButtonEvent(const char* controlname, unsigned int 
                 if (cmdline_extra.length()) {
                     strncpy(buff, (const char*)cmdline_extra.c_str(), 2047);
 
-                    arg = strtok(buff, " \n");
+                    arg = strtok_r(buff, " \n", &saveptr);
                     line[0] = 0;
 
                     while (arg) {
@@ -987,7 +988,7 @@ void cboard_STM32_H103::board_ButtonEvent(const char* controlname, unsigned int 
                                 line[0] = 0;
                             }
                         }
-                        arg = strtok(NULL, " \n");
+                        arg = strtok_r(NULL, " \n", &saveptr);
 
                         if ((!arg && (line[0] == '-')) || ((arg) && (arg[0] == '-') && (line[0] == '-'))) {
                             PICSimLab.WindowCmd(wconfigId, "text2", PWA_TEXTADDLINE, line);

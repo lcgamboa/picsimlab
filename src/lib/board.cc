@@ -85,6 +85,7 @@ void board::ReadInputMap(std::string fname) {
     char* shape;
     char* coords;
     char* name;
+    char* saveptr = NULL;
     char* value;
 
     int board_w = 0;
@@ -96,11 +97,11 @@ void board::ReadInputMap(std::string fname) {
 
     if (fin) {
         while (fgets(line, 256, fin)) {
-            it = strtok(line, "< =\"");
+            it = strtok_r(line, "< =\"", &saveptr);
             if (!strcmp("img", it)) {
                 do {
-                    name = strtok(NULL, "< =\"");
-                    value = strtok(NULL, "<=\"");
+                    name = strtok_r(NULL, "< =\"", &saveptr);
+                    value = strtok_r(NULL, "<=\"", &saveptr);
 
                     if (!strcmp("width", name)) {
                         sscanf(value, "%i", &board_w);
@@ -157,12 +158,12 @@ void board::ReadInputMap(std::string fname) {
                 //        printf("%s %s %s\n",name,shape,coords);
 
             } else if (!strcmp("area", it)) {
-                strtok(NULL, "< =\"");
-                shape = strtok(NULL, "< =\"");
-                strtok(NULL, "< =\"");
-                coords = strtok(NULL, "< =\"");
-                strtok(NULL, "< =\"");
-                name = strtok(NULL, "< =\"");
+                strtok_r(NULL, "< =\"", &saveptr);
+                shape = strtok_r(NULL, "< =\"", &saveptr);
+                strtok_r(NULL, "< =\"", &saveptr);
+                coords = strtok_r(NULL, "< =\"", &saveptr);
+                strtok_r(NULL, "< =\"", &saveptr);
+                name = strtok_r(NULL, "< =\"", &saveptr);
 
                 //        printf("%s %s %s\n",name,shape,coords);
                 if (((name[0] == 'I') || (name[0] == 'B')) && (name[1] == '_')) {
@@ -214,6 +215,7 @@ void board::ReadOutputMap(std::string fname) {
     char* shape;
     char* coords;
     char* name;
+    char* saveptr = NULL;
 
     int x1, y1, x2, y2, r;
 
@@ -221,14 +223,14 @@ void board::ReadOutputMap(std::string fname) {
 
     if (fin) {
         while (fgets(line, 256, fin)) {
-            it = strtok(line, "< =\"");
+            it = strtok_r(line, "< =\"", &saveptr);
             if (!strcmp("area", it)) {
-                strtok(NULL, "< =\"");
-                shape = strtok(NULL, "< =\"");
-                strtok(NULL, "< =\"");
-                coords = strtok(NULL, "< =\"");
-                strtok(NULL, "< =\"");
-                name = strtok(NULL, "< =\"");
+                strtok_r(NULL, "< =\"", &saveptr);
+                shape = strtok_r(NULL, "< =\"", &saveptr);
+                strtok_r(NULL, "< =\"", &saveptr);
+                coords = strtok_r(NULL, "< =\"", &saveptr);
+                strtok_r(NULL, "< =\"", &saveptr);
+                name = strtok_r(NULL, "< =\"", &saveptr);
 
                 //        printf("%s %s %s\n",name,shape,coords);
                 if (((name[0] == 'O') || (name[0] == 'B')) && (name[1] == '_')) {

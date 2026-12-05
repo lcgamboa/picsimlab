@@ -2727,7 +2727,8 @@ int CheckRemoteNewVersion(const int check_for_devel, char* new_version) {
     int remote_version = -1;
     int remote_date = -1;
 
-    char* ptr = strtok(MemBuffer.data, "\n");
+    char* saveptr = NULL;
+    char* ptr = strtok_r(MemBuffer.data, "\n", &saveptr);
 
     while (ptr) {
         if (ptr) {
@@ -2749,7 +2750,7 @@ int CheckRemoteNewVersion(const int check_for_devel, char* new_version) {
                 }
             }
         }
-        ptr = strtok(NULL, "\n");
+        ptr = strtok_r(NULL, "\n", &saveptr);
     }
 
     snprintf(new_version, 99, "\"%i.%i.%i %06i\"", maj, min, rev, remote_date);

@@ -923,11 +923,12 @@ void bsim_qemu::EvThreadRun(void) {
         char buff[2048];
         strncpy(buff, (const char*)cmdline_extra.c_str(), 2047);
 
-        char* arg = strtok(buff, " \n");
+        char* saveptr = NULL;
+        char* arg = strtok_r(buff, " \n", &saveptr);
 
         while (arg) {
             strcpy(argv[argc++], arg);
-            arg = strtok(NULL, " \n");
+            arg = strtok_r(NULL, " \n", &saveptr);
         }
     }
 

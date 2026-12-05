@@ -185,14 +185,15 @@ int cpart_TEXT::ReadPreferences(std::string value) {
     char text[2048 + 1024];
     char link[1024 + 1024];
     char* line;
+    char* saveptr = NULL;
 
     int ret = sscanf(value.c_str(), "%hhu,%hhu,%hhu,%[^%%]%%%[^\r\n]", &Size, &Textcolor, &Bgcolor, link, text);
 
     Lines.clear();
-    line = strtok(text, "\a\n");
+    line = strtok_r(text, "\a\n", &saveptr);
     while (line) {
         Lines.push_back(line);
-        line = strtok(NULL, "\a\n");
+        line = strtok_r(NULL, "\a\n", &saveptr);
     }
 
     if (strcmp(link, " ")) {

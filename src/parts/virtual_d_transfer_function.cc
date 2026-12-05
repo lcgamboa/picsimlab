@@ -327,6 +327,7 @@ void cpart_dtfunc::ConfigurePropertiesWindow(void) {
 void cpart_dtfunc::ReadPropertiesWindow(void) {
     char line[256];
     char* T[4];
+    char* saveptr = NULL;
 
     pins[0] = GetPWCComboSelectedPin("combo1");
     pins[1] = GetPWCComboSelectedPin("combo2");
@@ -335,10 +336,10 @@ void cpart_dtfunc::ReadPropertiesWindow(void) {
     SpareParts.WPropCmd("edit3", PWA_EDITGETTEXT, NULL, buff);
 
     strncpy(line, buff, 255);
-    T[0] = strtok(line, " ");
-    T[1] = strtok(NULL, " ");
-    T[2] = strtok(NULL, " ");
-    T[3] = strtok(NULL, " ");
+    T[0] = strtok_r(line, " ", &saveptr);
+    T[1] = strtok_r(NULL, " ", &saveptr);
+    T[2] = strtok_r(NULL, " ", &saveptr);
+    T[3] = strtok_r(NULL, " ", &saveptr);
 
     ordern = 0;
     for (int i = 0; i < 4; i++) {
@@ -353,10 +354,10 @@ void cpart_dtfunc::ReadPropertiesWindow(void) {
     SpareParts.WPropCmd("edit4", PWA_EDITGETTEXT, NULL, buff);
 
     strncpy(line, buff, 255);
-    T[0] = strtok(line, " ");
-    T[1] = strtok(NULL, " ");
-    T[2] = strtok(NULL, " ");
-    T[3] = strtok(NULL, " ");
+    T[0] = strtok_r(line, " ", &saveptr);
+    T[1] = strtok_r(NULL, " ", &saveptr);
+    T[2] = strtok_r(NULL, " ", &saveptr);
+    T[3] = strtok_r(NULL, " ", &saveptr);
 
     orderd = 0;
     for (int i = 0; i < 4; i++) {

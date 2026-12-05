@@ -101,9 +101,10 @@ int SplitPrefsLine(const std::string& line, std::string& name, std::string& valu
     std::vector<char> buffer(line.begin(), line.end());
     buffer.push_back('\0');
 
-    char* pname = strtok(buffer.data(), "\t= ");
-    strtok(NULL, " ");
-    char* pvalue = strtok(NULL, "\"");
+    char* saveptr = NULL;
+    char* pname = strtok_r(buffer.data(), "\t= ", &saveptr);
+    strtok_r(NULL, " ", &saveptr);
+    char* pvalue = strtok_r(NULL, "\"", &saveptr);
 
     if ((pname == NULL) || (pvalue == NULL)) {
         return 0;
