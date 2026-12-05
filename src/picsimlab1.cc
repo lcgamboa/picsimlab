@@ -691,7 +691,11 @@ void CPWindow1::_EvOnCreate(CControl* control) {
 
     set_signal_handler();
 
-    strncpy(home, (const char*)lxGetUserDataDir("picsimlab").utf8_str(), 1023);
+    UserDataDir = lxGetUserDataDir("picsimlab").utf8_str();
+    ExecutablePath = lxGetExecutablePath().utf8_str();
+    TempDir = lxGetTempDir("picsimlab").utf8_str();
+
+    strncpy(home, (const char*)UserDataDir.c_str(), 1023);
     PICSimLab.SetWorkspaceFileName("");
     PICSimLab.SetHomePath(home);
     PICSimLab.SetPath((const char*)lxGetCwd().utf8_str());
@@ -737,7 +741,7 @@ void CPWindow1::_EvOnCreate(CControl* control) {
     if (std::string(_SHARE_).find("http") != std::string::npos) {
         PICSimLab.SetSharePath(std::string(_SHARE_));
     } else {
-        PICSimLab.SetSharePath((const char*)(dirname(lxGetExecutablePath()) + "/" + std::string(_SHARE_)).c_str());
+        PICSimLab.SetSharePath((const char*)(dirname(ExecutablePath) + "/" + std::string(_SHARE_)).c_str());
     }
     fn.Assign(PICSimLab.GetSharePath());
     fn.MakeAbsolute();
@@ -763,7 +767,7 @@ void CPWindow1::_EvOnCreate(CControl* control) {
 #error Define the _PKG_ path is necessary
 #endif
 
-    PICSimLab.SetLibPath((const char*)(dirname(lxGetExecutablePath()) + "/" + lxString(_LIB_)).utf8_str());
+    PICSimLab.SetLibPath((const char*)(dirname(ExecutablePath) + "/" + lxString(_LIB_)).utf8_str());
     fn.Assign(PICSimLab.GetLibPath());
     fn.MakeAbsolute();
     PICSimLab.SetLibPath((const char*)(fn.GetFullPath() + "/").c_str());
@@ -1188,8 +1192,7 @@ void CPWindow1::_EvOnDestroy(CControl* control) {
 
     // redirect
     char tmpname[1200];
-    snprintf(tmpname, 1200, "%s/picsimlab_log%i-XXXXXX", (const char*)lxGetTempDir("PICSimLab").utf8_str(),
-             PICSimLab.GetInstanceNumber());
+    snprintf(tmpname, 1200, "%s/picsimlab_log%i-XXXXXX", (const char*)TempDir.c_str(), PICSimLab.GetInstanceNumber());
     close(mkstemp(tmpname));
     unlink(tmpname);
     strncat(tmpname, ".txt", 1199);
@@ -2078,7 +2081,7 @@ void CPWindow1::filedialog2_EvOnClose(int retId) {
 
 void CPWindow1::menu1_Tools_SerialTerm_EvMenuActive(CControl* control) {
     char stfname[1024];
-    snprintf(stfname, 1024, "%s/open_w_cutecom_or_gtkterm.sterm", (const char*)lxGetTempDir("PICSimLab").utf8_str());
+    snprintf(stfname, 1024, "%s/open_w_cutecom_or_gtkterm.sterm", (const char*)TempDir.c_str());
 
     if (!PICSimLab.SystemCmd(PSC_FILEEXISTS, stfname)) {
         // create one dumb file to associate whit serial terminal
@@ -2100,7 +2103,7 @@ void CPWindow1::menu1_Tools_SerialRemoteTank_EvMenuActive(CControl* control) {
     lxExecute(PICSimLab.GetSharePath() + "/../srtank.exe");
 #else
 
-    lxExecute(dirname(lxGetExecutablePath()) + "/srtank");
+    lxExecute(dirname(ExecutablePath) + "/srtank");
 #endif
 }
 
@@ -2108,7 +2111,7 @@ void CPWindow1::menu1_Tools_Esp8266ModemSimulator_EvMenuActive(CControl* control
 #ifdef _WIN_
     lxExecute(PICSimLab.GetSharePath() + "/../espmsim.exe");
 #else
-    lxExecute(dirname(lxGetExecutablePath()) + "/espmsim");
+    lxExecute(dirname(ExecutablePath) + "/espmsim");
 #endif
 }
 
@@ -2125,7 +2128,7 @@ void CPWindow1::menu1_Tools_PinViewer_EvMenuActive(CControl* control) {
 #ifdef _WIN_
     lxExecute(PICSimLab.GetSharePath() + "/../PinViewer.exe " + std::to_string(PICSimLab.GetRemotecPort()));
 #else
-    lxExecute(dirname(lxGetExecutablePath()) + "/PinViewer " + std::to_string(PICSimLab.GetRemotecPort()));
+    lxExecute(dirname(ExecutablePath) + "/PinViewer " + std::to_string(PICSimLab.GetRemotecPort()));
 #endif
 }
 
@@ -2195,13 +2198,13 @@ int CPWindow1::OnSystemCmd(const PICSimLabSystemCmd cmd, const char* Arg, void* 
             return lxDirExists(lxString::FromUTF8(Arg));
             break;
         case PSC_GETUSERDATADIR:
-            strcpy((char*)ReturnBuff, (const char*)lxGetUserDataDir(Arg).utf8_str());
+            strcpy((char*)ReturnBuff, (const char*)Window1.UserDataDir.c_str());
             break;
         case PSC_GETEXECUTABLEPATH:
-            strcpy((char*)ReturnBuff, (const char*)lxGetExecutablePath().utf8_str());
+            strcpy((char*)ReturnBuff, (const char*)Window1.ExecutablePath.c_str());
             break;
         case PSC_GETTEMPDIR:
-            strcpy((char*)ReturnBuff, (const char*)lxGetTempDir(Arg).utf8_str());
+            strcpy((char*)ReturnBuff, (const char*)Window1.TempDir.c_str());
             break;
         case PSC_REMOVEDIR:
             return lxRemoveDir(Arg);

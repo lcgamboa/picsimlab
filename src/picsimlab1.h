@@ -211,6 +211,10 @@ private:
     int need_clkupdate;
     int force_resize;
 
+    std::string UserDataDir;
+    std::string ExecutablePath;
+    std::string TempDir;
+
     CThread thread1;  // main simulation
     CThread thread2;  // rcontrol
     CThread thread3;  // boards

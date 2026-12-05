@@ -148,7 +148,7 @@ std::string GetLocalFile(const std::string file) {
 
             lxString local;
 
-            local.Printf("%s/%s_local/%s", (const char*)lxGetTempDir(appname).c_str(), (const char*)appname.c_str(),
+            local.Printf("%s/%s_local/%s", (const char*)TempDir.c_str(), (const char*)appname.c_str(),
                          (const char*)name.c_str());
 
             if (lxSystemCmd(PSC_FILEEXISTS,local)) {

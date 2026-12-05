@@ -4,6 +4,7 @@ TOOL_PREFIX=i686-w64-mingw32-
 CXX = $(TOOL_PREFIX)g++
 WINDRES =  $(TOOL_PREFIX)windres  
 STRIP =  $(TOOL_PREFIX)strip 
+OBJCOPY = $(TOOL_PREFIX)objcopy  
 PKG_CONFIG= -mms-bitfields -I../dev_w32/include/glib-2.0 -I../dev_w32/lib/glib-2.0/include
 
 override CXXFLAGS+= -D_ARCH_=\"Windows32_WX\" -D_DATE_=\"${DATE}\"
@@ -25,7 +26,9 @@ all: $(OBJS)
 	@echo "Linking picsimlab"
 	@$(WINDRES) picsimlab_res.rc  -O coff -o picsimlab_res.o
 	@$(CXX) $(CXXFLAGS) $(OBJS) picsimlab_res.o -opicsimlab.exe $(LIBS) -static-libgcc -static-libstdc++
+	@$(OBJCOPY) --only-keep-debug picsimlab.exe picsimlab_w32.debug
 	@$(STRIP) picsimlab.exe
+	@$(OBJCOPY) --add-gnu-debuglink=picsimlab_w32.debug picsimlab.exe
 	@mv *.exe ../picsimlab_win32/
 
 %.o: %.cc

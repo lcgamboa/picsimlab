@@ -4,7 +4,8 @@ include Makefile.Common
 TOOL_PREFIX=x86_64-w64-mingw32-
 CXX = $(TOOL_PREFIX)g++
 WINDRES =  $(TOOL_PREFIX)windres  
-STRIP =  $(TOOL_PREFIX)strip  
+STRIP =  $(TOOL_PREFIX)strip
+OBJCOPY = $(TOOL_PREFIX)objcopy  
 PKG_CONFIG= -mms-bitfields -I../dev_w64/include/glib-2.0 -I../dev_w64/lib/glib-2.0/include
 
 override CXXFLAGS+= -D_ARCH_=\"Windows64_WX\" -D_DATE_=\"${DATE}\"
@@ -29,7 +30,9 @@ all: $(OBJS)
 	@echo "Linking picsimlab"
 	@$(WINDRES) picsimlab_res.rc  -O coff -o picsimlab_res.o
 	@$(CXX) $(CXXFLAGS) $(OBJS) picsimlab_res.o -opicsimlab.exe $(LIBS) -static-libgcc -static-libstdc++
-	@$(STRIP) picsimlab.exe
+	@$(OBJCOPY) --only-keep-debug picsimlab.exe picsimlab_w64.debug
+	@$(STRIP) --strip-debug picsimlab.exe
+	@$(OBJCOPY) --add-gnu-debuglink=picsimlab_w64.debug picsimlab.exe
 	@mv *.exe ../picsimlab_win64/
 
 
