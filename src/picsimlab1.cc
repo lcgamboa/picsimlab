@@ -193,9 +193,9 @@ void CPWindow1::DrawBoard(void) {
             draw1.SetHeight(nh);
 
             draw1.SetVisible(0);
-            draw1.SetImgFileName(
-                GetLocalFile(PICSimLab.GetSharePath() + "boards/" + PICSimLab.GetBoard()->GetPictureFileName()),
-                PICSimLab.GetScale(), PICSimLab.GetScale());
+            draw1.SetImgFileName(lxString::FromUTF8(GetLocalFile(PICSimLab.GetSharePath() + "boards/" +
+                                                                 PICSimLab.GetBoard()->GetPictureFileName())),
+                                 PICSimLab.GetScale(), PICSimLab.GetScale());
         }
 
         if (PICSimLab.GetBoard()) {
@@ -295,25 +295,25 @@ void CPWindow1::timer2_EvOnTime(CControl* control) {
 
         switch (PICSimLab.GetCpuState()) {
             case CPU_RUNNING:
-                statusbar1.SetField(0, "Running...");
+                statusbar1.SetField(0, lxT("Running..."));
                 break;
             case CPU_STEPPING:
-                statusbar1.SetField(0, "Stepping...");
+                statusbar1.SetField(0, lxT("Stepping..."));
                 break;
             case CPU_HALTED:
-                statusbar1.SetField(0, "Halted!");
+                statusbar1.SetField(0, lxT("Halted!"));
                 break;
             case CPU_BREAKPOINT:
-                statusbar1.SetField(0, "BreakPoint!");
+                statusbar1.SetField(0, lxT("BreakPoint!"));
                 break;
             case CPU_POWER_OFF:
-                statusbar1.SetField(0, "Power Off!");
+                statusbar1.SetField(0, lxT("Power Off!"));
                 break;
             case CPU_ERROR:
-                statusbar1.SetField(0, "Error!");
+                statusbar1.SetField(0, lxT("Error!"));
                 break;
             case CPU_WAITING_GDB:
-                statusbar1.SetField(0, "Waiting for GDB...");
+                statusbar1.SetField(0, lxT("Waiting for GDB..."));
                 break;
         }
 
@@ -339,7 +339,7 @@ void CPWindow1::timer2_EvOnTime(CControl* control) {
         }
     }
 
-    label2.SetText(FloatStrFormat("Spd: %3.2fx", ((float)BASETIMER) / timer1.GetTime()));
+    label2.SetText(lxString::FromUTF8(FloatStrFormat("Spd: %3.2fx", ((float)BASETIMER) / timer1.GetTime())));
 
     if (PICSimLab.GetErrorCount()) {
         Message_sz(lxString::FromUTF8(PICSimLab.GetError(0).c_str()), 600, 240);
@@ -691,9 +691,9 @@ void CPWindow1::_EvOnCreate(CControl* control) {
 
     set_signal_handler();
 
-    UserDataDir = lxGetUserDataDir("picsimlab").utf8_str();
+    UserDataDir = lxGetUserDataDir(lxT("picsimlab")).utf8_str();
     ExecutablePath = lxGetExecutablePath().utf8_str();
-    TempDir = lxGetTempDir("picsimlab").utf8_str();
+    TempDir = lxGetTempDir(lxT("picsimlab")).utf8_str();
 
     strncpy(home, (const char*)UserDataDir.c_str(), 1023);
     PICSimLab.SetWorkspaceFileName("");
@@ -724,8 +724,8 @@ void CPWindow1::_EvOnCreate(CControl* control) {
     // board menu
     for (int i = 0; i < BOARDS_LAST; i++) {
         MBoard[i].SetFOwner(this);
-        MBoard[i].SetName(std::to_string(i));
-        MBoard[i].SetText(boards_list[i].name);
+        MBoard[i].SetName(lxString::FromUTF8(std::to_string(i)));
+        MBoard[i].SetText(lxString::FromUTF8(boards_list[i].name));
         MBoard[i].EvMenuActive = EVMENUACTIVE & CPWindow1::menu1_EvBoard;
         menu1_Board.CreateChild(&MBoard[i]);
     }
@@ -741,11 +741,13 @@ void CPWindow1::_EvOnCreate(CControl* control) {
     if (std::string(_SHARE_).find("http") != std::string::npos) {
         PICSimLab.SetSharePath(std::string(_SHARE_));
     } else {
-        PICSimLab.SetSharePath((const char*)(dirname(ExecutablePath) + "/" + std::string(_SHARE_)).c_str());
+        PICSimLab.SetSharePath(
+            (const char*)(dirname(lxString::FromUTF8(ExecutablePath)) + lxT("/") + lxString::FromUTF8(_SHARE_))
+                .utf8_str());
     }
-    fn.Assign(PICSimLab.GetSharePath());
+    fn.Assign(lxString::FromUTF8(PICSimLab.GetSharePath()));
     fn.MakeAbsolute();
-    PICSimLab.SetSharePath((const char*)(fn.GetFullPath() + "/").c_str());
+    PICSimLab.SetSharePath((const char*)(fn.GetFullPath() + lxT("/")).utf8_str());
 
 #ifndef _LIB_
 #error Define the _LIB_ path is necessary
@@ -767,10 +769,11 @@ void CPWindow1::_EvOnCreate(CControl* control) {
 #error Define the _PKG_ path is necessary
 #endif
 
-    PICSimLab.SetLibPath((const char*)(dirname(ExecutablePath) + "/" + lxString(_LIB_)).utf8_str());
-    fn.Assign(PICSimLab.GetLibPath());
+    PICSimLab.SetLibPath(
+        (const char*)(dirname(lxString::FromUTF8(ExecutablePath)) + lxT("/") + lxString::FromUTF8(_LIB_)).utf8_str());
+    fn.Assign(lxString::FromUTF8(PICSimLab.GetLibPath()));
     fn.MakeAbsolute();
-    PICSimLab.SetLibPath((const char*)(fn.GetFullPath() + "/").c_str());
+    PICSimLab.SetLibPath((const char*)(fn.GetFullPath() + lxT("/")).utf8_str());
 
 #if !defined(__EMSCRIPTEN__) && !defined(_CONSOLE_LOG_)
     snprintf(fname, 1199, "%s/picsimlab_log%i.txt", home, PICSimLab.GetInstanceNumber());
@@ -857,10 +860,11 @@ void CPWindow1::_EvOnCreate(CControl* control) {
         std::string fns = (const char*)fn.GetFullPath().utf8_str();
 
         lxFileName fn_dir;
-        fn_dir.Assign(PICSimLab.GetSharePath() + "boards/");
+        fn_dir.Assign(lxString::FromUTF8(PICSimLab.GetSharePath() + "boards/"));
         fn_dir.MakeAbsolute();
 
-        if ((fns.find(fn_dir.GetFullPath()) != std::string::npos) && (fns.find("demo.pzw") != std::string::npos)) {
+        if ((fns.find(fn_dir.GetFullPath().utf8_str()) != std::string::npos) &&
+            (fns.find("demo.pzw") != std::string::npos)) {
             PICSimLab.LoadWorkspace((const char*)fn.GetFullPath().utf8_str(), 0);
             PICSimLab.SetWorkspaceFileName("");
         } else {
@@ -967,7 +971,7 @@ void CPWindow1::_EvOnCreate(CControl* control) {
         // load options
         PICSimLab.Configure(home, 0, 1);
     }
-    label1.SetText(PICSimLab.GetBoard()->GetClkLabel());
+    label1.SetText(lxString::FromUTF8(PICSimLab.GetBoard()->GetClkLabel()));
     if (!PICSimLab.GetBoard()->GetSupportedIDEs().compare("N/A,")) {
         menu1_Code_Project_Wizard.SetEnable(0);
         menu1_Code_Open_Active_Project.SetEnable(0);
@@ -999,9 +1003,9 @@ void CPWindow1::OnConfigure(void) {
 void CPWindow1::OnClockSet(const float clk, const int update) {
     if (update) {
         if (clk < 1) {
-            Window1.combo1.SetText(FloatStrFormat("%2.1f", clk));
+            Window1.combo1.SetText(lxString::FromUTF8(FloatStrFormat("%2.1f", clk)));
         } else {
-            Window1.combo1.SetText(FloatStrFormat("%2.0f", clk));
+            Window1.combo1.SetText(lxString::FromUTF8(FloatStrFormat("%2.0f", clk)));
         }
         Window1.SetNeedClkUpdate(0);
     } else {
@@ -1047,16 +1051,18 @@ void CPWindow1::OnSavePrefs(void) {
 
 void CPWindow1::OnLoadHexFile(const std::string fname) {
     if (PICSimLab.GetMcuRun())
-        Window1.SetTitle(((PICSimLab.GetInstanceNumber() > 0)
-                              ? ("PICSimLab[" + std::to_string(PICSimLab.GetInstanceNumber()) + "] - ")
-                              : ("PICSimLab - ")) +
-                         PICSimLab.GetBoard()->GetName() + " - " + PICSimLab.GetBoard()->GetProcessorName() + " - " +
-                         ((const char*)basename(fname).c_str()));
+        Window1.SetTitle(
+            ((PICSimLab.GetInstanceNumber() > 0)
+                 ? lxString::FromUTF8("PICSimLab[" + std::to_string(PICSimLab.GetInstanceNumber()) + "] - ")
+                 : lxGetTempDir(wxT("PICSimLab - "))) +
+            lxString::FromUTF8(PICSimLab.GetBoard()->GetName() + " - " + PICSimLab.GetBoard()->GetProcessorName() +
+                               " - " + ((const char*)basename(lxString::FromUTF8(fname)).utf8_str())));
     else
-        Window1.SetTitle(((PICSimLab.GetInstanceNumber() > 0)
-                              ? ("PICSimLab[" + std::to_string(PICSimLab.GetInstanceNumber()) + "] - ")
-                              : ("PICSimLab - ")) +
-                         PICSimLab.GetBoard()->GetName() + " - " + PICSimLab.GetBoard()->GetProcessorName());
+        Window1.SetTitle(
+            ((PICSimLab.GetInstanceNumber() > 0)
+                 ? lxString::FromUTF8("PICSimLab[" + std::to_string(PICSimLab.GetInstanceNumber()) + "] - ")
+                 : lxT("PICSimLab - ")) +
+            lxString::FromUTF8(PICSimLab.GetBoard()->GetName() + " - " + PICSimLab.GetBoard()->GetProcessorName()));
 }
 
 void CPWindow1::OnOpenLoadHexFileDialog(void) {
@@ -1102,8 +1108,8 @@ void CPWindow1::Configure(void) {
         if (f < 0)
             break;
         MMicro[dc].SetFOwner(this);
-        MMicro[dc].SetName("Micro_" + std::to_string(dc + 1));
-        MMicro[dc].SetText(sdev.substr(0, f));
+        MMicro[dc].SetName(lxString::FromUTF8("Micro_" + std::to_string(dc + 1)));
+        MMicro[dc].SetText(lxString::FromUTF8(sdev.substr(0, f)));
         MMicro[dc].EvMenuActive = EVMENUACTIVE & CPWindow1::menu1_EvMicrocontroller;
         menu1_Microcontroller.CreateChild(&MMicro[dc]);
         MMicro[dc].SetVisible(true);
@@ -1116,13 +1122,13 @@ void CPWindow1::Configure(void) {
         }
     }
 
-    filedialog1.SetDir(PICSimLab.GetPath());
+    filedialog1.SetDir(lxString::FromUTF8(PICSimLab.GetPath()));
 
     force_resize = 1;
     draw1.SetVisible(0);
-    draw1.SetImgFileName(
-        GetLocalFile(PICSimLab.GetSharePath() + "boards/" + PICSimLab.GetBoard()->GetPictureFileName()),
-        PICSimLab.GetScale(), PICSimLab.GetScale());
+    draw1.SetImgFileName(lxString::FromUTF8(GetLocalFile(PICSimLab.GetSharePath() + "boards/" +
+                                                         PICSimLab.GetBoard()->GetPictureFileName())),
+                         PICSimLab.GetScale(), PICSimLab.GetScale());
 
 #ifndef NO_TOOLS
     if ((!PICSimLab.GetBoard()->GetProcessorName().compare("atmega328p")) ||
@@ -1139,9 +1145,9 @@ void CPWindow1::Configure(void) {
     draw1.SetVisible(1);
 
     SetTitle(((PICSimLab.GetInstanceNumber() > 0)
-                  ? ("PICSimLab[" + std::to_string(PICSimLab.GetInstanceNumber()) + "] - ")
-                  : ("PICSimLab - ")) +
-             PICSimLab.GetBoard()->GetName() + " - " + PICSimLab.GetBoard()->GetProcessorName());
+                  ? lxString::FromUTF8("PICSimLab[" + std::to_string(PICSimLab.GetInstanceNumber()) + "] - ")
+                  : (lxT("PICSimLab - "))) +
+             lxString::FromUTF8(PICSimLab.GetBoard()->GetName() + " - " + PICSimLab.GetBoard()->GetProcessorName()));
 
     thread1.Run();  // parallel thread
 #ifndef __EMSCRIPTEN__
@@ -1298,7 +1304,7 @@ void CPWindow1::menu1_Help_Contents_EvMenuActive(CControl* control) {
     // lxLaunchDefaultBrowser("file://"+PICSimLab.GetSharePath() + "docs/picsimlab.html");
     char stemp[256];
     snprintf(stemp, 255, "https://lcgamboa.github.io/picsimlab_docs/%s/index.html", _VERSION_);
-    lxLaunchDefaultBrowser(stemp);
+    lxLaunchDefaultBrowser(lxString::FromUTF8(stemp));
 #else
     Window2.html1.SetLoadFile(PICSimLab.GetSharePath() + "docs/picsimlab.html");
     Window2.Show();
@@ -1317,11 +1323,11 @@ void CPWindow1::menu1_Help_Board_EvMenuActive(CControl* control) {
 
     char stemp[256];
     snprintf(stemp, 255, "https://lcgamboa.github.io/picsimlab_docs/%s/%s.html", _VERSION_, bname);
-    lxLaunchDefaultBrowser(stemp);
+    lxLaunchDefaultBrowser(lxString::FromUTF8(stemp));
 }
 
 void CPWindow1::menu1_Help_About_Board_EvMenuActive(CControl* control) {
-    Message_sz(lxString("Board ") + PICSimLab.GetBoard()->GetName() + "\nDeveloped by " +
+    Message_sz(lxString::FromUTF8("Board ") + lxString::FromUTF8(PICSimLab.GetBoard()->GetName() + "\nDeveloped by ") +
                    lxString::FromUTF8(PICSimLab.GetBoard()->GetAboutInfo().c_str()),
                400, 200);
 }
@@ -1337,16 +1343,16 @@ void CPWindow1::menu1_Help_About_PICSimLab_EvMenuActive(CControl* control) {
              "GNU General Public License version 2.\n\n"
              "Official Homepage: <https://github.com/lcgamboa/picsimlab>",
              _VERSION_, _DATE_, _ARCH_, _PKG_);
-    Message_sz(stemp, 500, 280);
+    Message_sz(lxString::FromUTF8(stemp), 500, 280);
 }
 
 void CPWindow1::menu1_Help_Examples_EvMenuActive(CControl* control) {
 #ifdef EXT_BROWSER_EXAMPLES
     // lxLaunchDefaultBrowser("file://"+PICSimLab.GetSharePath() + "docs/picsimlab.html");
-    lxLaunchDefaultBrowser("https://lcgamboa.github.io/picsimlab_examples/board_" +
-                           std::string(boards_list[PICSimLab.GetLab()].name_) + ".html#board_" +
-                           std::string(boards_list[PICSimLab.GetLab()].name_) + "_" +
-                           PICSimLab.GetBoard()->GetProcessorName());
+    lxLaunchDefaultBrowser(lxString::FromUTF8("https://lcgamboa.github.io/picsimlab_examples/board_" +
+                                              std::string(boards_list[PICSimLab.GetLab()].name_) + ".html#board_" +
+                                              std::string(boards_list[PICSimLab.GetLab()].name_) + "_" +
+                                              PICSimLab.GetBoard()->GetProcessorName()));
     // SetToDestroy();
 #else
     OldPath = filedialog2.GetDir();
@@ -1381,12 +1387,12 @@ void CPWindow1::menu1_File_ReloadLast_EvMenuActive(CControl* control) {
 }
 
 void CPWindow1::board_Event(CControl* control) {
-    PICSimLab.GetBoard()->board_Event(control->GetName().c_str());
+    PICSimLab.GetBoard()->board_Event(control->GetName().utf8_str());
 }
 
 void CPWindow1::board_ButtonEvent(CControl* control, unsigned int button, unsigned int x, unsigned int y,
                                   unsigned int state) {
-    PICSimLab.GetBoard()->board_ButtonEvent(control->GetName().c_str(), button, x, y, state);
+    PICSimLab.GetBoard()->board_ButtonEvent(control->GetName().utf8_str(), button, x, y, state);
 }
 
 void CPWindow1::menu1_Modules_Oscilloscope_EvMenuActive(CControl* control) {
@@ -1406,12 +1412,11 @@ void CPWindow1::menu1_Code_Project_Wizard_EvMenuActive(CControl* control) {
 }
 
 void CPWindow1::menu1_Code_Open_Active_Project_EvMenuActive(CControl* control) {
-    Window6.OpenProject(lxString::FromUTF8((const char*)PICSimLab.GetBoard()->GetPWActiveProject().c_str()),
-                        lxString::FromUTF8((const char*)PICSimLab.GetBoard()->GetPWProjectType().c_str()));
+    Window6.OpenProject(PICSimLab.GetBoard()->GetPWActiveProject(), PICSimLab.GetBoard()->GetPWProjectType());
 }
 
 void CPWindow1::menu1_Code_Open_Active_Project_Dir_EvMenuActive(CControl* control) {
-    Window6.OpenProjectDir(lxString::FromUTF8((const char*)PICSimLab.GetBoard()->GetPWActiveProject().c_str()));
+    Window6.OpenProjectDir(PICSimLab.GetBoard()->GetPWActiveProject());
 }
 
 // Change board
@@ -1423,7 +1428,7 @@ void CPWindow1::menu1_EvBoard(CControl* control) {
         PICSimLab.EndSimulation(1);
         PICSimLab.Configure(PICSimLab.GetHomePath().c_str());
         PICSimLab.SetNeedResize(1);
-        label1.SetText(PICSimLab.GetBoard()->GetClkLabel());
+        label1.SetText(lxString::FromUTF8(PICSimLab.GetBoard()->GetClkLabel()));
 
         if (!PICSimLab.GetBoard()->GetSupportedIDEs().compare("N/A,")) {
             menu1_Code_Project_Wizard.SetEnable(0);
@@ -1455,15 +1460,16 @@ void CPWindow1::menu1_EvBoard(CControl* control) {
 void CPWindow1::menu1_EvMicrocontroller(CControl* control) {
     if (!PICSimLab.GetErrorCount()) {
         std::string proc_actual = PICSimLab.GetBoard()->GetProcessorName();
-        std::string proc_next = (const char*)((CItemMenu*)control)->GetText().c_str();
+        std::string proc_next = (const char*)((CItemMenu*)control)->GetText().utf8_str();
 
         PICSimLab.SetProcessorName(proc_actual);
         PICSimLab.GetBoard()->SetProcessorName(proc_next);
 
-        SetTitle(((PICSimLab.GetInstanceNumber() > 0)
-                      ? ("PICSimLab[" + std::to_string(PICSimLab.GetInstanceNumber()) + "] - ")
-                      : ("PICSimLab - ")) +
-                 PICSimLab.GetBoard()->GetName() + " - " + PICSimLab.GetBoard()->GetProcessorName());
+        SetTitle(
+            ((PICSimLab.GetInstanceNumber() > 0)
+                 ? lxString::FromUTF8("PICSimLab[" + std::to_string(PICSimLab.GetInstanceNumber()) + "] - ")
+                 : lxT("PICSimLab - ")) +
+            lxString::FromUTF8(PICSimLab.GetBoard()->GetName() + " - " + PICSimLab.GetBoard()->GetProcessorName()));
 
         PICSimLab.SetFNAME(" ");
         PICSimLab.EndSimulation();
@@ -1533,26 +1539,26 @@ void CPWindow1::menu1_File_SaveWorkspace_EvMenuActive(CControl* control) {
 }
 
 void CPWindow1::OnUpdateStatus(const int field, const std::string msg) {
-    Window1.statusbar1.SetField(field, msg);
+    Window1.statusbar1.SetField(field, lxString::FromUTF8(msg));
 }
 
 void CPWindow1::OnConfigMenuGUI(const PICSimlabGUIMenu type) {
     switch (type) {
         case GMT_HEX:
-            Window1.menu1_File_LoadHex.SetText("Load Hex");
-            Window1.menu1_File_SaveHex.SetText("Save Hex");
+            Window1.menu1_File_LoadHex.SetText(lxT("Load Hex"));
+            Window1.menu1_File_SaveHex.SetText(lxT("Save Hex"));
             Window1.menu1_File_LoadHex.SetEnable(1);
             Window1.menu1_File_SaveHex.SetEnable(1);
-            Window1.filedialog1.SetFileName("untitled.hex");
-            Window1.filedialog1.SetFilter("Hex Files (*.hex)|*.hex;*.HEX");
+            Window1.filedialog1.SetFileName(lxT("untitled.hex"));
+            Window1.filedialog1.SetFilter(lxT("Hex Files (*.hex)|*.hex;*.HEX"));
             break;
         case GMT_BIN:
-            Window1.menu1_File_LoadHex.SetText("Load Bin");
-            Window1.menu1_File_SaveHex.SetText("Save Bin");
+            Window1.menu1_File_LoadHex.SetText(lxT("Load Bin"));
+            Window1.menu1_File_SaveHex.SetText(lxT("Save Bin"));
             Window1.menu1_File_LoadHex.SetEnable(1);
             Window1.menu1_File_SaveHex.SetEnable(0);
-            Window1.filedialog1.SetFileName("untitled.bin");
-            Window1.filedialog1.SetFilter("Bin Files (*.bin)|*.bin;*.BIN");
+            Window1.filedialog1.SetFileName(lxT("untitled.bin"));
+            Window1.filedialog1.SetFilter(lxT("Bin Files (*.bin)|*.bin;*.BIN"));
             break;
         case GMT_DISABLED:
             Window1.menu1_File_LoadHex.SetEnable(0);
@@ -1625,8 +1631,8 @@ int CPWindow1::OnCanvasCmd(const CanvasCmd_t cmd) {
             return 0;
             break;
         case CC_ROTATEDTEXT:
-            Window1.draw1.Canvas.RotatedText(cmd.RotatedText.str, cmd.RotatedText.x, cmd.RotatedText.y,
-                                             cmd.RotatedText.angle);
+            Window1.draw1.Canvas.RotatedText(lxString::FromUTF8(cmd.RotatedText.str), cmd.RotatedText.x,
+                                             cmd.RotatedText.y, cmd.RotatedText.angle);
             return 0;
             break;
         case CC_TEXTONRECT: {
@@ -1635,7 +1641,7 @@ int CPWindow1::OnCanvasCmd(const CanvasCmd_t cmd) {
             rect.y = cmd.TextOnRect.rect.y;
             rect.width = cmd.TextOnRect.rect.width;
             rect.height = cmd.TextOnRect.rect.height;
-            Window1.draw1.Canvas.TextOnRect(cmd.TextOnRect.str, rect, cmd.TextOnRect.align);
+            Window1.draw1.Canvas.TextOnRect(lxString::FromUTF8(cmd.TextOnRect.str), rect, cmd.TextOnRect.align);
             return 0;
         } break;
         case CC_POLYGON:
@@ -1676,8 +1682,8 @@ int CPWindow1::OnCanvasCmd(const CanvasCmd_t cmd) {
         } break;
         case CC_LOADIMAGE: {
             lxImage image(&Window1);
-            if (image.LoadFile(GetLocalFile(cmd.LoadImage.fname), cmd.LoadImage.orientation, cmd.LoadImage.scale,
-                               cmd.LoadImage.scale, cmd.LoadImage.usealpha)) {
+            if (image.LoadFile(lxString::FromUTF8(GetLocalFile(cmd.LoadImage.fname)), cmd.LoadImage.orientation,
+                               cmd.LoadImage.scale, cmd.LoadImage.scale, cmd.LoadImage.usealpha)) {
                 // find enpty bitmap
                 int bid = -1;
                 for (int i = 0; i < BITMAPS_MAX; i++) {
@@ -1751,7 +1757,7 @@ void* CPWindow1::OnUpdateGUI(const int id, const PICSimlabGUIType type, const PI
                         snprintf(name, 128, "b_gauge%d", id);
                         CGauge* pgauge = new CGauge();
                         pgauge->SetFOwner(&Window1);
-                        pgauge->SetName(name);
+                        pgauge->SetName(lxString::FromUTF8(name));
                         pgauge->SetX(35);
                         pgauge->SetY(74 + (id * 25));
                         pgauge->SetWidth(110);
@@ -1766,14 +1772,14 @@ void* CPWindow1::OnUpdateGUI(const int id, const PICSimlabGUIType type, const PI
                         snprintf(name, 128, "b_label%d", id);
                         CLabel* plabel = new CLabel();
                         plabel->SetFOwner(&Window1);
-                        plabel->SetName(name);
+                        plabel->SetName(lxString::FromUTF8(name));
                         plabel->SetX(6);
                         plabel->SetY(75 + (id * 25));
                         plabel->SetWidth(50);
                         plabel->SetHeight(20);
                         plabel->SetEnable(1);
                         plabel->SetVisible(1);
-                        plabel->SetText((text + 1));
+                        plabel->SetText(lxString::FromUTF8((text + 1)));
                         plabel->SetAlign(1);
                         Window1.CreateChild(plabel);
                     } else {
@@ -1781,7 +1787,7 @@ void* CPWindow1::OnUpdateGUI(const int id, const PICSimlabGUIType type, const PI
                         snprintf(name, 128, "b_gauge%d", id);
                         CGauge* bgauge = new CGauge();
                         bgauge->SetFOwner(&Window1);
-                        bgauge->SetName(name);
+                        bgauge->SetName(lxString::FromUTF8(name));
                         bgauge->SetX(13);
                         bgauge->SetY(102 + (id * 50));
                         bgauge->SetWidth(140);
@@ -1796,14 +1802,14 @@ void* CPWindow1::OnUpdateGUI(const int id, const PICSimlabGUIType type, const PI
                         snprintf(name, 128, "b_label%d", id);
                         CLabel* blabel = new CLabel();
                         blabel->SetFOwner(&Window1);
-                        blabel->SetName(name);
+                        blabel->SetName(lxString::FromUTF8(name));
                         blabel->SetX(12);
                         blabel->SetY(80 + (id * 50));
                         blabel->SetWidth(140);
                         blabel->SetHeight(20);
                         blabel->SetEnable(1);
                         blabel->SetVisible(1);
-                        blabel->SetText(text);
+                        blabel->SetText(lxString::FromUTF8(text));
                         blabel->SetAlign(1);
                         Window1.CreateChild(blabel);
                     }
@@ -1811,15 +1817,15 @@ void* CPWindow1::OnUpdateGUI(const int id, const PICSimlabGUIType type, const PI
                 case GA_DEL: {
                     // gauge
                     snprintf(name, 128, "b_gauge%d", id);
-                    Window1.DestroyChild(Window1.GetChildByName(name));
+                    Window1.DestroyChild(Window1.GetChildByName(lxString::FromUTF8(name)));
                     // label
                     snprintf(name, 128, "b_label%d", id);
-                    Window1.DestroyChild(Window1.GetChildByName(name));
+                    Window1.DestroyChild(Window1.GetChildByName(lxString::FromUTF8(name)));
                 } break;
                 case GA_SET: {
                     // gauge
                     snprintf(name, 128, "b_gauge%d", id);
-                    CGauge* bgauge = (CGauge*)Window1.GetChildByName(name);
+                    CGauge* bgauge = (CGauge*)Window1.GetChildByName(lxString::FromUTF8(name));
                     bgauge->SetValue(*((int*)arg));
                 } break;
                 default:
@@ -1833,7 +1839,7 @@ void* CPWindow1::OnUpdateGUI(const int id, const PICSimlabGUIType type, const PI
                     snprintf(name, 128, "b_scroll%d", id);
                     CScroll* bscroll = new CScroll();
                     bscroll->SetFOwner(&Window1);
-                    bscroll->SetName(name);
+                    bscroll->SetName(lxString::FromUTF8(name));
                     bscroll->SetX(13);
                     bscroll->SetY(102 + (id * 50));
                     bscroll->SetWidth(140);
@@ -1848,35 +1854,35 @@ void* CPWindow1::OnUpdateGUI(const int id, const PICSimlabGUIType type, const PI
                     snprintf(name, 128, "b_label%d", id);
                     CLabel* blabel = new CLabel();
                     blabel->SetFOwner(&Window1);
-                    blabel->SetName(name);
+                    blabel->SetName(lxString::FromUTF8(name));
                     blabel->SetX(12);
                     blabel->SetY(80 + (id * 50));
                     blabel->SetWidth(140);
                     blabel->SetHeight(20);
                     blabel->SetEnable(1);
                     blabel->SetVisible(1);
-                    blabel->SetText((const char*)arg);
+                    blabel->SetText(lxString::FromUTF8((const char*)arg));
                     blabel->SetAlign(1);
                     Window1.CreateChild(blabel);
                 } break;
                 case GA_DEL: {
                     // scroll
                     snprintf(name, 128, "b_scroll%d", id);
-                    Window1.DestroyChild(Window1.GetChildByName(name));
+                    Window1.DestroyChild(Window1.GetChildByName(lxString::FromUTF8(name)));
                     // label
                     snprintf(name, 128, "b_label%d", id);
-                    Window1.DestroyChild(Window1.GetChildByName(name));
+                    Window1.DestroyChild(Window1.GetChildByName(lxString::FromUTF8(name)));
                 } break;
                 case GA_SET: {
                     // scroll
                     snprintf(name, 128, "b_scroll%d", id);
-                    CScroll* bscroll = (CScroll*)Window1.GetChildByName(name);
+                    CScroll* bscroll = (CScroll*)Window1.GetChildByName(lxString::FromUTF8(name));
                     bscroll->SetPosition(*((int*)arg));
                 } break;
                 case GA_GET: {
                     // scroll
                     snprintf(name, 128, "b_scroll%d", id);
-                    CScroll* bscroll = (CScroll*)Window1.GetChildByName(name);
+                    CScroll* bscroll = (CScroll*)Window1.GetChildByName(lxString::FromUTF8(name));
                     int* val = (int*)arg;
                     *val = bscroll->GetPosition();
                     return val;
@@ -1884,8 +1890,8 @@ void* CPWindow1::OnUpdateGUI(const int id, const PICSimlabGUIType type, const PI
                 case GA_SET_LABEL: {
                     // label
                     snprintf(name, 128, "b_label%d", id);
-                    CLabel* blabel = (CLabel*)Window1.GetChildByName(name);
-                    blabel->SetText(((const char*)arg));
+                    CLabel* blabel = (CLabel*)Window1.GetChildByName(lxString::FromUTF8(name));
+                    blabel->SetText(lxString::FromUTF8(((const char*)arg)));
                 } break;
                 default:
                     break;
@@ -1898,27 +1904,27 @@ void* CPWindow1::OnUpdateGUI(const int id, const PICSimlabGUIType type, const PI
                     snprintf(name, 128, "b_label%d", id);
                     CLabel* blabel = new CLabel();
                     blabel->SetFOwner(&Window1);
-                    blabel->SetName(name);
+                    blabel->SetName(lxString::FromUTF8(name));
                     blabel->SetX(12);
                     blabel->SetY(80 + (id * 50));
                     blabel->SetWidth(140);
                     blabel->SetHeight(20);
                     blabel->SetEnable(1);
                     blabel->SetVisible(1);
-                    blabel->SetText((const char*)arg);
+                    blabel->SetText(lxString::FromUTF8((const char*)arg));
                     blabel->SetAlign(1);
                     Window1.CreateChild(blabel);
                 } break;
                 case GA_DEL:
                     // label
                     snprintf(name, 128, "b_label%d", id);
-                    Window1.DestroyChild(Window1.GetChildByName(name));
+                    Window1.DestroyChild(Window1.GetChildByName(lxString::FromUTF8(name)));
                     break;
                 case GA_SET_LABEL: {
                     // gauge
                     snprintf(name, 128, "b_label%d", id);
-                    CLabel* blabel = (CLabel*)Window1.GetChildByName(name);
-                    blabel->SetText((const char*)arg);
+                    CLabel* blabel = (CLabel*)Window1.GetChildByName(lxString::FromUTF8(name));
+                    blabel->SetText(lxString::FromUTF8((const char*)arg));
                 } break;
                 default:
                     break;
@@ -1931,14 +1937,14 @@ void* CPWindow1::OnUpdateGUI(const int id, const PICSimlabGUIType type, const PI
                     snprintf(name, 128, "b_button%d", id);
                     CButton* bbutton = new CButton();
                     bbutton->SetFOwner(&Window1);
-                    bbutton->SetName(name);
+                    bbutton->SetName(lxString::FromUTF8(name));
                     bbutton->SetX(13);
                     bbutton->SetY(80 + (id * 50));
                     bbutton->SetWidth(130);
                     bbutton->SetHeight(24);
                     bbutton->SetEnable(1);
                     bbutton->SetVisible(1);
-                    bbutton->SetText((const char*)arg);
+                    bbutton->SetText(lxString::FromUTF8((const char*)arg));
                     bbutton->SetTag(4);
                     bbutton->EvMouseButtonRelease = EVMOUSEBUTTONRELEASE & CPWindow1::board_ButtonEvent;
                     Window1.CreateChild(bbutton);
@@ -1946,13 +1952,13 @@ void* CPWindow1::OnUpdateGUI(const int id, const PICSimlabGUIType type, const PI
                 case GA_DEL:
                     // label
                     snprintf(name, 128, "b_label%d", id);
-                    Window1.DestroyChild(Window1.GetChildByName(name));
+                    Window1.DestroyChild(Window1.GetChildByName(lxString::FromUTF8(name)));
                     break;
                 case GA_SET_LABEL: {
                     // gauge
                     snprintf(name, 128, "b_label%d", id);
-                    CLabel* blabel = (CLabel*)Window1.GetChildByName(name);
-                    blabel->SetText((const char*)arg);
+                    CLabel* blabel = (CLabel*)Window1.GetChildByName(lxString::FromUTF8(name));
+                    blabel->SetText(lxString::FromUTF8((const char*)arg));
                 } break;
                 default:
                     break;
@@ -1965,14 +1971,14 @@ void* CPWindow1::OnUpdateGUI(const int id, const PICSimlabGUIType type, const PI
                     snprintf(name, 128, "b_combo%d", id);
                     CCombo* bcombo = new CCombo();
                     bcombo->SetFOwner(&Window1);
-                    bcombo->SetName(name);
+                    bcombo->SetName(lxString::FromUTF8(name));
                     bcombo->SetX(13);
                     bcombo->SetY(102 + (id * 50));
                     bcombo->SetWidth(140);
                     bcombo->SetHeight(24);
                     bcombo->SetEnable(1);
                     bcombo->SetVisible(1);
-                    bcombo->SetText("set");
+                    bcombo->SetText(lxT("set"));
                     bcombo->SetTag(id);
                     bcombo->EvOnComboChange = EVONCOMBOCHANGE & CPWindow1::board_Event;
                     Window1.CreateChild(bcombo);
@@ -1980,42 +1986,42 @@ void* CPWindow1::OnUpdateGUI(const int id, const PICSimlabGUIType type, const PI
                     snprintf(name, 128, "b_label%d", id);
                     CLabel* blabel = new CLabel();
                     blabel->SetFOwner(&Window1);
-                    blabel->SetName(name);
+                    blabel->SetName(lxString::FromUTF8(name));
                     blabel->SetX(12);
                     blabel->SetY(80 + (id * 50));
                     blabel->SetWidth(140);
                     blabel->SetHeight(20);
                     blabel->SetEnable(1);
                     blabel->SetVisible(1);
-                    blabel->SetText((const char*)arg);
+                    blabel->SetText(lxString::FromUTF8((const char*)arg));
                     blabel->SetAlign(1);
                     Window1.CreateChild(blabel);
                 } break;
                 case GA_DEL: {
                     // combo
                     snprintf(name, 128, "b_combo%d", id);
-                    Window1.DestroyChild(Window1.GetChildByName(name));
+                    Window1.DestroyChild(Window1.GetChildByName(lxString::FromUTF8(name)));
                     // label
                     snprintf(name, 128, "b_label%d", id);
-                    Window1.DestroyChild(Window1.GetChildByName(name));
+                    Window1.DestroyChild(Window1.GetChildByName(lxString::FromUTF8(name)));
                 } break;
                 case GA_SET: {
                     // gauge
                     snprintf(name, 128, "b_combo%d", id);
-                    CCombo* bcombo = (CCombo*)Window1.GetChildByName(name);
+                    CCombo* bcombo = (CCombo*)Window1.GetChildByName(lxString::FromUTF8(name));
                     const char* value = ((const char*)arg);
                     if (value[0] == ',') {
-                        bcombo->SetItems((value + 1));
+                        bcombo->SetItems(lxString::FromUTF8(value + 1));
                     } else {
-                        bcombo->SetText(value);
+                        bcombo->SetText(lxString::FromUTF8(value));
                     }
                 } break;
                 case GA_GET: {
                     // gauge
                     snprintf(name, 128, "b_combo%d", id);
-                    CCombo* bcombo = (CCombo*)Window1.GetChildByName(name);
+                    CCombo* bcombo = (CCombo*)Window1.GetChildByName(lxString::FromUTF8(name));
                     char* value = ((char*)arg);
-                    strncpy(value, (const char*)bcombo->GetText().c_str(), 128);
+                    strncpy(value, (const char*)bcombo->GetText().utf8_str(), 128);
                     return value;
                 } break;
                 default:
@@ -2069,7 +2075,7 @@ void CPWindow1::filedialog2_EvOnClose(int retId) {
             menu1_Code_Open_Active_Project_Dir.SetEnable(0);
         }
         if (PICSimLab.GetOldPath().size() > 1) {
-            filedialog2.SetDir(PICSimLab.GetOldPath());
+            filedialog2.SetDir(lxString::FromUTF8(PICSimLab.GetOldPath()));
             PICSimLab.SetOldPath("");
         }
     }
@@ -2095,23 +2101,23 @@ void CPWindow1::menu1_Tools_SerialTerm_EvMenuActive(CControl* control) {
         }
         fclose(fout);
     }
-    lxLaunchDefaultApplication(stfname);
+    lxLaunchDefaultApplication(lxString::FromUTF8(stfname));
 }
 
 void CPWindow1::menu1_Tools_SerialRemoteTank_EvMenuActive(CControl* control) {
 #ifdef _WIN_
-    lxExecute(PICSimLab.GetSharePath() + "/../srtank.exe");
+    lxExecute(lxString::FromUTF8(PICSimLab.GetSharePath() + "/../srtank.exe"));
 #else
 
-    lxExecute(dirname(ExecutablePath) + "/srtank");
+    lxExecute(dirname(lxString::FromUTF8(ExecutablePath)) + lxT("/srtank"));
 #endif
 }
 
 void CPWindow1::menu1_Tools_Esp8266ModemSimulator_EvMenuActive(CControl* control) {
 #ifdef _WIN_
-    lxExecute(PICSimLab.GetSharePath() + "/../espmsim.exe");
+    lxExecute(lxString::FromUTF8(PICSimLab.GetSharePath() + "/../espmsim.exe"));
 #else
-    lxExecute(dirname(ExecutablePath) + "/espmsim");
+    lxExecute(dirname(lxString::FromUTF8(ExecutablePath)) + lxT("/espmsim"));
 #endif
 }
 
@@ -2121,14 +2127,16 @@ void CPWindow1::menu1_Tools_ArduinoBootloader_EvMenuActive(CControl* control) {
 }
 
 void CPWindow1::menu1_Tools_MPLABXDebuggerPlugin_EvMenuActive(CControl* control) {
-    lxLaunchDefaultBrowser("https://github.com/lcgamboa/picsimlab_md/releases");
+    lxLaunchDefaultBrowser(lxT("https://github.com/lcgamboa/picsimlab_md/releases"));
 }
 
 void CPWindow1::menu1_Tools_PinViewer_EvMenuActive(CControl* control) {
 #ifdef _WIN_
-    lxExecute(PICSimLab.GetSharePath() + "/../PinViewer.exe " + std::to_string(PICSimLab.GetRemotecPort()));
+    lxExecute(lxString::FromUTF8(PICSimLab.GetSharePath() + "/../PinViewer.exe " +
+                                 std::to_string(PICSimLab.GetRemotecPort())));
 #else
-    lxExecute(dirname(ExecutablePath) + "/PinViewer " + std::to_string(PICSimLab.GetRemotecPort()));
+    lxExecute(dirname(lxString::FromUTF8(ExecutablePath)) +
+              lxString::FromUTF8("/PinViewer " + std::to_string(PICSimLab.GetRemotecPort())));
 #endif
 }
 
@@ -2162,19 +2170,19 @@ void file_ready(const char* fname, const char* dir) {
     if (strstr(fname, ".pzw")) {
         printf("PICSimLab: Loading .pzw...\n");
         Window1.filedialog2.SetType(lxFD_OPEN | lxFD_CHANGE_DIR);
-        Window1.filedialog2.SetDir(dir);
+        Window1.filedialog2.SetDir(lxString::FromUTF8(dir));
         Window1.filedialog2.SetFileName(lxString::FromUTF8(fullpath));
         Window1.filedialog2_EvOnClose(1);
     } else if (strstr(fname, ".hex") && is_hex) {
         printf("PICSimLab: Loading .hex...\n");
         Window1.filedialog1.SetType(lxFD_OPEN | lxFD_CHANGE_DIR);
-        Window1.filedialog1.SetDir(dir);
+        Window1.filedialog1.SetDir(lxString::FromUTF8(dir));
         Window1.filedialog1.SetFileName(lxString::FromUTF8(fullpath));
         Window1.filedialog1_EvOnClose(1);
     } else if (strstr(fname, ".bin") && is_bin) {
         printf("PICSimLab: Loading .bin...\n");
         Window1.filedialog1.SetType(lxFD_OPEN | lxFD_CHANGE_DIR);
-        Window1.filedialog1.SetDir(dir);
+        Window1.filedialog1.SetDir(lxString::FromUTF8(dir));
         Window1.filedialog1.SetFileName(lxString::FromUTF8(fullpath));
         Window1.filedialog1_EvOnClose(1);
     } else if (strstr(fname, ".pcf")) {
@@ -2236,10 +2244,10 @@ int CPWindow1::OnSystemCmd(const PICSimLabSystemCmd cmd, const char* Arg, void* 
             return lxCopyDirs(Arg, (const char*)ReturnBuff);
             break;
         case PSC_LAUNCHDEFAULTBROWSER:
-            return lxLaunchDefaultBrowser(Arg);
+            return lxLaunchDefaultBrowser(lxString::FromUTF8(Arg));
             break;
         case PSC_LAUNCHDEFAULAPPLICATION:
-            return lxLaunchDefaultApplication(Arg);
+            return lxLaunchDefaultApplication(lxString::FromUTF8(Arg));
             break;
         case PSC_SHOWDIALOG:
             return Dialog_sz(lxString::FromUTF8(Arg), 400, 200);
@@ -2336,7 +2344,7 @@ int CPWindow1::OnWindowCmd(const int id, const char* ControlName, const PICSimLa
 
     if (id >= 0) {
         if (ControlName) {
-            ctrl = Window1.Windows[id]->GetChildByName(ControlName);
+            ctrl = Window1.Windows[id]->GetChildByName(lxString::FromUTF8(ControlName));
         } else {
             ctrl = Window1.Windows[id];
         }
@@ -2363,7 +2371,7 @@ int CPWindow1::OnWindowCmd(const int id, const char* ControlName, const PICSimLa
         case PWA_WINDOWCREATE: {
             Window1.Windows[wid] = new CPWindow();
             ctrl = Window1.Windows[wid];
-            ctrl->SetName(ControlName);  // must be the same as in xml
+            ctrl->SetName(lxString::FromUTF8(ControlName));  // must be the same as in xml
             ctrl->SetVisible(0);
             ((CPWindow*)ctrl)->SetCanDestroy(false);
             Application->ACreateWindow(((CPWindow*)ctrl));
@@ -2389,20 +2397,20 @@ int CPWindow1::OnWindowCmd(const int id, const char* ControlName, const PICSimLa
 int CPWindow1::WinCmd(CControl* ctrl, const PICSimLabWindowAction action, const char* Value, void* ReturnBuff) {
     switch (action) {
         case PWA_COMBOSETITEMS:
-            ((CCombo*)ctrl)->SetItems(Value);
+            ((CCombo*)ctrl)->SetItems(lxString::FromUTF8(Value));
             break;
         case PWA_COMBOSETTEXT:
-            ((CCombo*)ctrl)->SetText(Value);
+            ((CCombo*)ctrl)->SetText(lxString::FromUTF8(Value));
             break;
         case PWA_COMBOGETTEXT:
-            strcpy((char*)ReturnBuff, ((CCombo*)ctrl)->GetText().c_str());
+            strcpy((char*)ReturnBuff, ((CCombo*)ctrl)->GetText().utf8_str());
             return strlen((char*)ReturnBuff);
             break;
         case PWA_COMBODELETEITEMS:
             ((CCombo*)ctrl)->DeleteItems();
             break;
         case PWA_COMBOADDITEM:
-            ((CCombo*)ctrl)->AddItem(Value);
+            ((CCombo*)ctrl)->AddItem(lxString::FromUTF8(Value));
             break;
 
         case PWA_SPINDSETMAX:
@@ -2447,7 +2455,7 @@ int CPWindow1::WinCmd(CControl* ctrl, const PICSimLabWindowAction action, const 
         case PWA_TEXTAPPEND:
             ((CText*)ctrl)->Append(lxString::FromUTF8(Value));
             if (((CText*)ctrl)->GetLine(((CText*)ctrl)->GetCountLines() - 1).length() > 1024) {
-                ((CText*)ctrl)->Append("\n");  // TODO break line with exact size
+                ((CText*)ctrl)->Append(lxT("\n"));  // TODO break line with exact size
             }
 
             while (((CText*)ctrl)->GetCountLines() > 1000) {
@@ -2467,7 +2475,7 @@ int CPWindow1::WinCmd(CControl* ctrl, const PICSimLabWindowAction action, const 
             break;
 
         case PWA_EDITSETTEXT:
-            ((CEdit*)ctrl)->SetText(Value);
+            ((CEdit*)ctrl)->SetText(lxString::FromUTF8(Value));
             break;
         case PWA_EDITGETTEXT:
             strcpy((char*)ReturnBuff, ((CEdit*)ctrl)->GetText().utf8_str());
@@ -2475,7 +2483,7 @@ int CPWindow1::WinCmd(CControl* ctrl, const PICSimLabWindowAction action, const 
             break;
 
         case PWA_LABELSETTEXT:
-            ((CLabel*)ctrl)->SetText(Value);
+            ((CLabel*)ctrl)->SetText(lxString::FromUTF8(Value));
             break;
 
         case PWA_SETENABLE:
@@ -2500,7 +2508,7 @@ int CPWindow1::WinCmd(CControl* ctrl, const PICSimLabWindowAction action, const 
             ctrl->SetTag(std::stoi(Value));
             break;
         case PWA_SETCOLOR:
-            ctrl->SetColor(lxColor(Value));
+            ctrl->SetColor(lxColor(lxString::FromUTF8(Value)));
             break;
         case PWA_GETWIDTH:
             *((int*)ReturnBuff) = ctrl->GetWidth();
@@ -2518,7 +2526,7 @@ int CPWindow1::WinCmd(CControl* ctrl, const PICSimLabWindowAction action, const 
             *((int*)ReturnBuff) = ctrl->GetTag();
             break;
         case PWA_GETCOLOR:
-            strcpy((char*)ReturnBuff, ctrl->GetColor().GetAsString(lxC2S_HTML_SYNTAX));
+            strcpy((char*)ReturnBuff, ctrl->GetColor().GetAsString(lxC2S_HTML_SYNTAX).utf8_str());
             return strlen((char*)ReturnBuff);
             break;
 
@@ -2531,7 +2539,7 @@ int CPWindow1::WinCmd(CControl* ctrl, const PICSimLabWindowAction action, const 
             break;
         case PWA_WINDOWLOADXML:
             ((CPWindow*)ctrl)->DestroyChilds();
-            return ((CPWindow*)ctrl)->LoadXMLContextAndCreateChilds(Value);
+            return ((CPWindow*)ctrl)->LoadXMLContextAndCreateChilds(lxString::FromUTF8(Value));
             break;
         case PWA_WINDOWSHOW:
             ((CPWindow*)ctrl)->Show();
@@ -2581,7 +2589,7 @@ int CPWindow1::WinCmd(CControl* ctrl, const PICSimLabWindowAction action, const 
             ((CFileDialog*)ctrl)->SetFileName(lxString::FromUTF8(Value));
             break;
         case PWA_FILEDIALOGSETFILTER:
-            ((CFileDialog*)ctrl)->SetFilter(Value);
+            ((CFileDialog*)ctrl)->SetFilter(lxString::FromUTF8(Value));
             break;
         case PWA_FILEDIALOGSETTYPE:
             ((CFileDialog*)ctrl)->SetType(std::stoi(Value));
@@ -2782,17 +2790,18 @@ void CPWindow1::menu1_Help_Check_for_Update_EvMenuActive(CControl* control) {
     if (HasUpdate == 1) {
         sprintf(msg, "%s \nNew version available!\n Open browser for download?", version);
         printf("PICSimLab: New version available!\n");
-        if (Dialog_sz(msg, 500, 250)) {
-            lxLaunchDefaultBrowser("https://github.com/lcgamboa/picsimlab/releases/tag/latestbuild");
+        if (Dialog_sz(lxString::FromUTF8(msg), 500, 250)) {
+            lxLaunchDefaultBrowser(
+                lxString::FromUTF8("https://github.com/lcgamboa/picsimlab/releases/tag/latestbuild"));
         }
 
     } else if (HasUpdate == 0) {
         sprintf(msg, "%s \n No update available.", version);
         printf("PICSimLab: No update available.\n");
-        Message_sz(msg, 500, 250);
+        Message_sz(lxString::FromUTF8(msg), 500, 250);
     } else {
         sprintf(msg, "%s \n Error connecting to remote server.", version);
         printf("PICSimLab: Error connecting to remote server.\n");
-        Message_sz(msg, 500, 250);
+        Message_sz(lxString::FromUTF8(msg), 500, 250);
     }
 }

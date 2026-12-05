@@ -43,23 +43,23 @@ CPWindow6 Window6;
 
 void CPWindow6::_EvOnCreate(CControl* control) {
     SetTitle(((PICSimLab.GetInstanceNumber() > 0)
-                  ? ("PICSimLab[" + std::to_string(PICSimLab.GetInstanceNumber()) + "] - ")
-                  : ("PICSimLab - ")) +
-             "Project Wizard");
+                  ? lxString::FromUTF8("PICSimLab[" + std::to_string(PICSimLab.GetInstanceNumber()) + "] - ")
+                  : lxT("PICSimLab - ")) +
+             lxString::FromUTF8("Project Wizard"));
 }
 
 void CPWindow6::_EvOnShow(CControl* control) {
     board = PICSimLab.GetBoard()->GetName();
     processor = PICSimLab.GetBoard()->GetProcessorName();
 
-    label1.SetText("Board: " + board);
-    label2.SetText("Microcontroller: " + processor);
+    label1.SetText(lxString::FromUTF8("Board: " + board));
+    label2.SetText(lxString::FromUTF8("Microcontroller: " + processor));
 
-    combo1.SetItems(PICSimLab.GetBoard()->GetSupportedIDEs());
+    combo1.SetItems(lxString::FromUTF8(PICSimLab.GetBoard()->GetSupportedIDEs()));
     combo1.SetText(combo1.GetItem(0));
     combo1_EvOnComboChange(NULL);
 
-    edit1.SetText("Untitled");
+    edit1.SetText(lxT("Untitled"));
 }
 
 void CPWindow6::button1_EvMouseButtonClick(CControl* control, const uint button, const uint x, const uint y,
@@ -73,9 +73,9 @@ void CPWindow6::button2_EvMouseButtonClick(CControl* control, const uint button,
                                            const uint state) {
     dirdialog1.SetType(lxFD_SAVE | lxFD_CHANGE_DIR);
     if (!ide.compare("PlatformIO IDE for VSCode")) {
-        dirdialog1.SetDirName(lxGetDocumentsDir("picsimlab") + "/PlatformIO/Projects/");
+        dirdialog1.SetDirName(lxGetDocumentsDir(lxT("picsimlab")) + lxT("/PlatformIO/Projects/"));
     } else if (!ide.compare("MPLAB X IDE")) {
-        dirdialog1.SetDirName(lxGetHomeDir() + "/MPLABXProjects/");
+        dirdialog1.SetDirName(lxGetHomeDir() + lxT("/MPLABXProjects/"));
     }
     operation = OP_CREATE_AND_OPEN;
     dirdialog1.Run();
@@ -90,9 +90,9 @@ void CPWindow6::button4_EvMouseButtonClick(CControl* control, const uint button,
                                            const uint state) {
     operation = OP_OPEN_EXISTING;
     if (!ide.compare("PlatformIO IDE for VSCode")) {
-        dirdialog1.SetDirName(lxGetDocumentsDir("picsimlab") + "/PlatformIO/Projects/");
+        dirdialog1.SetDirName(lxGetDocumentsDir(lxT("picsimlab")) + lxT("/PlatformIO/Projects/"));
     } else if (!ide.compare("MPLAB X IDE")) {
-        dirdialog1.SetDirName(lxGetHomeDir() + "/MPLABXProjects/");
+        dirdialog1.SetDirName(lxGetHomeDir() + lxT("/MPLABXProjects/"));
     }
     dirdialog1.Run();
 }
@@ -101,7 +101,7 @@ void CPWindow6::button5_EvMouseButtonClick(CControl* control, const uint button,
                                            const uint state) {
     char stemp[256];
     snprintf(stemp, 255, "https://lcgamboa.github.io/picsimlab_docs/%s/ProjectWizard.html", _VERSION_);
-    lxLaunchDefaultBrowser(stemp);
+    lxLaunchDefaultBrowser(lxString::FromUTF8(stemp));
 }
 
 const char* CPWindow6::GetFrameworkList(const std::string ide_) {
@@ -128,7 +128,7 @@ const char* CPWindow6::GetFrameworkList(const std::string ide_) {
 }
 
 void CPWindow6::combo1_EvOnComboChange(CControl* control) {
-    ide = combo1.GetText();
+    ide = combo1.GetText().utf8_str();
 
     if (!ide.compare("N/A")) {
         combo1.SetEnable(0);
@@ -138,7 +138,7 @@ void CPWindow6::combo1_EvOnComboChange(CControl* control) {
         combo1.SetEnable(1);
         combo2.SetEnable(1);
         combo3.SetEnable(1);
-        combo2.SetItems(GetFrameworkList(ide));
+        combo2.SetItems(lxString::FromUTF8(GetFrameworkList(ide)));
     }
 
     combo1.SetEnable((combo1.GetItemsCount() == 1) ? 0 : 1);
@@ -186,9 +186,9 @@ const char* CPWindow6::GetExampleList(const std::string ide_, const std::string 
 }
 
 void CPWindow6::combo2_EvOnComboChange(CControl* control) {
-    framework = combo2.GetText();
+    framework = combo2.GetText().utf8_str();
 
-    combo3.SetItems("N/A,");
+    combo3.SetItems(lxT("N/A,"));
 
     if (!framework.compare("N/A")) {
         combo2.SetEnable(0);
@@ -198,14 +198,14 @@ void CPWindow6::combo2_EvOnComboChange(CControl* control) {
         combo2.SetEnable(1);
         combo3.SetEnable(1);
         button4.SetEnable(1);
-        combo3.SetItems(GetExampleList(ide, framework));
+        combo3.SetItems(lxString::FromUTF8(GetExampleList(ide, framework)));
     }
 
     combo2.SetEnable((combo2.GetItemsCount() == 1) ? 0 : 1);
 
     combo3.SetText(combo3.GetItem(0));
 
-    ctemplate = combo3.GetText();
+    ctemplate = combo3.GetText().utf8_str();
 
     if (ctemplate.compare("N/A")) {
         combo3.SetEnable(1);
@@ -223,44 +223,42 @@ void CPWindow6::combo2_EvOnComboChange(CControl* control) {
 }
 
 void CPWindow6::combo3_EvOnComboChange(CControl* control) {
-    ctemplate = combo3.GetText();
+    ctemplate = combo3.GetText().utf8_str();
 }
 
 int CPWindow6::CreateProject(const std::string ide_, const std::string framework_, const std::string ctemplate_,
-                             const lxString prjdir, const int operation_) {
+                             const std::string prjdir, const int operation_) {
     std::string board_ = PICSimLab.GetBoard()->GetName();
     std::string processor_ = PICSimLab.GetBoard()->GetProcessorName();
 
     if (!strstr(GetExampleList(ide_, framework_), ctemplate_.c_str()) || !ctemplate_.compare("N/A")) {
-        PICSimLab.RegisterError("PICSimLab",
-                                (const char*)(lxString("Invalid code template: ") + ctemplate_).utf8_str());
+        PICSimLab.RegisterError("PICSimLab", std::string("Invalid code template: ") + ctemplate_);
         return 1;
     }
 
-    if (PICSimLab.SystemCmd(PSC_DIREXISTS, prjdir.utf8_str())) {
-        PICSimLab.RegisterError("PICSimLab",
-                                (const char*)(lxString("Project dir ") + prjdir + " already exists!").utf8_str());
+    if (PICSimLab.SystemCmd(PSC_DIREXISTS, prjdir.c_str())) {
+        PICSimLab.RegisterError("PICSimLab", std::string("Project dir ") + prjdir + " already exists!");
         return 1;
     } else {
-        if (PICSimLab.SystemCmd(PSC_CREATEDIR, prjdir.utf8_str()) == 0) {
+        if (PICSimLab.SystemCmd(PSC_CREATEDIR, prjdir.c_str()) == 0) {
             if (!ide_.compare("PlatformIO IDE for VSCode")) {
-                lxString fzip = PICSimLab.GetSharePath() + "prj_wizard/platformio.zip";
-                PICSimLab.SystemCmd(PSC_UNZIPDIR, fzip.utf8_str(), (void*)((const char*)prjdir.utf8_str()));
+                std::string fzip = PICSimLab.GetSharePath() + "prj_wizard/platformio.zip";
+                PICSimLab.SystemCmd(PSC_UNZIPDIR, fzip.c_str(), (void*)((const char*)prjdir.c_str()));
 
                 // board selection
                 int gdb_debug = 1;
                 int pio_test = 1;
-                lxString pioboard = "";
-                lxString pioplatform = "";
-                lxString pioframework = "";
-                lxString ledpin = "";
-                lxString hwpin = "";
-                lxString env_extra = "";
-                lxString monitor_rst = "";
-                lxString ftype = "";
-                lxString tbreak = "";
-                lxString include_extra = "";
-                lxString main_extra = "";
+                std::string pioboard = "";
+                std::string pioplatform = "";
+                std::string pioframework = "";
+                std::string ledpin = "";
+                std::string hwpin = "";
+                std::string env_extra = "";
+                std::string monitor_rst = "";
+                std::string ftype = "";
+                std::string tbreak = "";
+                std::string include_extra = "";
+                std::string main_extra = "";
                 if (!board_.compare("Arduino Uno")) {
                     pioboard = "uno";
                     pioplatform = "atmelavr @ 5.3.0";
@@ -398,18 +396,17 @@ int CPWindow6::CreateProject(const std::string ide_, const std::string framework
                     ftype = "hex";
                 } else {
                     PICSimLab.RegisterError("PICSimLab", (const char*)("Not supported board: " + board_).c_str());
-                    PICSimLab.SystemCmd(PSC_REMOVEDIR, (const char*)prjdir.utf8_str());
+                    PICSimLab.SystemCmd(PSC_REMOVEDIR, (const char*)prjdir.c_str());
                     WDestroy();
                     return 1;
                 }
 
                 // main
                 if (!framework_.compare("Arduino")) {
-                    FILE* fmain = fopen_UTF8((prjdir + "src/main.cpp").utf8_str(), "w");
+                    FILE* fmain = fopen_UTF8((prjdir + "src/main.cpp").c_str(), "w");
                     if (fmain == NULL) {
-                        PICSimLab.RegisterError(
-                            "PICSimLab",
-                            (const char*)(lxString("File ") + prjdir + "src/main.cpp can't be open!").utf8_str());
+                        PICSimLab.RegisterError("PICSimLab",
+                                                std::string("File ") + prjdir + "src/main.cpp can't be open!");
                         return 1;
                     }
                     if (!ctemplate_.compare("Blink FreeRTOS")) {
@@ -420,70 +417,65 @@ int CPWindow6::CreateProject(const std::string ide_, const std::string framework
                     }
                     fclose(fmain);
                     if (!processor_.compare("STM8S103")) {
-                        PICSimLab.SystemCmd(PSC_RENAMEFILE, (const char*)(prjdir + "src/main.cpp").utf8_str(),
-                                            (void*)((const char*)(prjdir + "src/main.c").utf8_str()));
-                        PICSimLab.SystemCmd(PSC_REMOVEFILE, (const char*)(prjdir + "test/test_main.cpp").utf8_str());
+                        PICSimLab.SystemCmd(PSC_RENAMEFILE, (const char*)(prjdir + "src/main.cpp").c_str(),
+                                            (void*)((const char*)(prjdir + "src/main.c").c_str()));
+                        PICSimLab.SystemCmd(PSC_REMOVEFILE, (const char*)(prjdir + "test/test_main.cpp").c_str());
                     }
                 } else if (!framework_.compare("IDF")) {
-                    PICSimLab.SystemCmd(PSC_RENAMEFILE, (prjdir + (const char*)"test/test_main.cpp").utf8_str(),
-                                        (void*)((const char*)(prjdir + "test/test_main.c").utf8_str()));
-                    PICSimLab.SystemCmd(PSC_RENAMEFILE, (const char*)(prjdir + "src/main.cpp").utf8_str(),
-                                        (void*)((const char*)(prjdir + "src/main.c").utf8_str()));
-                    FILE* fmain = fopen_UTF8((prjdir + "src/main.c").utf8_str(), "w");
+                    PICSimLab.SystemCmd(PSC_RENAMEFILE, (prjdir + (const char*)"test/test_main.cpp").c_str(),
+                                        (void*)((const char*)(prjdir + "test/test_main.c").c_str()));
+                    PICSimLab.SystemCmd(PSC_RENAMEFILE, (const char*)(prjdir + "src/main.cpp").c_str(),
+                                        (void*)((const char*)(prjdir + "src/main.c").c_str()));
+                    FILE* fmain = fopen_UTF8((prjdir + "src/main.c").c_str(), "w");
                     if (fmain == NULL) {
-                        PICSimLab.RegisterError(
-                            "PICSimLab",
-                            (const char*)(lxString("File ") + prjdir + "src/main.c can't be open!").utf8_str());
+                        PICSimLab.RegisterError("PICSimLab",
+                                                std::string("File ") + prjdir + "src/main.c can't be open!");
                         return 1;
                     }
                     fprintf(fmain, blink_idf_code, (const char*)ledpin.c_str());
                     fclose(fmain);
 
-                    FILE* fsdkcfg = fopen_UTF8((prjdir + "sdkconfig.defaults").utf8_str(), "w");
+                    FILE* fsdkcfg = fopen_UTF8((prjdir + "sdkconfig.defaults").c_str(), "w");
                     if (fsdkcfg == NULL) {
-                        PICSimLab.RegisterError(
-                            "PICSimLab",
-                            (const char*)(lxString("File ") + prjdir + "sdkconfig.defaults can't be open!").utf8_str());
+                        PICSimLab.RegisterError("PICSimLab",
+                                                std::string("File ") + prjdir + "sdkconfig.defaults can't be open!");
                         return 1;
                     }
                     fprintf(fsdkcfg, "CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y\n");
                     fclose(fsdkcfg);
                 } else if (!framework_.compare("CMSIS")) {
-                    PICSimLab.SystemCmd(PSC_RENAMEFILE, (const char*)(prjdir + "src/main.cpp").utf8_str(),
-                                        (void*)((const char*)(prjdir + "src/main.c").utf8_str()));
-                    FILE* fmain = fopen_UTF8((prjdir + "src/main.c").utf8_str(), "w");
+                    PICSimLab.SystemCmd(PSC_RENAMEFILE, (const char*)(prjdir + "src/main.cpp").c_str(),
+                                        (void*)((const char*)(prjdir + "src/main.c").c_str()));
+                    FILE* fmain = fopen_UTF8((prjdir + "src/main.c").c_str(), "w");
                     if (fmain == NULL) {
-                        PICSimLab.RegisterError(
-                            "PICSimLab",
-                            (const char*)(lxString("File ") + prjdir + "src/main.c can't be open!").utf8_str());
+                        PICSimLab.RegisterError("PICSimLab",
+                                                std::string("File ") + prjdir + "src/main.c can't be open!");
                         return 1;
                     }
                     fprintf(fmain, blink_cmsis_code, (const char*)ledpin.c_str());
                     fclose(fmain);
 
-                    PICSimLab.SystemCmd(PSC_REMOVEFILE, (const char*)(prjdir + "test/test_main.cpp").utf8_str());
+                    PICSimLab.SystemCmd(PSC_REMOVEFILE, (const char*)(prjdir + "test/test_main.cpp").c_str());
                 } else if (!framework_.compare("None")) {
-                    PICSimLab.SystemCmd(PSC_RENAMEFILE, (const char*)(prjdir + "src/main.cpp").utf8_str(),
-                                        (void*)((const char*)(prjdir + "src/main.c").utf8_str()));
-                    FILE* fmain = fopen_UTF8((prjdir + "src/main.c").utf8_str(), "w");
+                    PICSimLab.SystemCmd(PSC_RENAMEFILE, (const char*)(prjdir + "src/main.cpp").c_str(),
+                                        (void*)((const char*)(prjdir + "src/main.c").c_str()));
+                    FILE* fmain = fopen_UTF8((prjdir + "src/main.c").c_str(), "w");
                     if (fmain == NULL) {
-                        PICSimLab.RegisterError(
-                            "PICSimLab",
-                            (const char*)(lxString("File ") + prjdir + "src/main.c can't be open!").utf8_str());
+                        PICSimLab.RegisterError("PICSimLab",
+                                                std::string("File ") + prjdir + "src/main.c can't be open!");
                         return 1;
                     }
                     fprintf(fmain, blink_c51_code, (const char*)ledpin.c_str());
                     fclose(fmain);
 
-                    PICSimLab.SystemCmd(PSC_REMOVEFILE, (const char*)(prjdir + "test/test_main.cpp").utf8_str());
+                    PICSimLab.SystemCmd(PSC_REMOVEFILE, (const char*)(prjdir + "test/test_main.cpp").c_str());
                 }
 
                 // platformio.ini
-                FILE* fpio = fopen_UTF8((prjdir + "platformio.ini").utf8_str(), "w");
+                FILE* fpio = fopen_UTF8((prjdir + "platformio.ini").c_str(), "w");
                 if (fpio == NULL) {
-                    PICSimLab.RegisterError(
-                        "PICSimLab",
-                        (const char*)(lxString("File ") + prjdir + "platformio.ini can't be open!").utf8_str());
+                    PICSimLab.RegisterError("PICSimLab",
+                                            std::string("File ") + prjdir + "platformio.ini can't be open!");
                     return 1;
                 }
                 fprintf(fpio, platformio_ini, (const char*)pioboard.c_str(), (const char*)pioplatform.c_str(),
@@ -500,22 +492,20 @@ int CPWindow6::CreateProject(const std::string ide_, const std::string framework
 
                 // test
                 if (pio_test) {
-                    FILE* ftest = fopen_UTF8((prjdir + "test/test_custom_runner.py").utf8_str(), "w");
+                    FILE* ftest = fopen_UTF8((prjdir + "test/test_custom_runner.py").c_str(), "w");
                     if (ftest == NULL) {
-                        PICSimLab.RegisterError("PICSimLab", (const char*)(lxString("File ") + prjdir +
-                                                                           "test/test_custom_runner.py can't be open!")
-                                                                 .utf8_str());
+                        PICSimLab.RegisterError(
+                            "PICSimLab", std::string("File ") + prjdir + "test/test_custom_runner.py can't be open!");
                         return 1;
                     }
                     fprintf(ftest, blink_test, (const char*)hwpin.c_str());
                     fclose(ftest);
                 } else {
-                    PICSimLab.SystemCmd(PSC_REMOVEFILE,
-                                        (const char*)(prjdir + "test/test_custom_runner.py").utf8_str());
+                    PICSimLab.SystemCmd(PSC_REMOVEFILE, (const char*)(prjdir + "test/test_custom_runner.py").c_str());
                 }
 
-                PICSimLab.GetBoard()->SetPWActiveProject((const char*)prjdir.utf8_str());
-                PICSimLab.GetBoard()->SetPWProjectType((const char*)ide_.c_str());
+                PICSimLab.GetBoard()->SetPWActiveProject(prjdir);
+                PICSimLab.GetBoard()->SetPWProjectType(ide_);
                 Window1.menu1_Code_Open_Active_Project.SetEnable(1);
                 Window1.menu1_Code_Open_Active_Project_Dir.SetEnable(1);
 
@@ -524,37 +514,37 @@ int CPWindow6::CreateProject(const std::string ide_, const std::string framework
                 }
             } else if (!ide_.compare("MPLAB X IDE")) {
                 if (!ctemplate_.compare("Blink FreeRTOS")) {
-                    lxString fzip = PICSimLab.GetSharePath() + "prj_wizard/mplabx_freertos.zip";
-                    PICSimLab.SystemCmd(PSC_UNZIPDIR, fzip.utf8_str(), (void*)((const char*)prjdir.utf8_str()));
+                    std::string fzip = PICSimLab.GetSharePath() + "prj_wizard/mplabx_freertos.zip";
+                    PICSimLab.SystemCmd(PSC_UNZIPDIR, fzip.c_str(), (void*)((const char*)prjdir.c_str()));
                 } else if (!ctemplate_.compare("Blink PICGenios")) {
-                    lxString fzip = PICSimLab.GetSharePath() + "prj_wizard/mplabx_picgenios.zip";
-                    PICSimLab.SystemCmd(PSC_UNZIPDIR, fzip.utf8_str(), (void*)((const char*)prjdir.utf8_str()));
+                    std::string fzip = PICSimLab.GetSharePath() + "prj_wizard/mplabx_picgenios.zip";
+                    PICSimLab.SystemCmd(PSC_UNZIPDIR, fzip.c_str(), (void*)((const char*)prjdir.c_str()));
                 } else {
-                    lxString fzip = PICSimLab.GetSharePath() + "prj_wizard/mplabx.zip";
-                    PICSimLab.SystemCmd(PSC_UNZIPDIR, fzip.utf8_str(), (void*)((const char*)prjdir.utf8_str()));
+                    std::string fzip = PICSimLab.GetSharePath() + "prj_wizard/mplabx.zip";
+                    PICSimLab.SystemCmd(PSC_UNZIPDIR, fzip.c_str(), (void*)((const char*)prjdir.c_str()));
                 }
                 char prj_name[512];
 
-                if (strlen(strrchr(prjdir.utf8_str(), '/')) > 2) {
-                    strncpy(prj_name, strrchr(prjdir.utf8_str(), '/'), 511);
+                if (strlen(strrchr(prjdir.c_str(), '/')) > 2) {
+                    strncpy(prj_name, strrchr(prjdir.c_str(), '/'), 511);
                 } else {
                     char stmp[512];
-                    strncpy(stmp, prjdir.utf8_str(), 511);
+                    strncpy(stmp, prjdir.c_str(), 511);
                     stmp[strlen(stmp) - 1] = 0;
                     strncpy(prj_name, strrchr(stmp, '/') + 1, 511);
                 }
 
                 // board selection
-                lxString mplabx_cfg = "";
-                lxString mplabx_freq = "";
-                lxString mplabx_tris = "";
-                lxString mplabx_pin = "";
+                std::string mplabx_cfg = "";
+                std::string mplabx_freq = "";
+                std::string mplabx_tris = "";
+                std::string mplabx_pin = "";
 
-                lxString cfg_headers = "";
-                lxString cfg_sources = "";
-                lxString cfg_root_lst = "";
-                lxString cfg_include_dirs = "";
-                lxString cfg_stack_type = "compiled";
+                std::string cfg_headers = "";
+                std::string cfg_sources = "";
+                std::string cfg_root_lst = "";
+                std::string cfg_include_dirs = "";
+                std::string cfg_stack_type = "compiled";
                 if (!board_.compare("PICGenios")) {
                     if (strstr(processor_.c_str(), "PIC18F")) {
                         if (!processor_.compare("PIC18F45K50")) {
@@ -684,17 +674,16 @@ int CPWindow6::CreateProject(const std::string ide_, const std::string framework
                     }
                     mplabx_freq = "8000000L";
                 } else {
-                    PICSimLab.RegisterError("PICSimLab", (const char*)("Not supported board: " + board_).c_str());
-                    PICSimLab.SystemCmd(PSC_REMOVEDIR, (const char*)prjdir.utf8_str());
+                    PICSimLab.RegisterError("PICSimLab", "Not supported board: " + board_);
+                    PICSimLab.SystemCmd(PSC_REMOVEDIR, (const char*)prjdir.c_str());
                     WDestroy();
                     return 1;
                 }
 
                 // main
-                FILE* fmain = fopen_UTF8((prjdir + "main.c").utf8_str(), "w");
+                FILE* fmain = fopen_UTF8((prjdir + "main.c").c_str(), "w");
                 if (fmain == NULL) {
-                    PICSimLab.RegisterError(
-                        "PICSimLab", (const char*)(lxString("File ") + prjdir + "main.c can't be open!").utf8_str());
+                    PICSimLab.RegisterError("PICSimLab", std::string("File ") + prjdir + "main.c can't be open!");
                     return 1;
                 }
 
@@ -716,22 +705,20 @@ int CPWindow6::CreateProject(const std::string ide_, const std::string framework
                 fclose(fmain);
 
                 // project
-                FILE* fproj = fopen_UTF8((prjdir + "nbproject/project.xml").utf8_str(), "w");
+                FILE* fproj = fopen_UTF8((prjdir + "nbproject/project.xml").c_str(), "w");
                 if (fproj == NULL) {
-                    PICSimLab.RegisterError(
-                        "PICSimLab",
-                        (const char*)(lxString("File ") + prjdir + "nbproject/project.xml can't be open!").utf8_str());
+                    PICSimLab.RegisterError("PICSimLab",
+                                            std::string("File ") + prjdir + "nbproject/project.xml can't be open!");
                     return 1;
                 }
                 fprintf(fproj, project_xml, prj_name, (unsigned long)time(NULL));
                 fclose(fproj);
 
                 // configurations
-                FILE* fconf = fopen_UTF8((prjdir + "nbproject/configurations.xml").utf8_str(), "w");
+                FILE* fconf = fopen_UTF8((prjdir + "nbproject/configurations.xml").c_str(), "w");
                 if (fconf == NULL) {
-                    PICSimLab.RegisterError("PICSimLab", (const char*)(lxString("File ") + prjdir +
-                                                                       "nbproject/configurations.xml can't be open!")
-                                                             .utf8_str());
+                    PICSimLab.RegisterError(
+                        "PICSimLab", std::string("File ") + prjdir + "nbproject/configurations.xml can't be open!");
                     return 1;
                 }
                 if (!ctemplate_.compare("Blink FreeRTOS")) {
@@ -797,8 +784,8 @@ int CPWindow6::CreateProject(const std::string ide_, const std::string framework
                         (const char*)cfg_include_dirs.c_str(), (const char*)cfg_stack_type.c_str());
                 fclose(fconf);
 
-                PICSimLab.GetBoard()->SetPWActiveProject((const char*)prjdir.utf8_str());
-                PICSimLab.GetBoard()->SetPWProjectType((const char*)ide_.c_str());
+                PICSimLab.GetBoard()->SetPWActiveProject(prjdir);
+                PICSimLab.GetBoard()->SetPWProjectType(ide_);
                 Window1.menu1_Code_Open_Active_Project.SetEnable(1);
                 Window1.menu1_Code_Open_Active_Project_Dir.SetEnable(1);
 
@@ -807,14 +794,12 @@ int CPWindow6::CreateProject(const std::string ide_, const std::string framework
                 }
 
             } else {
-                PICSimLab.RegisterError(
-                    "PICSimLab", (const char*)(lxString("IDE of type [") + ide_ + "] not supported!").utf8_str());
+                PICSimLab.RegisterError("PICSimLab", std::string("IDE of type [") + ide_ + "] not supported!");
                 WDestroy();
                 return 1;
             }
         } else {
-            PICSimLab.RegisterError("PICSimLab",
-                                    (const char*)(lxString("Project dir ") + prjdir + " can't be created!").utf8_str());
+            PICSimLab.RegisterError("PICSimLab", std::string("Project dir ") + prjdir + " can't be created!");
             return 1;
         }
     }
@@ -824,12 +809,12 @@ int CPWindow6::CreateProject(const std::string ide_, const std::string framework
 void CPWindow6::dirdialog1_EvOnClose(int retId) {
     if (retId) {
         if (operation & OP_ONLY_CREATE) {
-            lxString prjdir = dirdialog1.GetDirName();
-            prjdir += lxString("/") + edit1.GetText() + "/";
+            std::string prjdir = (const char*)dirdialog1.GetDirName().utf8_str();
+            prjdir += std::string("/") + (const char*)edit1.GetText().utf8_str() + "/";
             CreateProject(ide, framework, ctemplate, prjdir, operation);
         } else if (operation == OP_OPEN_EXISTING) {
-            lxString prjdir = dirdialog1.GetDirName();
-            PICSimLab.GetBoard()->SetPWActiveProject((const char*)prjdir.utf8_str());
+            std::string prjdir = (const char*)dirdialog1.GetDirName().utf8_str();
+            PICSimLab.GetBoard()->SetPWActiveProject((const char*)prjdir.c_str());
             PICSimLab.GetBoard()->SetPWProjectType((const char*)ide.c_str());
             Window1.menu1_Code_Open_Active_Project.SetEnable(1);
             Window1.menu1_Code_Open_Active_Project_Dir.SetEnable(1);
@@ -841,7 +826,7 @@ void CPWindow6::dirdialog1_EvOnClose(int retId) {
 
 void CPWindow6::filedialog1_EvOnClose(const int retId) {
     if (retId) {
-        lxString type = PICSimLab.GetBoard()->GetPWProjectType();
+        std::string type = PICSimLab.GetBoard()->GetPWProjectType();
         if (!type.compare("PlatformIO IDE for VSCode")) {
             PICSimLab.SetPWVscodePath((const char*)filedialog1.GetFileName().utf8_str());
         } else if (!type.compare("MPLAB X IDE")) {
@@ -854,9 +839,9 @@ void CPWindow6::filedialog1_EvOnClose(const int retId) {
     }
 }
 
-int CPWindow6::OpenProject(lxString path, lxString type) {
-    if (!PICSimLab.SystemCmd(PSC_DIREXISTS, path.utf8_str())) {
-        PICSimLab.RegisterError("PICSimLab", (const char*)("Project dir not found!\n" + path).utf8_str());
+int CPWindow6::OpenProject(std::string path, std::string type) {
+    if (!PICSimLab.SystemCmd(PSC_DIREXISTS, path.c_str())) {
+        PICSimLab.RegisterError("PICSimLab", "Project dir not found!\n" + path);
         PICSimLab.GetBoard()->SetPWActiveProject(" ");
         Window1.menu1_Code_Open_Active_Project.SetEnable(0);
         Window1.menu1_Code_Open_Active_Project_Dir.SetEnable(0);
@@ -871,22 +856,22 @@ int CPWindow6::OpenProject(lxString path, lxString type) {
         if (!PICSimLab.SystemCmd(PSC_FILEEXISTS, vscode_path)) {
 #ifdef _WIN_
 
-            lxString vscode_user_path = "";
-            strncpy(vscode_path, (const char*)lxGetUserDataDir("picsimlab"), 1023);
+            std::string vscode_user_path = "";
+            strncpy(vscode_path, (const char*)lxGetUserDataDir(lxT("picsimlab")).utf8_str(), 1023);
             printf("%s\n", (const char*)vscode_path);
             char* ptr = strstr(vscode_path, "AppData\\");
             if (ptr) {
                 ptr[8] = 0;
-                vscode_user_path = (lxString(vscode_path) + "Local\\Programs\\Microsoft VS Code\\Code.exe").utf8_str();
+                vscode_user_path = (std::string(vscode_path) + "Local\\Programs\\Microsoft VS Code\\Code.exe").c_str();
             }
 
-            if (PICSimLab.SystemCmd(PSC_FILEEXISTS, (const char*)vscode_user_path.utf8_str())) {
-                strncpy(vscode_path, vscode_user_path.utf8_str(), 1023);
+            if (PICSimLab.SystemCmd(PSC_FILEEXISTS, (const char*)vscode_user_path.c_str())) {
+                strncpy(vscode_path, vscode_user_path.c_str(), 1023);
             } else if (PICSimLab.SystemCmd(PSC_FILEEXISTS, "C:\\Program Files\\Microsoft VS Code\\Code.exe")) {
                 strncpy(vscode_path, "C:\\Program Files\\Microsoft VS Code\\Code.exe", 1023);
             } else {
-                if (Dialog_sz("VS code executable not found!\n Search on disk?", 400, 200)) {
-                    filedialog1.SetFileName(vscode_path);
+                if (Dialog_sz(lxT("VS Code executable not found!\n Search on disk?"), 400, 200)) {
+                    filedialog1.SetFileName(lxString::FromUTF8(vscode_path));
                     filedialog1.SetFilter(lxT("All Files (*.exe)|*.exe"));
                     filedialog1.Run();
                 }
@@ -899,8 +884,8 @@ int CPWindow6::OpenProject(lxString path, lxString type) {
             } else if (PICSimLab.SystemCmd(PSC_FILEEXISTS, "/snap/bin/code")) {
                 strncpy(vscode_path, "/snap/bin/code", 1023);
             } else {
-                if (Dialog_sz("VS code executable not found!\n Search on disk?", 400, 200)) {
-                    filedialog1.SetFileName(vscode_path);
+                if (Dialog_sz(lxT("VS Code executable not found!\n Search on disk?"), 400, 200)) {
+                    filedialog1.SetFileName(lxString::FromUTF8(vscode_path));
                     filedialog1.SetFilter(lxT("All Files (*)|*"));
                     filedialog1.Run();
                 }
@@ -911,8 +896,8 @@ int CPWindow6::OpenProject(lxString path, lxString type) {
             PICSimLab.SetPWVscodePath(vscode_path);
         }
 
-        printf("PICSimLab: Open project [%s]\n", (const char*)(lxString(vscode_path) + " \"" + path + "\"").utf8_str());
-        lxExecute((lxString(vscode_path) + " \"" + path + "\""));
+        printf("PICSimLab: Open project [%s]\n", (std::string(vscode_path) + " \"" + path + "\"").c_str());
+        lxExecute(lxString::FromUTF8(std::string(vscode_path) + " \"" + path + "\""));
 
         return 0;
     } else if (!type.compare("MPLAB X IDE")) {
@@ -952,12 +937,12 @@ int CPWindow6::OpenProject(lxString path, lxString type) {
             }
 
             if (!path_found) {
-                if (Dialog_sz("MPLAB X IDE executable not found!\n Search on disk?", 400, 200)) {
+                if (Dialog_sz(lxT("MPLAB X IDE executable not found!\n Search on disk?"), 400, 200)) {
 #ifdef _WIN_
-                    filedialog1.SetDir("C:/Program Files/Microchip/MPLABX/");
+                    filedialog1.SetDir(lxT("C:/Program Files/Microchip/MPLABX/"));
                     filedialog1.SetFilter(lxT("All Files (*.exe)|*.exe"));
 #else
-                    filedialog1.SetDir("/opt/microchip/mplabx/");
+                    filedialog1.SetDir(lxT("/opt/microchip/mplabx/"));
                     filedialog1.SetFilter(lxT("All Files (*)|*"));
 #endif
                     filedialog1.Run();
@@ -968,9 +953,8 @@ int CPWindow6::OpenProject(lxString path, lxString type) {
             PICSimLab.SetPWMplabxPath(mplabx_path);
         }
 
-        printf("PICSimLab: Open project [%s]\n",
-               (const char*)(lxString(mplabx_path) + " --open \"" + path + "\"").utf8_str());
-        lxExecute((lxString(mplabx_path) + " --open \"" + path + "\""));
+        printf("PICSimLab: Open project [%s]\n", (std::string(mplabx_path) + " --open \"" + path + "\"").c_str());
+        lxExecute(lxString::FromUTF8(std::string(mplabx_path) + " --open \"" + path + "\""));
 
         return 0;
     } else {
@@ -982,9 +966,9 @@ int CPWindow6::OpenProject(lxString path, lxString type) {
     return -1;
 }
 
-int CPWindow6::OpenProjectDir(lxString path) {
-    if (!PICSimLab.SystemCmd(PSC_DIREXISTS, path.utf8_str())) {
-        PICSimLab.RegisterError("PICSimLab", (const char*)("Project dir not found!\n" + path).utf8_str());
+int CPWindow6::OpenProjectDir(std::string path) {
+    if (!PICSimLab.SystemCmd(PSC_DIREXISTS, path.c_str())) {
+        PICSimLab.RegisterError("PICSimLab", "Project dir not found!\n" + path);
         PICSimLab.GetBoard()->SetPWActiveProject(" ");
         Window1.menu1_Code_Open_Active_Project.SetEnable(0);
         Window1.menu1_Code_Open_Active_Project_Dir.SetEnable(0);
@@ -993,14 +977,14 @@ int CPWindow6::OpenProjectDir(lxString path) {
 
 #ifdef _WIN_
     std::string cmd = "explorer \"";
-    cmd += (path + "\"").utf8_str();
+    cmd += (path + "\"").c_str();
     std::replace(cmd.begin(), cmd.end(), '/', '\\');
 #else
     std::string cmd = "xdg-open \"";
-    cmd += (path + "\"").utf8_str();
+    cmd += (path + "\"").c_str();
 #endif
 
-    lxExecute(cmd);
+    lxExecute(lxString::FromUTF8(cmd));
     printf("PICSimLab: Execute: %s\n", cmd.c_str());
 
     return 0;

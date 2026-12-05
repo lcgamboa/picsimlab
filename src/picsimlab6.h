@@ -69,10 +69,10 @@ public:
 
     const char* GetFrameworkList(const std::string ide);
     const char* GetExampleList(const std::string ide, const std::string framework);
-    int OpenProject(lxString path, lxString type);
-    int OpenProjectDir(lxString path);
+    int OpenProject(std::string path, std::string type);
+    int OpenProjectDir(std::string path);
     int CreateProject(const std::string ide, const std::string framework, const std::string ctemplate,
-                      const lxString prjdir, const int operation);
+                      const std::string prjdir, const int operation);
 
 private:
     std::string board;

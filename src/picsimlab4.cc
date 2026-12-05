@@ -125,7 +125,7 @@ void CPWindow4::DrawScreen(void) {
 
     // draw trigger level
     if (Oscilloscope.GetUseTrigger()) {
-        if (combo1.GetText().compare("1") == 0)
+        if (combo1.GetText().compare(lxT("1")) == 0)
             Oscilloscope.SetTriggerChannel(0);
         else
             Oscilloscope.SetTriggerChannel(1);
@@ -166,7 +166,7 @@ void CPWindow4::DrawScreen(void) {
     } else {
         snprintf(text, 100, "CH1 Off");
     }
-    draw1.Canvas.RotatedText(text, 10, HMAX + 1, 0);
+    draw1.Canvas.RotatedText(lxString::FromUTF8(text), 10, HMAX + 1, 0);
 
     draw1.Canvas.SetFgColor(button2.GetColor());
     if (togglebutton2.GetCheck()) {
@@ -175,19 +175,19 @@ void CPWindow4::DrawScreen(void) {
     } else {
         snprintf(text, 100, "CH2 Off");
     }
-    draw1.Canvas.RotatedText(text, 10, HMAX + 14, 0);
+    draw1.Canvas.RotatedText(lxString::FromUTF8(text), 10, HMAX + 14, 0);
 
     draw1.Canvas.SetFgColor(200, 200, 200);
     snprintf(text, 100, "TM %6.3fms  %6.3fms", spind5.GetValue(), spind6.GetValue());
-    draw1.Canvas.RotatedText(text, WMAX / 2, HMAX + 1, 0);
+    draw1.Canvas.RotatedText(lxString::FromUTF8(text), WMAX / 2, HMAX + 1, 0);
 
     draw1.Canvas.SetFgColor(200, 200, 0);
     if (togglebutton5.GetCheck()) {
-        snprintf(text, 100, "TRG CH%s %6.2fV ", (const char*)combo1.GetText().c_str(), spind7.GetValue());
+        snprintf(text, 100, "TRG CH%s %6.2fV ", (const char*)combo1.GetText().utf8_str(), spind7.GetValue());
     } else {
         snprintf(text, 100, "TRG Off");
     }
-    draw1.Canvas.RotatedText(text, WMAX / 2, HMAX + 14, 0);
+    draw1.Canvas.RotatedText(lxString::FromUTF8(text), WMAX / 2, HMAX + 14, 0);
 
     char text1[100];
     char text2[100];
@@ -258,11 +258,11 @@ void CPWindow4::DrawScreen(void) {
 
         if (strlen(text) > 0) {
             draw1.Canvas.SetFgColor(200, 200, 200);
-            draw1.Canvas.RotatedText(text, x + 4, y + 4, 0);
+            draw1.Canvas.RotatedText(lxString::FromUTF8(text), x + 4, y + 4, 0);
             draw1.Canvas.SetFgColor(button1.GetColor());
-            draw1.Canvas.RotatedText(text1, x + 2, y + 20, 0);
+            draw1.Canvas.RotatedText(lxString::FromUTF8(text1), x + 2, y + 20, 0);
             draw1.Canvas.SetFgColor(button2.GetColor());
-            draw1.Canvas.RotatedText(text2, x + 2, y + 34, 0);
+            draw1.Canvas.RotatedText(lxString::FromUTF8(text2), x + 2, y + 34, 0);
         }
     }
 
@@ -290,7 +290,7 @@ void CPWindow4::button2_EvMouseButtonClick(CControl* control, unsigned int butto
 void CPWindow4::draw1_EvMouseButtonClick(CControl* control, unsigned int button, unsigned int x, unsigned int y,
                                          unsigned int state) {
     // code here:)
-    mprint("draw1_EvMouseButtonClick\n");
+    mprint(lxT("draw1_EvMouseButtonClick\n"));
 }
 
 void CPWindow4::spind5_EvOnChangeSpinDouble(CControl* control) {
@@ -380,9 +380,9 @@ void CPWindow4::_EvOnDestroy(CControl* control) {}
 
 void CPWindow4::_EvOnCreate(CControl* control) {
     SetTitle(((PICSimLab.GetInstanceNumber() > 0)
-                  ? ("PICSimLab[" + std::to_string(PICSimLab.GetInstanceNumber()) + "] - ")
-                  : ("PICSimLab - ")) +
-             "Oscilloscope");
+                  ? lxString::FromUTF8("PICSimLab[" + std::to_string(PICSimLab.GetInstanceNumber()) + "] - ")
+                  : lxT("PICSimLab - ")) +
+             lxT("Oscilloscope"));
     Oscilloscope.Reset();
     timer1.SetRunState(0);
 }
@@ -418,13 +418,13 @@ void CPWindow4::button3_EvMouseButtonClick(CControl* control, unsigned int butto
             spind1.SetValue(2.0);       // ch1 gain
             spind2.SetValue(0.0);       // ch1 level
             togglebutton3.SetCheck(0);  // ch1 inverse off
-            combo1.SetText("1");        // trigguer channel
+            combo1.SetText(lxT("1"));   // trigguer channel
             break;
         case 2:
             spind3.SetValue(2.0);       // ch2 gain
             spind4.SetValue(0.0);       // ch2 level
             togglebutton4.SetCheck(0);  // ch2 inverse off
-            combo1.SetText("2");        // trigguer channel
+            combo1.SetText(lxT("2"));   // trigger channel
             break;
         case 3:
             spind1.SetValue(2.0);       // ch1 gain
@@ -434,7 +434,7 @@ void CPWindow4::button3_EvMouseButtonClick(CControl* control, unsigned int butto
             togglebutton3.SetCheck(0);  // ch1 inverse off
             togglebutton4.SetCheck(0);  // ch2 inverse off
             // TODO select the better mode for channel trigguer
-            combo1.SetText("1");  // trigguer channel
+            combo1.SetText(lxT("1"));  // trigger channel
             break;
     }
 }
@@ -518,7 +518,7 @@ int CPWindow4::OnWindowCmd(const int id, const char* ControlName, const PICSimLa
 
     if (id == 0) {
         if (ControlName) {
-            ctrl = Window4.GetChildByName(ControlName);
+            ctrl = Window4.GetChildByName(lxString::FromUTF8(ControlName));
         } else {
             ctrl = &Window4;
         }

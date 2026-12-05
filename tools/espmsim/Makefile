@@ -35,15 +35,11 @@ OBJS = pespmsim.o espmsim1.o espmsim2.o serial.o tcp.o
 
 exp: all
 
-check-lxrad-config:
-	@type lxrad-config >/dev/null 2>&1 || { echo "Cannot find lxrad-config"; exit 1; }
-	@touch $@
-
-all: $(OBJS) check-lxrad-config
+all: $(OBJS) 
 	@echo "Linking espmsim"
 	@$(CC) $(FLAGS) $(LDFLAGS) $(OBJS) -oespmsim $(LIBS)
 
-%.o: %.cc check-lxrad-config
+%.o: %.cc 
 	@echo "Compiling $<"
 	@$(CC) -c $(FLAGS) $< 
 
@@ -67,4 +63,4 @@ ifneq ($(shell uname),Darwin)
 endif
 
 clean:
-	rm -f espmsim *.o core check-lxrad-config
+	rm -f espmsim *.o core 

@@ -46,17 +46,13 @@ LIBS =  `lxrad-config --libs` -lpicsim -lsimavr -lelf $(ELIBS) -lucsim -ldl -lgp
 
 #lxrad automatic generated block end, don't edit above!
 
-check-lxrad-config:
-	@type lxrad-config >/dev/null 2>&1 || { echo "Cannot find lxrad-config"; exit 1; }
-	@touch $@
-
 all: picsimlab
 	
-picsimlab: $(OBJS) check-lxrad-config
+picsimlab: $(OBJS) 
 	@echo "Linking picsimlab"
 	@$(CXX) $(CXXFLAGS) $(LDFLAGS) $(OBJS) -opicsimlab $(LIBS)
 
-%.o: %.cc check-lxrad-config
+%.o: %.cc 
 	@echo "Compiling $<"
 	@$(CXX) -c $(CXXFLAGS) $< -o $@ 
 
@@ -107,4 +103,4 @@ run: all
 	./picsimlab
 
 clean:
-	$(RM) picsimlab *.o core */*.o check-lxrad-config
+	$(RM) picsimlab *.o core */*.o 

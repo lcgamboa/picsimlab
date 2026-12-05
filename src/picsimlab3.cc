@@ -43,9 +43,9 @@ extern char SERIALDEVICE[100];
 // Implementation
 
 void CPWindow3::_EvOnCreate(CControl* control) {
-    combo1.SetText(std::string(SERIALDEVICE));
+    combo1.SetText(lxString::FromUTF8(SERIALDEVICE));
 #ifdef _USE_PICSTARTP_
-    combo2.SetText(std::string(PROGDEVICE));
+    combo2.SetText(lxString::FromUTF8(PROGDEVICE));
     combo2.SetVisible(true);
     label2.SetVisible(true);
 #else
@@ -54,9 +54,9 @@ void CPWindow3::_EvOnCreate(CControl* control) {
 #endif
 
     SetTitle(((PICSimLab.GetInstanceNumber() > 0)
-                  ? ("PICSimLab[" + std::to_string(PICSimLab.GetInstanceNumber()) + "] - ")
-                  : ("PICSimLab - ")) +
-             "Configuration");
+                  ? lxString::FromUTF8("PICSimLab[" + std::to_string(PICSimLab.GetInstanceNumber()) + "] - ")
+                  : lxT("PICSimLab - ")) +
+             lxString::FromUTF8("Configuration"));
 }
 
 void CPWindow3::button1_EvMouseButtonClick(CControl* control, unsigned int button, unsigned int x, unsigned int y,
@@ -64,7 +64,7 @@ void CPWindow3::button1_EvMouseButtonClick(CControl* control, unsigned int butto
     int osc_on = PICSimLab.GetBoard()->GetUseOscilloscope();
     int spare_on = PICSimLab.GetBoard()->GetUseSpareParts();
 
-    PICSimLab.SetDebugType(combo3.GetText().compare("GDB") == 0);
+    PICSimLab.SetDebugType(combo3.GetText().compare(lxT("GDB")) == 0);
 
     PICSimLab.SetDebugPort(spin1.GetValue());
 
@@ -81,9 +81,9 @@ void CPWindow3::button1_EvMouseButtonClick(CControl* control, unsigned int butto
         return;
     }
 #endif
-    strcpy(SERIALDEVICE, (const char*)combo1.GetText().c_str());
+    strcpy(SERIALDEVICE, (const char*)combo1.GetText().utf8_str());
 #ifdef _USE_PICSTARTP_
-    strcpy(PROGDEVICE, (const char*)combo2.GetText().c_str());
+    strcpy(PROGDEVICE, (const char*)combo2.GetText().utf8_str());
 #endif
 
     PICSimLab.SetUseDSRReset(checkbox1.GetCheck());
@@ -116,22 +116,22 @@ void CPWindow3::button3_EvMouseButtonClick(CControl* control, unsigned int butto
     std::string cmd = "xdg-open ";
 #endif
     cmd += PICSimLab.GetHomePath();
-    lxExecute(cmd);
+    lxExecute(lxString::FromUTF8(cmd));
 }
 
 void CPWindow3::_EvOnShow(CControl* control) {
     char* resp = serial_port_list();
 
     if (resp) {
-        std::string temp;
+        lxString temp;
         temp = combo1.GetText();
-        combo1.SetItems(resp);
-        combo1.AddItem("None");
+        combo1.SetItems(lxString::FromUTF8(resp));
+        combo1.AddItem(lxT("None"));
         combo1.SetText(temp);
 
         temp = combo2.GetText();
-        combo2.SetItems(resp);
-        combo2.AddItem("None");
+        combo2.SetItems(lxString::FromUTF8(resp));
+        combo2.AddItem(lxT("None"));
         combo2.SetText(temp);
 
         free(resp);
@@ -140,9 +140,9 @@ void CPWindow3::_EvOnShow(CControl* control) {
     }
 
     if (PICSimLab.GetDebugType()) {
-        combo3.SetText("GDB");
+        combo3.SetText(lxT("GDB"));
     } else {
-        combo3.SetText("MDB");
+        combo3.SetText(lxT("MDB"));
     }
 
     spin1.SetValue(PICSimLab.GetDebugPort());

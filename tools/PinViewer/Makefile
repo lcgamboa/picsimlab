@@ -35,15 +35,11 @@ OBJS = pPinViewer.o PinViewer1.o
 
 exp: all
 
-check-lxrad-config:
-	@type lxrad-config >/dev/null 2>&1 || { echo "Cannot find lxrad-config"; exit 1; }
-	@touch $@
-
-all: $(OBJS) check-lxrad-config
+all: $(OBJS) 
 	@echo "Linking PinViewer"
 	@$(CC) $(FLAGS) $(LDFLAGS) $(OBJS) -oPinViewer $(LIBS)
 
-%.o: %.cc check-lxrad-config
+%.o: %.cc 
 	@echo "Compiling $<"
 	@$(CC) -c $(FLAGS) $< 
 
@@ -67,4 +63,4 @@ ifneq ($(shell uname),Darwin)
 endif
 
 clean:
-	rm -f PinViewer *.o core check-lxrad-config
+	rm -f PinViewer *.o core 
