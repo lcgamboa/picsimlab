@@ -184,7 +184,7 @@ unsigned short cpart_lm35::GetOutputId(char* name) {
 std::string cpart_lm35::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu", output_pins[0], value);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu", output_pins[0], value);
 
     return prefs;
 }

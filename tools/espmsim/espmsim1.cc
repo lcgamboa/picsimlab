@@ -364,13 +364,13 @@ OK
           else
           {
               cmd[strlen(cmd)-2]=0;
-              sprintf(resp,"+%s:%i\r\n\r\nOK\r\n",cmd,CWMODE);
+              snprintf(resp, sizeof(resp),"+%s:%i\r\n\r\nOK\r\n",cmd,CWMODE);
           }
         }
         else
         {
            cmd[strlen(cmd)-1]=0; 
-           sprintf(resp,"+%s:%i\r\n\r\nOK\r\n",cmd,CWMODE); 
+           snprintf(resp, sizeof(resp),"+%s:%i\r\n\r\nOK\r\n",cmd,CWMODE);
         }
     }
 
@@ -495,7 +495,7 @@ AT+CIUPDATE
 
 
            char str[100];
-           sprintf(str,"\r\nRecv %i bytes\r\n",r);
+           snprintf(str, sizeof(str),"\r\nRecv %i bytes\r\n",r);
            serial_send(sfd,(const unsigned char *) str, strlen(str)); 
     
 	   printf("DATA=[%s]\n",SBUFF);
@@ -517,7 +517,7 @@ AT+CIUPDATE
         {
           skt_close (SCLI[link]);
           SCLI[link]=-1;
-          sprintf(resp,"\r\n%i,CLOSED\r\n"
+          snprintf(resp, sizeof(resp),"\r\n%i,CLOSED\r\n"
                        "\r\nOK\r\n",link);
         }
 
@@ -611,7 +611,7 @@ CPWindow1::timer1_EvOnTime(CControl * control)
                     if(SCLI[i] >= 0)
                     {
                        char cmd[100]; 
-                       sprintf(cmd,"%i,CONNECT\r\n\r\n",i);  
+                       snprintf(cmd, sizeof(cmd),"%i,CONNECT\r\n\r\n",i);
                        serial_send(sfd,(unsigned char *) cmd, strlen(cmd)); 
                     }
                   }
@@ -624,7 +624,7 @@ CPWindow1::timer1_EvOnTime(CControl * control)
                       {
                        char cmd[100];
                        
-                       sprintf(cmd,"+IPD,%i,%i:",i,size); 
+                       snprintf(cmd, sizeof(cmd),"+IPD,%i,%i:",i,size);
                        serial_send(sfd,(unsigned char *) cmd, strlen(cmd)); 
                        serial_send(sfd,(unsigned char *) RBUFF, size); 
                        serial_send(sfd,(unsigned char *) "\r\n", 2); 

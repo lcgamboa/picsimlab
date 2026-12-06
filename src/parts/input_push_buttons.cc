@@ -374,7 +374,7 @@ unsigned short cpart_pbuttons::GetOutputId(char* name) {
 std::string cpart_pbuttons::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%u", output_pins[0], output_pins[1],
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%u", output_pins[0], output_pins[1],
             output_pins[2], output_pins[3], output_pins[4], output_pins[5], output_pins[6], output_pins[7], active,
             mode, Size);
 
@@ -463,7 +463,7 @@ void cpart_pbuttons::ReadPropertiesWindow(void) {
 void cpart_pbuttons::SpinChange(const char* controlname, int value) {
     for (int i = 0; i < 8; i++) {
         char name[20];
-        sprintf(name, "combo%i", i + 2);
+        snprintf(name, sizeof(name), "combo%i", i + 2);
         SpareParts.WPropCmd(name, PWA_SETENABLE, std::to_string(i < value).c_str());
     }
 }

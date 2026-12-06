@@ -59,9 +59,11 @@ picsimlab: $(OBJS)
 install_app: all
 	install -d $(execdir) ${libdir} $(sharedir)
 	install -m 755 picsimlab $(execdir)
+ifneq ($(shell uname),Darwin)
 	objcopy --only-keep-debug picsimlab picsimlab.debug
 	strip --strip-debug ${execdir}picsimlab
 	objcopy --add-gnu-debuglink=picsimlab.debug picsimlab
+endif
 	$(CP) -PRvf ../lib/* ${libdir}
 	$(CP) -PRvf ../share/* ${sharedir}
 ifneq ($(shell uname),Darwin)

@@ -189,7 +189,7 @@ void CPWindow5::pmenu2_Properties_EvMenuActive(CControl* control) {
         for (int i = 0; i < itemc; i++) {
             switch (items[i].pcw_type) {
                 case PCW_COMBO:
-                    sprintf(name, "label%i", i + 1);
+                    snprintf(name, sizeof(name), "label%i", i + 1);
                     label = new CLabel;
                     label->SetName(lxString::FromUTF8(name));
                     label->SetFOwner(Windows[PW_WPROP]);
@@ -200,7 +200,7 @@ void CPWindow5::pmenu2_Properties_EvMenuActive(CControl* control) {
                     label->SetY(y + 3);
                     Windows[PW_WPROP]->CreateChild(label);
 
-                    sprintf(name, "combo%i", i + 1);
+                    snprintf(name, sizeof(name), "combo%i", i + 1);
                     combo = new CCombo;
                     combo->SetName(lxString::FromUTF8(name));
                     combo->SetFOwner(Windows[PW_WPROP]);
@@ -218,7 +218,7 @@ void CPWindow5::pmenu2_Properties_EvMenuActive(CControl* control) {
                     char* lb1 = strtok_r(lb, ",\n", &saveptr);
                     char* lb2 = strtok_r(NULL, ",\n", &saveptr);
 
-                    sprintf(name, "label%i", i + 1);
+                    snprintf(name, sizeof(name), "label%i", i + 1);
                     label = new CLabel;
                     label->SetName(lxString::FromUTF8(name));
                     label->SetFOwner(Windows[PW_WPROP]);
@@ -229,7 +229,7 @@ void CPWindow5::pmenu2_Properties_EvMenuActive(CControl* control) {
                     label->SetY(y + 3);
                     Windows[PW_WPROP]->CreateChild(label);
 
-                    sprintf(name, "label_%i", i + 1);
+                    snprintf(name, sizeof(name), "label_%i", i + 1);
                     label = new CLabel;
                     label->SetName(lxString::FromUTF8(name));
                     label->SetFOwner(Windows[PW_WPROP]);
@@ -241,7 +241,7 @@ void CPWindow5::pmenu2_Properties_EvMenuActive(CControl* control) {
                     Windows[PW_WPROP]->CreateChild(label);
                 } break;
                 case PCW_SPIND:
-                    sprintf(name, "label%i", i + 1);
+                    snprintf(name, sizeof(name), "label%i", i + 1);
                     label = new CLabel;
                     label->SetName(lxString::FromUTF8(name));
                     label->SetFOwner(Windows[PW_WPROP]);
@@ -252,7 +252,7 @@ void CPWindow5::pmenu2_Properties_EvMenuActive(CControl* control) {
                     label->SetY(y + 3);
                     Windows[PW_WPROP]->CreateChild(label);
 
-                    sprintf(name, "spind%i", i + 1);
+                    snprintf(name, sizeof(name), "spind%i", i + 1);
                     spind = new CSpind;
                     spind->SetName(lxString::FromUTF8(name));
                     spind->SetFOwner(Windows[PW_WPROP]);
@@ -263,7 +263,7 @@ void CPWindow5::pmenu2_Properties_EvMenuActive(CControl* control) {
                     Windows[PW_WPROP]->CreateChild(spind);
                     break;
                 case PCW_SPIN:
-                    sprintf(name, "label%i", i + 1);
+                    snprintf(name, sizeof(name), "label%i", i + 1);
                     label = new CLabel;
                     label->SetName(lxString::FromUTF8(name));
                     label->SetFOwner(Windows[PW_WPROP]);
@@ -274,7 +274,7 @@ void CPWindow5::pmenu2_Properties_EvMenuActive(CControl* control) {
                     label->SetY(y + 3);
                     Windows[PW_WPROP]->CreateChild(label);
 
-                    sprintf(name, "spin%i", i + 1);
+                    snprintf(name, sizeof(name), "spin%i", i + 1);
                     spin = new CSpin;
                     spin->SetName(lxString::FromUTF8(name));
                     spin->SetFOwner(Windows[PW_WPROP]);
@@ -285,7 +285,7 @@ void CPWindow5::pmenu2_Properties_EvMenuActive(CControl* control) {
                     Windows[PW_WPROP]->CreateChild(spin);
                     break;
                 case PCW_EDIT:
-                    sprintf(name, "label%i", i + 1);
+                    snprintf(name, sizeof(name), "label%i", i + 1);
                     label = new CLabel;
                     label->SetName(lxString::FromUTF8(name));
                     label->SetFOwner(Windows[PW_WPROP]);
@@ -296,7 +296,7 @@ void CPWindow5::pmenu2_Properties_EvMenuActive(CControl* control) {
                     label->SetY(y + 3);
                     Windows[PW_WPROP]->CreateChild(label);
 
-                    sprintf(name, "edit%i", i + 1);
+                    snprintf(name, sizeof(name), "edit%i", i + 1);
                     edit = new CEdit;
                     edit->SetName(lxString::FromUTF8(name));
                     edit->SetFOwner(Windows[PW_WPROP]);
@@ -307,7 +307,7 @@ void CPWindow5::pmenu2_Properties_EvMenuActive(CControl* control) {
                     Windows[PW_WPROP]->CreateChild(edit);
                     break;
                 case PCW_TEXT:
-                    sprintf(name, "text%i", i + 1);
+                    snprintf(name, sizeof(name), "text%i", i + 1);
                     text = new CText;
                     text->SetName(lxString::FromUTF8(name));
                     text->SetFOwner(Windows[PW_WPROP]);
@@ -319,7 +319,7 @@ void CPWindow5::pmenu2_Properties_EvMenuActive(CControl* control) {
                     y += 110;
                     break;
                 case PCW_DCOMBO:
-                    sprintf(name, "label%i", i + 1);
+                    snprintf(name, sizeof(name), "label%i", i + 1);
                     label = new CLabel;
                     label->SetName(lxString::FromUTF8(name));
                     label->SetFOwner(Windows[PW_WPROP]);
@@ -330,7 +330,7 @@ void CPWindow5::pmenu2_Properties_EvMenuActive(CControl* control) {
                     label->SetY(y + 3);
                     Windows[PW_WPROP]->CreateChild(label);
 
-                    sprintf(name, "combo%i", i + 1);
+                    snprintf(name, sizeof(name), "combo%i", i + 1);
                     combo = new CCombo;
                     combo->SetName(lxString::FromUTF8(name));
                     combo->SetFOwner(Windows[PW_WPROP]);
@@ -340,7 +340,7 @@ void CPWindow5::pmenu2_Properties_EvMenuActive(CControl* control) {
                     combo->SetY(y);
                     Windows[PW_WPROP]->CreateChild(combo);
 
-                    sprintf(name, "combo_%i", i + 1);
+                    snprintf(name, sizeof(name), "combo_%i", i + 1);
                     combo = new CCombo;
                     combo->SetName(lxString::FromUTF8(name));
                     combo->SetFOwner(Windows[PW_WPROP]);

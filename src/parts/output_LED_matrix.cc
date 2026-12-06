@@ -170,7 +170,7 @@ unsigned short cpart_led_matrix::GetOutputId(char* name) {
 std::string cpart_led_matrix::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu,%hhu,%i,%i", input_pins[0], input_pins[1], input_pins[2], output_pins[0], angle,
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%i,%i", input_pins[0], input_pins[1], input_pins[2], output_pins[0], angle,
             lmode);
 
     return prefs;

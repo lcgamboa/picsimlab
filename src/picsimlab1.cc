@@ -2788,11 +2788,11 @@ void CPWindow1::menu1_Help_Check_for_Update_EvMenuActive(CControl* control) {
     int HasUpdate = -1;
 #endif
 
-    sprintf(version, "Installed version: \"%s %s %s %s\"\n\n %s remote version: %s\n", _VERSION_, _DATE_, _ARCH_, _PKG_,
+    snprintf(version, sizeof(version), "Installed version: \"%s %s %s %s\"\n\n %s remote version: %s\n", _VERSION_, _DATE_, _ARCH_, _PKG_,
             (PICSimLab.GetCheckForDevelVersionUpdate() == 1) ? "Development" : "Stable", nversion);
 
     if (HasUpdate == 1) {
-        sprintf(msg, "%s \nNew version available!\n Open browser for download?", version);
+        snprintf(msg, sizeof(msg), "%s \nNew version available!\n Open browser for download?", version);
         printf("PICSimLab: New version available!\n");
         if (Dialog_sz(lxString::FromUTF8(msg), 500, 250)) {
             lxLaunchDefaultBrowser(
@@ -2800,11 +2800,11 @@ void CPWindow1::menu1_Help_Check_for_Update_EvMenuActive(CControl* control) {
         }
 
     } else if (HasUpdate == 0) {
-        sprintf(msg, "%s \n No update available.", version);
+        snprintf(msg, sizeof(msg), "%s \n No update available.", version);
         printf("PICSimLab: No update available.\n");
         Message_sz(lxString::FromUTF8(msg), 500, 250);
     } else {
-        sprintf(msg, "%s \n Error connecting to remote server.", version);
+        snprintf(msg, sizeof(msg), "%s \n Error connecting to remote server.", version);
         printf("PICSimLab: Error connecting to remote server.\n");
         Message_sz(lxString::FromUTF8(msg), 500, 250);
     }

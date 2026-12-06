@@ -176,7 +176,7 @@ std::string cpart_TEXT::WritePreferences(void) {
     for (unsigned int l = 0; l < Lines.size(); l++) {
         Text += Lines.at(l) + '\a';
     }
-    sprintf(prefs, "%hhu,%hhu,%hhu,%.1024s%%%.2048s", Size, Textcolor, Bgcolor, (const char*)link.c_str(),
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%.1024s%%%.2048s", Size, Textcolor, Bgcolor, (const char*)link.c_str(),
             (const char*)Text.c_str());
     return prefs;
 }

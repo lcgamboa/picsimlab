@@ -193,7 +193,7 @@ unsigned short cpart_ADXL345::GetOutputId(char* name) {
 std::string cpart_ADXL345::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu", adxl_pins[0], adxl_pins[1], adxl_pins[2], adxl_pins[3],
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu", adxl_pins[0], adxl_pins[1], adxl_pins[2], adxl_pins[3],
             adxl_pins[4], adxl_pins[5]);
 
     return prefs;

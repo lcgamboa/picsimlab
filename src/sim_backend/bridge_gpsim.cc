@@ -271,9 +271,9 @@ static int write_hex(unsigned char* mem, unsigned int size, unsigned short* conf
         for (i = 0; i < configsize; i++) {
             if (nb == 0) {
                 iaddr = (configaddr * 2) + (i * 2);
-                sprintf(values, "%02X%02X", config[i] & 0x00FF, (config[i] & 0xFF00) >> 8);
+                snprintf(values, sizeof(values), "%02X%02X", config[i] & 0x00FF, (config[i] & 0xFF00) >> 8);
             } else {
-                sprintf(tmp, "%s%02X%02X", values, config[i] & 0x00FF, (config[i] & 0xFF00) >> 8);
+                snprintf(tmp, sizeof(tmp), "%s%02X%02X", values, config[i] & 0x00FF, (config[i] & 0xFF00) >> 8);
                 strcpy(values, tmp);
             }
 

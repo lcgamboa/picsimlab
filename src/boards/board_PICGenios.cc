@@ -2389,7 +2389,7 @@ void cboard_PICGenios::WritePreferences(void) {
 
     line[0] = 0;
     for (int i = 0; i < 20; i++)
-        sprintf(line + i, "%i", dip[i]);
+        snprintf(line + i, sizeof(line) - i, "%i", dip[i]);
 
     PICSimLab.SavePrefs("PICGenios_dip", line);
     PICSimLab.SavePrefs("PICGenios_clock", FloatStrFormat("%2.1f", PICSimLab.GetClock()));

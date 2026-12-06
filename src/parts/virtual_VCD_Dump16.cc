@@ -309,7 +309,7 @@ unsigned short cpart_VCD_Dump16::GetOutputId(char* name) {
 std::string cpart_VCD_Dump16::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu",
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu",
             input_pins[0], input_pins[1], input_pins[2], input_pins[3], input_pins[4], input_pins[5], input_pins[6],
             input_pins[7], input_pins[8], input_pins[9], input_pins[10], input_pins[11], input_pins[12], input_pins[13],
             input_pins[14], input_pins[15], rec);

@@ -53,36 +53,36 @@ static char buff[30];
 const char* get_addr_str(const unsigned char addr, const unsigned char data) {
     switch (addr) {
         case DS_SECONDS:
-            sprintf(buff, "SECONDS [%02X] = %02X", addr, data);
+            snprintf(buff, sizeof(buff), "SECONDS [%02X] = %02X", addr, data);
             break;
         case DS_MINUTES:
-            sprintf(buff, "MINUTES [%02X] = %02X", addr, data);
+            snprintf(buff, sizeof(buff), "MINUTES [%02X] = %02X", addr, data);
             break;
         case DS_HOURS:
             if ((data & 0x40)) {  // 12h mode
-                sprintf(buff, "HOURS   [%02X] = %02X  (%02X %s)", addr, data, data & 0x1F, (data & 0x20) ? "PM" : "AM");
+                snprintf(buff, sizeof(buff), "HOURS   [%02X] = %02X  (%02X %s)", addr, data, data & 0x1F, (data & 0x20) ? "PM" : "AM");
             } else {  // 24h mode
-                sprintf(buff, "HOURS   [%02X] = %02X  (%02X)", addr, data, data & 0x3F);
+                snprintf(buff, sizeof(buff), "HOURS   [%02X] = %02X  (%02X)", addr, data, data & 0x3F);
             }
             break;
         case DS_DAY: {
             const char wdays[8][4] = {"***", "MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"};
-            sprintf(buff, "DAY     [%02X] = %02X  (%s)", addr, data, wdays[data]);
+            snprintf(buff, sizeof(buff), "DAY     [%02X] = %02X  (%s)", addr, data, wdays[data]);
         } break;
         case DS_DATE:
-            sprintf(buff, "DATE    [%02X] = %02X", addr, data);
+            snprintf(buff, sizeof(buff), "DATE    [%02X] = %02X", addr, data);
             break;
         case DS_MONTH:
-            sprintf(buff, "MONTH   [%02X] = %02X", addr, data);
+            snprintf(buff, sizeof(buff), "MONTH   [%02X] = %02X", addr, data);
             break;
         case DS_YEAR:
-            sprintf(buff, "YEAR    [%02X] = %02X", addr, data);
+            snprintf(buff, sizeof(buff), "YEAR    [%02X] = %02X", addr, data);
             break;
         case DS_CTRL:
-            sprintf(buff, "CONTROL [%02X] = %02X", addr, data);
+            snprintf(buff, sizeof(buff), "CONTROL [%02X] = %02X", addr, data);
             break;
         default:
-            sprintf(buff, "RAM     [%02X] = %02X", addr, data);
+            snprintf(buff, sizeof(buff), "RAM     [%02X] = %02X", addr, data);
             break;
     }
 

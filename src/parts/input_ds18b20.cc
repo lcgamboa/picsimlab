@@ -209,7 +209,7 @@ unsigned short cpart_ds18b20::GetOutputId(char* name) {
 std::string cpart_ds18b20::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%" SCNu64, output_pins[0], values[0], sen_ds18b20_get_addr(&ds18b20));
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%" SCNu64, output_pins[0], values[0], sen_ds18b20_get_addr(&ds18b20));
 
     return prefs;
 }

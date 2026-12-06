@@ -233,7 +233,7 @@ static const char* debug_BCOMMON(eth_w5500_t* eth) {
 
 static const char* debug_B_SCKnRG(unsigned char n, eth_w5500_t* eth) {
     static char buff[100];
-    sprintf(buff, "B_SCK%iRG    ", n);
+    snprintf(buff, sizeof(buff), "B_SCK%iRG    ", n);
 
     switch (eth->addr) {
         case Sn_MR:
@@ -686,7 +686,7 @@ static void eth_w5500_fake_dhcp_reply(eth_w5500_t* eth, int n) {
     dhcp_pack->bp_options[op++] = dhcpendOption;
 
     // reply fake receive
-    sprintf(skt_addr, "%i.%i.%i.%i", eth->Socket[n][Sn_DIPR0], eth->Socket[n][Sn_DIPR1], eth->Socket[n][Sn_DIPR2],
+    snprintf(skt_addr, sizeof(skt_addr), "%i.%i.%i.%i", eth->Socket[n][Sn_DIPR0], eth->Socket[n][Sn_DIPR1], eth->Socket[n][Sn_DIPR2],
             eth->Socket[n][Sn_DIPR3]);
 
     eth->active = 2;
@@ -725,7 +725,7 @@ static void eth_w5500_fake_dhcp_reply(eth_w5500_t* eth, int n) {
     writeWord(eth->Socket[n], Sn_RX_RSR0, size);
 
 #ifdef DUMP
-    sprintf(sfname, "/tmp/%03i_recv_udp.bin", scont++);
+    snprintf(sfname, sizeof(sfname), "/tmp/%03i_recv_udp.bin", scont++);
     fouts = fopen_UTF8(sfname, "wb");
     fwrite(temp_buff, s, 1, fouts);
     fclose(fouts);
@@ -767,7 +767,7 @@ void eth_w5500_process(eth_w5500_t* eth) {
     for (int n = 0; n < 8; n++) {
         switch (eth->Socket[n][Sn_SR]) {
             case SOCK_SYNSENT:
-                sprintf(skt_addr, "%i.%i.%i.%i", eth->Socket[n][Sn_DIPR0], eth->Socket[n][Sn_DIPR1],
+                snprintf(skt_addr, sizeof(skt_addr), "%i.%i.%i.%i", eth->Socket[n][Sn_DIPR0], eth->Socket[n][Sn_DIPR1],
                         eth->Socket[n][Sn_DIPR2], eth->Socket[n][Sn_DIPR3]);
                 skt_port = readWord(eth->Socket[n], Sn_DPORT0);
 
@@ -873,7 +873,7 @@ void eth_w5500_process(eth_w5500_t* eth) {
                         writeWord(eth->Socket[n], Sn_RX_RSR0, size);
 
 #ifdef DUMP
-                        sprintf(sfname, "/tmp/%03i_recv_tcp.bin", scont++);
+                        snprintf(sfname, sizeof(sfname), "/tmp/%03i_recv_tcp.bin", scont++);
                         fouts = fopen_UTF8(sfname, "wb");
                         fwrite(temp_buff, s, 1, fouts);
                         fclose(fouts);
@@ -887,7 +887,7 @@ void eth_w5500_process(eth_w5500_t* eth) {
                 break;
             case SOCK_UDP:
 
-                sprintf(skt_addr, "%i.%i.%i.%i", eth->Socket[n][Sn_DIPR0], eth->Socket[n][Sn_DIPR1],
+                snprintf(skt_addr, sizeof(skt_addr), "%i.%i.%i.%i", eth->Socket[n][Sn_DIPR0], eth->Socket[n][Sn_DIPR1],
                         eth->Socket[n][Sn_DIPR2], eth->Socket[n][Sn_DIPR3]);
                 skt_port = readWord(eth->Socket[n], Sn_DPORT0);
 
@@ -1008,7 +1008,7 @@ void eth_w5500_process(eth_w5500_t* eth) {
                         writeWord(eth->Socket[n], Sn_RX_RSR0, size);
 
 #ifdef DUMP
-                        sprintf(sfname, "/tmp/%03i_recv_udp.bin", scont++);
+                        snprintf(sfname, sizeof(sfname), "/tmp/%03i_recv_udp.bin", scont++);
                         fouts = fopen_UTF8(sfname, "wb");
                         fwrite(temp_buff, s, 1, fouts);
                         fclose(fouts);
@@ -1309,7 +1309,7 @@ unsigned short eth_w5500_io(eth_w5500_t* eth, unsigned char mosi, unsigned char 
                                                         eth->status[n] = 0;
                                                         eth->Socket[n][Sn_SR] = SOCK_SYNSENT;
                                                         conn_timeout[n] = 0;
-                                                        sprintf(skt_addr, "%i.%i.%i.%i", eth->Socket[n][Sn_DIPR0],
+                                                        snprintf(skt_addr, sizeof(skt_addr), "%i.%i.%i.%i", eth->Socket[n][Sn_DIPR0],
                                                                 eth->Socket[n][Sn_DIPR1], eth->Socket[n][Sn_DIPR2],
                                                                 eth->Socket[n][Sn_DIPR3]);
                                                         dsprintf("Socket %i try to connect to %s:%i\n", n, skt_addr,
@@ -1344,7 +1344,7 @@ unsigned short eth_w5500_io(eth_w5500_t* eth, unsigned char mosi, unsigned char 
 
                                                                 size = readWord(eth->Socket[n], Sn_TX_WR0);
 #ifdef DUMP
-                                                                sprintf(sfname, "/tmp/%03i_send_tcp.bin", scont++);
+                                                                snprintf(sfname, sizeof(sfname), "/tmp/%03i_send_tcp.bin", scont++);
                                                                 fouts = fopen_UTF8(sfname, "wb");
                                                                 fwrite(&eth->TX_Mem[eth->TX_ptr[n]], size, 1, fouts);
                                                                 fclose(fouts);
@@ -1375,8 +1375,8 @@ unsigned short eth_w5500_io(eth_w5500_t* eth, unsigned char mosi, unsigned char 
                                                                 break;
                                                             case Sn_MR_UDP:
 
-                                                                sprintf(
-                                                                    skt_addr, "%i.%i.%i.%i", eth->Socket[n][Sn_DIPR0],
+                                                                snprintf(
+                                                                    skt_addr, sizeof(skt_addr), "%i.%i.%i.%i", eth->Socket[n][Sn_DIPR0],
                                                                     eth->Socket[n][Sn_DIPR1], eth->Socket[n][Sn_DIPR2],
                                                                     eth->Socket[n][Sn_DIPR3]);
                                                                 skt_port = readWord(eth->Socket[n], Sn_DPORT0);
@@ -1390,7 +1390,7 @@ unsigned short eth_w5500_io(eth_w5500_t* eth, unsigned char mosi, unsigned char 
 
                                                                 size = readWord(eth->Socket[n], Sn_TX_WR0);
 #ifdef DUMP
-                                                                sprintf(sfname, "/tmp/%03i_send_udp.bin", scont++);
+                                                                snprintf(sfname, sizeof(sfname), "/tmp/%03i_send_udp.bin", scont++);
                                                                 fouts = fopen_UTF8(sfname, "wb");
                                                                 fwrite(&eth->TX_Mem[eth->TX_ptr[n]], size, 1, fouts);
                                                                 fclose(fouts);

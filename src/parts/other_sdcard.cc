@@ -183,7 +183,7 @@ unsigned short cpart_SDCard::GetOutputId(char* name) {
 std::string cpart_SDCard::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu,%hhu,%s", pins[0], pins[1], pins[2], pins[3], sdcard_fname);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%s", pins[0], pins[1], pins[2], pins[3], sdcard_fname);
 
     return prefs;
 }
@@ -271,7 +271,7 @@ void cpart_SDCard::filedialog_EvOnClose(int retId) {
     if (retId) {
         int type;
         SpareParts.WindowCmd(PW_MAIN, "filedialog1", PWA_FILEDIALOGGETTYPE, NULL, &type);
-        if ((type == (PFD_OPEN | PFD_CHANGE_DIR))) {
+        if (type == (PFD_OPEN | PFD_CHANGE_DIR)) {
             char buff[256];
             SpareParts.WindowCmd(PW_MAIN, "filedialog1", PWA_FILEDIALOGGETFNAME, NULL, buff);
             if (PICSimLab.SystemCmd(PSC_FILEEXISTS, buff)) {

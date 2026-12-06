@@ -220,7 +220,7 @@ unsigned short cpart_hcsr04::GetOutputId(char* name) {
 std::string cpart_hcsr04::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu", pins[0], pins[1], value);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu", pins[0], pins[1], value);
 
     return prefs;
 }

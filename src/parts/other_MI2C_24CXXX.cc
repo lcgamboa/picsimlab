@@ -181,7 +181,7 @@ unsigned short cpart_MI2C_24CXXX::GetOutputId(char* name) {
 std::string cpart_MI2C_24CXXX::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu,%hhu,%hhu,%u,%s", input_pins[0], input_pins[1], input_pins[2], input_pins[3],
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%hhu,%u,%s", input_pins[0], input_pins[1], input_pins[2], input_pins[3],
             input_pins[4], kbits, f_mi2c_name);
 
     if (f_mi2c_name[0] != '*') {
@@ -353,7 +353,7 @@ void cpart_MI2C_24CXXX::filedialog_EvOnClose(int retId) {
     if (retId) {
         int type;
         SpareParts.WindowCmd(PW_MAIN, "filedialog1", PWA_FILEDIALOGGETTYPE, NULL, &type);
-        if ((type == (PFD_SAVE | PFD_CHANGE_DIR))) {
+        if (type == (PFD_SAVE | PFD_CHANGE_DIR)) {
             char buff[200];
             SpareParts.WindowCmd(PW_MAIN, "filedialog1", PWA_FILEDIALOGGETFNAME, NULL, buff);
             if (PICSimLab.SystemCmd(PSC_FILEEXISTS, buff)) {

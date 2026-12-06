@@ -157,7 +157,7 @@ unsigned short cpart_servo::GetOutputId(char* name) {
 std::string cpart_servo::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu", input_pin);
+    snprintf(prefs, sizeof(prefs), "%hhu", input_pin);
 
     return prefs;
 }

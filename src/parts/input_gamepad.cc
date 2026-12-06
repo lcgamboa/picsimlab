@@ -498,7 +498,7 @@ unsigned short cpart_gamepad::GetOutputId(char* name) {
 std::string cpart_gamepad::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu", output_pins[0], output_pins[1], output_pins[2],
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu", output_pins[0], output_pins[1], output_pins[2],
             output_pins[3], output_pins[4], output_pins[5], output_pins[6], output_pins[7]);
 
     return prefs;

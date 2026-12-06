@@ -139,7 +139,7 @@ unsigned short cpart_hx711::GetOutputId(char* name) {
 std::string cpart_hx711::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu", pins[0], pins[1], values[0]);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu", pins[0], pins[1], values[0]);
 
     return prefs;
 }

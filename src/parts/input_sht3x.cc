@@ -231,7 +231,7 @@ unsigned short cpart_sht3x::GetOutputId(char* name) {
 std::string cpart_sht3x::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu,%hhu", output_pins[0], output_pins[1], values[0], values[1]);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu", output_pins[0], output_pins[1], values[0], values[1]);
 
     return prefs;
 }

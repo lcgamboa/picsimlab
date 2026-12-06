@@ -165,7 +165,7 @@ unsigned short cpart_Buzzer::GetOutputId(char* name) {
 std::string cpart_Buzzer::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu", input_pins[0], btype, active);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu", input_pins[0], btype, active);
     return prefs;
 }
 

@@ -256,7 +256,7 @@ unsigned short cpart_dht22::GetOutputId(char* name) {
 std::string cpart_dht22::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu", output_pins[0], values[0], values[1]);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu", output_pins[0], values[0], values[1]);
 
     return prefs;
 }

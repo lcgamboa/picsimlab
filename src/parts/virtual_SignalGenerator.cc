@@ -393,7 +393,7 @@ unsigned short cpart_SignalGenerator::GetOutputId(char* name) {
 std::string cpart_SignalGenerator::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu,%hhu,%u,%hhu,%hhu", input_pins[0], values[0], values[1], wtype, maxfreq,
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%u,%hhu,%hhu", input_pins[0], values[0], values[1], wtype, maxfreq,
             input_pins[1], values[2]);
 
     return prefs;

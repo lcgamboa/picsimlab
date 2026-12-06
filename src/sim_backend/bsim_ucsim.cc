@@ -72,7 +72,7 @@ int bsim_ucsim::MInit(const char* processor, const char* fname, float freq_) {
 
         pins_reset();
 
-        sprintf(fbuff, "%i", (int)freq_);
+        snprintf(fbuff, sizeof(fbuff), "%i", (int)freq_);
 
         ret = ucsim_init(processor, fbuff, fname, SERIALDEVICE, PICSimLab.GetDebugPort());
     }

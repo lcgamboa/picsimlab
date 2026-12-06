@@ -1831,9 +1831,9 @@ int bsim_simavr::write_ihx_avr(const char* fname) {
         for (i = 0; i <= avr->e2end; i++) {
             if (nb == 0) {
                 iaddr = i;
-                sprintf(values, "%02X", eeprom[i]);
+                snprintf(values, sizeof(values), "%02X", eeprom[i]);
             } else {
-                sprintf(tmp, "%s%02X", values, eeprom[i]);
+                snprintf(tmp, sizeof(tmp), "%s%02X", values, eeprom[i]);
                 strcpy(values, tmp);
             }
 

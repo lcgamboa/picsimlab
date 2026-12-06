@@ -224,7 +224,7 @@ unsigned short cpart_led_ws2812b::GetOutputId(char* name) {
 std::string cpart_led_ws2812b::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%u,%u,%hhu", input_pins[0], output_pins[0], led.nrows, led.ncols, led.diffuser);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%u,%u,%hhu", input_pins[0], output_pins[0], led.nrows, led.ncols, led.diffuser);
 
     return prefs;
 }

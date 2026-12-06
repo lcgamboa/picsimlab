@@ -348,7 +348,7 @@ unsigned short cpart_pbuttons_an::GetOutputId(char* name) {
 std::string cpart_pbuttons_an::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu", output_pins[0], active);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu", output_pins[0], active);
 
     return prefs;
 }

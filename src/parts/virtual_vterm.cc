@@ -362,7 +362,7 @@ std::string cpart_vterm::WritePreferences(void) {
     SpareParts.WindowCmd(wvtermId, NULL, PWA_GETWIDTH, NULL, &w);
     SpareParts.WindowCmd(wvtermId, NULL, PWA_GETHEIGHT, NULL, &h);
 
-    sprintf(prefs, "%hhu,%hhu,%hhu,%u,%hhu,%i,%i,%i,%i,%i,%s", pins[0], pins[1], lending, vterm_speed, show, x, y, w, h,
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%u,%hhu,%i,%i,%i,%i,%i,%s", pins[0], pins[1], lending, vterm_speed, show, x, y, w, h,
             enable_log, log_fname.c_str());
 
     return prefs;

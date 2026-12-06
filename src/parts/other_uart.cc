@@ -185,7 +185,7 @@ unsigned short cpart_UART::GetOutputId(char* name) {
 std::string cpart_UART::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%u,%s", pins[0], pins[1], uart_speed, uart_name);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%u,%s", pins[0], pins[1], uart_speed, uart_name);
 
     return prefs;
 }

@@ -222,7 +222,7 @@ unsigned short cpart_VCD_Play::GetOutputId(char* name) {
 
 std::string cpart_VCD_Play::WritePreferences(void) {
     char prefs[256];
-    sprintf(prefs, "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%s", output_pins[0], output_pins[1], output_pins[2],
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%s", output_pins[0], output_pins[1], output_pins[2],
             output_pins[3], output_pins[4], output_pins[5], output_pins[6], output_pins[7], play, f_vcd_name);
 
     return prefs;
@@ -392,7 +392,7 @@ void cpart_VCD_Play::filedialog_EvOnClose(int retId) {
     if (retId) {
         int type;
         SpareParts.WindowCmd(PW_MAIN, "filedialog1", PWA_FILEDIALOGGETTYPE, NULL, &type);
-        if ((type == (PFD_OPEN | PFD_CHANGE_DIR))) {
+        if (type == (PFD_OPEN | PFD_CHANGE_DIR)) {
             SpareParts.WindowCmd(PW_MAIN, "filedialog1", PWA_FILEDIALOGGETFNAME, NULL, f_vcd_name);
             LoadVCD(f_vcd_name);
         }

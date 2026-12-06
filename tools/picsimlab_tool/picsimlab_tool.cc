@@ -165,7 +165,7 @@ int main(int argc, char **argv)
       return -1;
     }
 
-    sprintf(cmd, "loadhex %s", fname);
+    snprintf(cmd, strlen(fname) + 20, "loadhex %s", fname);
 
     if (send_cmd(cmd) >= 0)
     {

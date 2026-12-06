@@ -322,7 +322,7 @@ std::string cpart_Jumpers::WritePreferences(void) {
     char prefs[256];
 
     char c = jname[0];
-    sprintf(prefs,
+    snprintf(prefs, sizeof(prefs),
             "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%"
             "hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%c",
             input_pins[0], input_pins[1], input_pins[2], input_pins[3], input_pins[4], input_pins[5], input_pins[6],

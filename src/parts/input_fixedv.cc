@@ -144,7 +144,7 @@ unsigned short cpart_fixedv::GetOutputId(char* name) {
 std::string cpart_fixedv::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu", output_pins[0], value);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu", output_pins[0], value);
 
     return prefs;
 }

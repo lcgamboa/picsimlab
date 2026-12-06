@@ -1105,28 +1105,28 @@ int rcontrol_loop(void) {
                                 ret = sendtext(client_id, "ERROR\r\n>");
                             } else {
                                 ch_status_t st = Oscilloscope.GetChannelStatus(ch - 1);
-                                sprintf(stemp, "Channel %i:\r\n", ch);
+                                snprintf(stemp, sizeof(stemp), "Channel %i:\r\n", ch);
                                 ret = sendtext(client_id, stemp);
 
-                                sprintf(stemp, "  Vmax= %7.3f V\r\n", st.Vmax);
+                                snprintf(stemp, sizeof(stemp), "  Vmax= %7.3f V\r\n", st.Vmax);
                                 ret += sendtext(client_id, stemp);
-                                sprintf(stemp, "  Vmin= %7.3f V\r\n", st.Vmin);
+                                snprintf(stemp, sizeof(stemp), "  Vmin= %7.3f V\r\n", st.Vmin);
                                 ret += sendtext(client_id, stemp);
-                                sprintf(stemp, "  Vavr= %7.3f V\r\n", st.Vavr);
+                                snprintf(stemp, sizeof(stemp), "  Vavr= %7.3f V\r\n", st.Vavr);
                                 ret += sendtext(client_id, stemp);
-                                sprintf(stemp, "  Vrms= %7.3f V\r\n", st.Vrms);
-                                ret += sendtext(client_id, stemp);
-
-                                sprintf(stemp, "  Freq= %7.3f Hz\r\n", st.Freq);
-                                ret += sendtext(client_id, stemp);
-                                sprintf(stemp, "  Duty= %7.3f %%\r\n", st.Duty);
+                                snprintf(stemp, sizeof(stemp), "  Vrms= %7.3f V\r\n", st.Vrms);
                                 ret += sendtext(client_id, stemp);
 
-                                sprintf(stemp, "  Pcyc= %7.3f ms\r\n", st.PCycle_ms);
+                                snprintf(stemp, sizeof(stemp), "  Freq= %7.3f Hz\r\n", st.Freq);
                                 ret += sendtext(client_id, stemp);
-                                sprintf(stemp, "  Ncyc= %7.3f ms\r\n", st.FCycle_ms - st.PCycle_ms);
+                                snprintf(stemp, sizeof(stemp), "  Duty= %7.3f %%\r\n", st.Duty);
                                 ret += sendtext(client_id, stemp);
-                                sprintf(stemp, "  Fcyc= %7.3f ms\r\n", st.FCycle_ms);
+
+                                snprintf(stemp, sizeof(stemp), "  Pcyc= %7.3f ms\r\n", st.PCycle_ms);
+                                ret += sendtext(client_id, stemp);
+                                snprintf(stemp, sizeof(stemp), "  Ncyc= %7.3f ms\r\n", st.FCycle_ms - st.PCycle_ms);
+                                ret += sendtext(client_id, stemp);
+                                snprintf(stemp, sizeof(stemp), "  Fcyc= %7.3f ms\r\n", st.FCycle_ms);
                                 ret += sendtext(client_id, stemp);
 
                                 ret += sendtext(client_id, "Ok\r\n>");
@@ -1136,7 +1136,7 @@ int rcontrol_loop(void) {
                             char stemp[256];
                             std::vector<std::string> osc_list = Oscilloscope.WritePreferencesList();
                             for (unsigned int ol = 0; ol < osc_list.size(); ol++) {
-                                sprintf(stemp, "%i:\"", ol);
+                                snprintf(stemp, sizeof(stemp), "%i:\"", ol);
                                 ret = sendtext(client_id, stemp);
                                 ret += sendtext(client_id, osc_list.at(ol).c_str());
                                 ret += sendtext(client_id, "\"\r\n");

@@ -491,7 +491,7 @@ unsigned short cpart_lblock::GetOutputId(char* name) {
 std::string cpart_lblock::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%u", input_pins[0], input_pins[1],
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%u", input_pins[0], input_pins[1],
             input_pins[2], input_pins[3], input_pins[4], input_pins[5], input_pins[6], input_pins[7], output_pins[0],
             output_pins[1], gatetype, Size);
 
@@ -605,7 +605,7 @@ void cpart_lblock::ReadPropertiesWindow(void) {
 void cpart_lblock::SpinChange(const char* controlname, int value) {
     for (int i = 0; i < 8; i++) {
         char name[20];
-        sprintf(name, "combo%i", i + 1);
+        snprintf(name, sizeof(name), "combo%i", i + 1);
         SpareParts.WPropCmd(name, PWA_SETENABLE, std::to_string(i < value).c_str());
     }
 }

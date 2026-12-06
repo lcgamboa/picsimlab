@@ -200,7 +200,7 @@ unsigned short cpart_ntc::GetOutputId(char* name) {
 std::string cpart_ntc::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%i", output_pins[0], value, Beta);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%i", output_pins[0], value, Beta);
 
     return prefs;
 }

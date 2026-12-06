@@ -235,7 +235,7 @@ void cpart_ETH_w5500::DrawOutput(const unsigned int i) {
                         break;
                 }
 
-                sprintf(sport, "%i", ethw.bindp[n]);
+                snprintf(sport, sizeof(sport), "%i", ethw.bindp[n]);
                 if (n < 4) {
                     SpareParts.CanvasCmd({.partn = id,
                                           .cmd = CC_ROTATEDTEXT,
@@ -336,7 +336,7 @@ unsigned short cpart_ETH_w5500::GetOutputId(char* name) {
 std::string cpart_ETH_w5500::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu", pins[0], pins[1], pins[2], pins[3], pins[4], pins[5]);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu", pins[0], pins[1], pins[2], pins[3], pins[4], pins[5]);
 
     return prefs;
 }

@@ -217,7 +217,7 @@ unsigned short cpart_leds::GetOutputId(char* name) {
 std::string cpart_leds::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%u",
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%u",
             input_pins[0], input_pins[1], input_pins[2], input_pins[3], input_pins[4], input_pins[5], input_pins[6],
             input_pins[7], active, colors[0], colors[1], colors[2], colors[3], colors[4], colors[5], colors[6],
             colors[7], Size);
@@ -334,7 +334,7 @@ void cpart_leds::ReadPropertiesWindow(void) {
 void cpart_leds::SpinChange(const char* controlname, int value) {
     for (int i = 0; i < 8; i++) {
         char name[20];
-        sprintf(name, "combo%i", i + 1);
+        snprintf(name, sizeof(name), "combo%i", i + 1);
         SpareParts.WPropCmd(name, PWA_SETENABLE, std::to_string(i < value).c_str());
     }
 }

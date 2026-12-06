@@ -374,9 +374,9 @@ void CPICSimLab::EndSimulation(int saveold, const char* newpath) {
     SystemCmd(PSC_CREATEDIR, home);
 
     if (Instance) {
-        sprintf(fname, "%s/picsimlab_%i.ini", home, Instance);
+        snprintf(fname, sizeof(fname), "%s/picsimlab_%i.ini", home, Instance);
     } else {
-        sprintf(fname, "%s/picsimlab.ini", home);
+        snprintf(fname, sizeof(fname), "%s/picsimlab.ini", home);
     }
 
     SavePrefs("picsimlab_version", _VERSION_);
@@ -436,9 +436,9 @@ void CPICSimLab::EndSimulation(int saveold, const char* newpath) {
 
     // write memory
     if (Instance) {
-        sprintf(fname, "%s/mdump_%s_%s_%i.hex", home, boards_list[lab_].name_, (const char*)proc_.c_str(), Instance);
+        snprintf(fname, sizeof(fname), "%s/mdump_%s_%s_%i.hex", home, boards_list[lab_].name_, (const char*)proc_.c_str(), Instance);
     } else {
-        sprintf(fname, "%s/mdump_%s_%s.hex", home, boards_list[lab_].name_, (const char*)proc_.c_str());
+        snprintf(fname, sizeof(fname), "%s/mdump_%s_%s.hex", home, boards_list[lab_].name_, (const char*)proc_.c_str());
     }
     printf("PICSimLab: Saving \"%s\"\n", fname);
     pboard->MDumpMemory(fname);
@@ -446,18 +446,18 @@ void CPICSimLab::EndSimulation(int saveold, const char* newpath) {
     pboard->MEnd();
 
     if (Instance) {
-        sprintf(fname, "%s/parts_%s_%i.pcf", home, boards_list[lab_].name_, Instance);
+        snprintf(fname, sizeof(fname), "%s/parts_%s_%i.pcf", home, boards_list[lab_].name_, Instance);
     } else {
-        sprintf(fname, "%s/parts_%s.pcf", home, boards_list[lab_].name_);
+        snprintf(fname, sizeof(fname), "%s/parts_%s.pcf", home, boards_list[lab_].name_);
     }
     if (SpareParts.GetLoadConfigFile().length() == 0) {  // Save only if spare parts window is created
         SpareParts.SaveConfig(fname);
         SpareParts.DeleteParts();
     }
     if (Instance) {
-        sprintf(fname, "%s/palias_%s_%i.ppa", home, boards_list[lab_].name_, Instance);
+        snprintf(fname, sizeof(fname), "%s/palias_%s_%i.ppa", home, boards_list[lab_].name_, Instance);
     } else {
-        sprintf(fname, "%s/palias_%s.ppa", home, boards_list[lab_].name_);
+        snprintf(fname, sizeof(fname), "%s/palias_%s.ppa", home, boards_list[lab_].name_);
     }
     SpareParts.SavePinAlias(fname);
 
@@ -659,10 +659,10 @@ void CPICSimLab::LoadWorkspace(std::string fnpzw, const int show_readme) {
                 strcpy(name_, "picsimlab_lfile");
             }
             if (!strcmp(name_, "clock")) {
-                sprintf(name_, "%s_clock", old_board_names[llab]);
+                snprintf(name_, sizeof(name_), "%s_clock", old_board_names[llab]);
             }
             if (!strcmp(name_, "p0_proc")) {
-                sprintf(name_, "%s_proc", old_board_names[0]);
+                snprintf(name_, sizeof(name_), "%s_proc", old_board_names[0]);
 
                 char oldname[1500];
                 char newname[1500];
@@ -671,7 +671,7 @@ void CPICSimLab::LoadWorkspace(std::string fnpzw, const int show_readme) {
                 SystemCmd(PSC_RENAMEFILE, oldname, newname);
             }
             if (!strcmp(name_, "p1_proc")) {
-                sprintf(name_, "%s_proc", old_board_names[1]);
+                snprintf(name_, sizeof(name_), "%s_proc", old_board_names[1]);
 
                 char oldname[1500];
                 char newname[1500];
@@ -680,7 +680,7 @@ void CPICSimLab::LoadWorkspace(std::string fnpzw, const int show_readme) {
                 SystemCmd(PSC_RENAMEFILE, oldname, newname);
             }
             if (!strcmp(name_, "p2_proc")) {
-                sprintf(name_, "%s_proc", old_board_names[2]);
+                snprintf(name_, sizeof(name_), "%s_proc", old_board_names[2]);
 
                 char oldname[1500];
                 char newname[1500];
@@ -689,7 +689,7 @@ void CPICSimLab::LoadWorkspace(std::string fnpzw, const int show_readme) {
                 SystemCmd(PSC_RENAMEFILE, oldname, newname);
             }
             if (!strcmp(name_, "p3_proc")) {
-                sprintf(name_, "%s_proc", old_board_names[3]);
+                snprintf(name_, sizeof(name_), "%s_proc", old_board_names[3]);
 
                 char oldname[1500];
                 char newname[1500];
@@ -698,7 +698,7 @@ void CPICSimLab::LoadWorkspace(std::string fnpzw, const int show_readme) {
                 SystemCmd(PSC_RENAMEFILE, oldname, newname);
             }
             if (!strcmp(name_, "p4_proc")) {
-                sprintf(name_, "%s_proc", old_board_names[4]);
+                snprintf(name_, sizeof(name_), "%s_proc", old_board_names[4]);
 
                 char oldname[1500];
                 char newname[1500];
@@ -707,7 +707,7 @@ void CPICSimLab::LoadWorkspace(std::string fnpzw, const int show_readme) {
                 SystemCmd(PSC_RENAMEFILE, oldname, newname);
             }
             if (!strcmp(name_, "p5_proc")) {
-                sprintf(name_, "%s_proc", old_board_names[5]);
+                snprintf(name_, sizeof(name_), "%s_proc", old_board_names[5]);
 
                 char oldname[1500];
                 char newname[1500];
@@ -718,22 +718,22 @@ void CPICSimLab::LoadWorkspace(std::string fnpzw, const int show_readme) {
 
             char* ptr;
             if ((ptr = strstr(name, "p0_"))) {
-                sprintf(name_, "%s_%s", old_board_names[0], ptr + 3);
+                snprintf(name_, sizeof(name_), "%s_%s", old_board_names[0], ptr + 3);
             }
             if ((ptr = strstr(name, "p1_"))) {
-                sprintf(name_, "%s_%s", old_board_names[1], ptr + 3);
+                snprintf(name_, sizeof(name_), "%s_%s", old_board_names[1], ptr + 3);
             }
             if ((ptr = strstr(name, "p2_"))) {
-                sprintf(name_, "%s_%s", old_board_names[2], ptr + 3);
+                snprintf(name_, sizeof(name_), "%s_%s", old_board_names[2], ptr + 3);
             }
             if ((ptr = strstr(name, "p3_"))) {
-                sprintf(name_, "%s_%s", old_board_names[3], ptr + 3);
+                snprintf(name_, sizeof(name_), "%s_%s", old_board_names[3], ptr + 3);
             }
             if ((ptr = strstr(name, "p4_"))) {
-                sprintf(name_, "%s_%s", old_board_names[4], ptr + 3);
+                snprintf(name_, sizeof(name_), "%s_%s", old_board_names[4], ptr + 3);
             }
             if ((ptr = strstr(name, "p5_"))) {
-                sprintf(name_, "%s_%s", old_board_names[5], ptr + 3);
+                snprintf(name_, sizeof(name_), "%s_%s", old_board_names[5], ptr + 3);
             }
 
             SavePrefs(name_, value_);
@@ -859,34 +859,34 @@ int CPICSimLab::SaveWorkspace(std::string fnpzw) {
         pboard->SetPWActiveProject(fname);
 
         if (!pboard->GetPWProjectType().compare("PlatformIO IDE for VSCode")) {
-            sprintf(fname, "%s/code/%s/.pio", home, code_dst);
+            snprintf(fname, sizeof(fname), "%s/code/%s/.pio", home, code_dst);
             SystemCmd(PSC_REMOVEDIR, fname);
-            sprintf(fname, "%s/code/%s/.vscode", home, code_dst);
+            snprintf(fname, sizeof(fname), "%s/code/%s/.vscode", home, code_dst);
             SystemCmd(PSC_REMOVEDIR, fname);
-            sprintf(fname, "%s/code/%s/test/__pycache__", home, code_dst);
+            snprintf(fname, sizeof(fname), "%s/code/%s/test/__pycache__", home, code_dst);
             SystemCmd(PSC_REMOVEDIR, fname);
 
-            sprintf(fname, "%s/code/%s/sdkconfig.PICSimLab", home, code_dst);
+            snprintf(fname, sizeof(fname), "%s/code/%s/sdkconfig.PICSimLab", home, code_dst);
             SystemCmd(PSC_REMOVEFILE, fname);
         } else if (!pboard->GetPWProjectType().compare("MPLAB X IDE")) {
-            sprintf(fname, "%s/code/%s/dist/", home, code_dst);
+            snprintf(fname, sizeof(fname), "%s/code/%s/dist/", home, code_dst);
             SystemCmd(PSC_REMOVEDIR, fname);
-            sprintf(fname, "%s/code/%s/build/", home, code_dst);
+            snprintf(fname, sizeof(fname), "%s/code/%s/build/", home, code_dst);
             SystemCmd(PSC_REMOVEDIR, fname);
-            sprintf(fname, "%s/code/%s/debug/", home, code_dst);
+            snprintf(fname, sizeof(fname), "%s/code/%s/debug/", home, code_dst);
             SystemCmd(PSC_REMOVEDIR, fname);
-            sprintf(fname, "%s/code/%s/nbproject/private/", home, code_dst);
+            snprintf(fname, sizeof(fname), "%s/code/%s/nbproject/private/", home, code_dst);
             SystemCmd(PSC_REMOVEDIR, fname);
 
-            sprintf(fname, "%s/code/%s/nbproject/Makefile-variables.mk", home, code_dst);
+            snprintf(fname, sizeof(fname), "%s/code/%s/nbproject/Makefile-variables.mk", home, code_dst);
             SystemCmd(PSC_REMOVEFILE, fname);
-            sprintf(fname, "%s/code/%s/nbproject/Makefile-local-default.mk", home, code_dst);
+            snprintf(fname, sizeof(fname), "%s/code/%s/nbproject/Makefile-local-default.mk", home, code_dst);
             SystemCmd(PSC_REMOVEFILE, fname);
-            sprintf(fname, "%s/code/%s/nbproject/Makefile-impl.mk", home, code_dst);
+            snprintf(fname, sizeof(fname), "%s/code/%s/nbproject/Makefile-impl.mk", home, code_dst);
             SystemCmd(PSC_REMOVEFILE, fname);
-            sprintf(fname, "%s/code/%s/nbproject/Makefile-genesis.properties", home, code_dst);
+            snprintf(fname, sizeof(fname), "%s/code/%s/nbproject/Makefile-genesis.properties", home, code_dst);
             SystemCmd(PSC_REMOVEFILE, fname);
-            sprintf(fname, "%s/code/%s/nbproject/Makefile-default.mk", home, code_dst);
+            snprintf(fname, sizeof(fname), "%s/code/%s/nbproject/Makefile-default.mk", home, code_dst);
             SystemCmd(PSC_REMOVEFILE, fname);
         }
     }
@@ -975,7 +975,7 @@ int CPICSimLab::SaveWorkspace(std::string fnpzw) {
     } else {
         SpareParts.SaveConfig(fname);
     }
-    sprintf(fname, "%s/palias_%s.ppa", home, boards_list[lab_].name_);
+    snprintf(fname, sizeof(fname), "%s/palias_%s.ppa", home, boards_list[lab_].name_);
     SpareParts.SavePinAlias(fname);
 
     SystemCmd(PSC_ZIPDIR, home, (void*)fnpzw.c_str());
@@ -1275,19 +1275,19 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
         } else {
             RegisterError("PICSimLab:", std::string("File Not found \n\"") + lfile + "\"\n loading default.");
             if (Instance && !HOME.compare(home)) {
-                sprintf(fname, "%s/mdump_%s_%s_%i.hex", home, boards_list[lab].name_,
+                snprintf(fname, sizeof(fname), "%s/mdump_%s_%s_%i.hex", home, boards_list[lab].name_,
                         (const char*)pboard->GetProcessorName().c_str(), Instance);
             } else {
-                sprintf(fname, "%s/mdump_%s_%s.hex", home, boards_list[lab].name_,
+                snprintf(fname, sizeof(fname), "%s/mdump_%s_%s.hex", home, boards_list[lab].name_,
                         (const char*)pboard->GetProcessorName().c_str());
             }
         }
     } else {
         if (Instance && !HOME.compare(home)) {
-            sprintf(fname, "%s/mdump_%s_%s_%i.hex", home, boards_list[lab].name_,
+            snprintf(fname, sizeof(fname), "%s/mdump_%s_%s_%i.hex", home, boards_list[lab].name_,
                     (const char*)pboard->GetProcessorName().c_str(), Instance);
         } else {
-            sprintf(fname, "%s/mdump_%s_%s.hex", home, boards_list[lab].name_,
+            snprintf(fname, sizeof(fname), "%s/mdump_%s_%s.hex", home, boards_list[lab].name_,
                     (const char*)pboard->GetProcessorName().c_str());
         }
     }
@@ -1344,15 +1344,15 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
     pboard->SetUseSpareParts(spare_on);
 
     if (Instance && !HOME.compare(home)) {
-        sprintf(fname, "%s/parts_%s_%i.pcf", home, boards_list[lab].name_, Instance);
+        snprintf(fname, sizeof(fname), "%s/parts_%s_%i.pcf", home, boards_list[lab].name_, Instance);
     } else {
-        sprintf(fname, "%s/parts_%s.pcf", home, boards_list[lab].name_);
+        snprintf(fname, sizeof(fname), "%s/parts_%s.pcf", home, boards_list[lab].name_);
     }
     SpareParts.LoadConfig(fname, disable_debug);
     if (Instance && !HOME.compare(home)) {
-        sprintf(fname, "%s/palias_%s_%i.ppa", home, boards_list[lab_].name_, Instance);
+        snprintf(fname, sizeof(fname), "%s/palias_%s_%i.ppa", home, boards_list[lab_].name_, Instance);
     } else {
-        sprintf(fname, "%s/palias_%s.ppa", home, boards_list[lab_].name_);
+        snprintf(fname, sizeof(fname), "%s/palias_%s.ppa", home, boards_list[lab_].name_);
     }
     SpareParts.LoadPinAlias(fname);
 
@@ -1453,7 +1453,7 @@ int CPICSimLab::LoadHexFile(std::string fname, const int saveold) {
 
     if (GetNeedReboot()) {
         char cmd[4096];
-        sprintf(cmd, " %s %s \"%s\"", boards_list[GetLab()].name_, (const char*)GetBoard()->GetProcessorName().c_str(),
+        snprintf(cmd, sizeof(cmd), " %s %s \"%s\"", boards_list[GetLab()].name_, (const char*)GetBoard()->GetProcessorName().c_str(),
                 (const char*)fname.c_str());
         EndSimulation(saveold, cmd);
     }

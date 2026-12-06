@@ -392,7 +392,7 @@ void CPWindow1::timer1_EvOnTime(CControl *control) {
         draw1.Canvas.SetFgColor(0, 0, 0);
         draw1.Canvas.SetBgColor(0, 0, 100);
         draw1.Canvas.Rectangle(1, S(8) + offsetx + x, y - S(1) + offsety, S(238), S(14));
-        sprintf(line, "%2i %-8s %s %s %s ", i + 1, name, type, dir, dvalue);
+        snprintf(line, sizeof(line), "%2i %-8s %s %s %s ", i + 1, name, type, dir, dvalue);
 
         if (dir[0] == 'I') {
           draw1.Canvas.SetColor(0x6a, 0x2c, 0x29);
@@ -429,7 +429,7 @@ void CPWindow1::timer1_EvOnTime(CControl *control) {
 
         break;
       case 'A':
-        sprintf(line, "%2i %-8s %s %s %s", i + 1, name, type, dir, avalue);
+        snprintf(line, sizeof(line), "%2i %-8s %s %s %s", i + 1, name, type, dir, avalue);
         draw1.Canvas.SetFgColor(0, 0, 0);
         draw1.Canvas.SetBgColor(0, 100, 0);
         draw1.Canvas.Rectangle(1, S(8) + offsetx + x, y - S(1) + offsety, S(238), S(14));
@@ -451,7 +451,7 @@ void CPWindow1::timer1_EvOnTime(CControl *control) {
         draw1.Canvas.SetFgColor(0, 0, 0);
         draw1.Canvas.SetBgColor(100, 100, 100);
         draw1.Canvas.Rectangle(1, S(8) + offsetx + x, y - S(1) + offsety, S(238), S(14));
-        sprintf(line, "%2i %-8s %s", i + 1, name, type);
+        snprintf(line, sizeof(line), "%2i %-8s %s", i + 1, name, type);
         draw1.Canvas.SetFgColor(255, 255, 255);
         draw1.Canvas.Text(line, S(10) + offsetx + x, y - S(1) + offsety);
         break;

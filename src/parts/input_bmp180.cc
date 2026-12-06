@@ -150,7 +150,7 @@ unsigned short cpart_bmp180::GetOutputId(char* name) {
 std::string cpart_bmp180::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu,%hhu", input_pins[0], input_pins[1], values[0], values[1]);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu", input_pins[0], input_pins[1], values[0], values[1]);
 
     return prefs;
 }

@@ -238,7 +238,7 @@ unsigned short cpart_LDR::GetOutputId(char* name) {
 std::string cpart_LDR::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu,%f", output_pins[0], output_pins[1], value, vthreshold);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%f", output_pins[0], output_pins[1], value, vthreshold);
 
     return prefs;
 }

@@ -110,7 +110,7 @@ void cpart_VCD_Dump_Mem::DrawOutput(const unsigned int i) {
             SpareParts.CanvasCmd(
                 {.partn = id, .cmd = CC_RECTANGLE, .Rectangle{1, output[i].x1, output[i].y1, 200, 30}});
             SpareParts.CanvasCmd({.partn = id, .cmd = CC_SETFGCOLOR, .SetFgColor{255, 255, 255}});
-            sprintf(vname, "Mem[%d]", mem_addr);
+            snprintf(vname, sizeof(vname), "Mem[%d]", mem_addr);
             SpareParts.CanvasCmd({.partn = id, .cmd = CC_SETFONTSIZE, .SetFontSize{12}});
             SpareParts.CanvasCmd(
                 {.partn = id, .cmd = CC_ROTATEDTEXT, .RotatedText{vname, output[i].x1, output[i].y1, 0}});
@@ -214,7 +214,7 @@ unsigned short cpart_VCD_Dump_Mem::GetOutputId(char* name) {
 
 std::string cpart_VCD_Dump_Mem::WritePreferences(void) {
     char prefs[256];
-    sprintf(prefs, "%hu,%hhu,%hhu", mem_addr, mem_size, rec);
+    snprintf(prefs, sizeof(prefs), "%hu,%hhu,%hhu", mem_addr, mem_size, rec);
     return prefs;
 }
 

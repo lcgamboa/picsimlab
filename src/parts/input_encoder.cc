@@ -327,7 +327,7 @@ unsigned short cpart_encoder::GetOutputId(char* name) {
 std::string cpart_encoder::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu,%hhu", output_pins[0], output_pins[1], output_pins[2], value);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu", output_pins[0], output_pins[1], output_pins[2], value);
 
     return prefs;
 }

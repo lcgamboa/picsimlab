@@ -140,7 +140,7 @@ unsigned short cpart_RTC_ds1307::GetOutputId(char* name) {
 std::string cpart_RTC_ds1307::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu", input_pins[0], input_pins[1], input_pins[2]);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu", input_pins[0], input_pins[1], input_pins[2]);
 
     return prefs;
 }

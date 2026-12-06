@@ -294,7 +294,7 @@ unsigned short cpart_LCD_ili9341::GetOutputId(char* name) {
 std::string cpart_LCD_ili9341::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs,
+    snprintf(prefs, sizeof(prefs),
             "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%"
             "hhu,%hhu,%hhu,%hhu,%hhu",
             input_pins[0], input_pins[1], input_pins[2], input_pins[3], input_pins[4], type_com, input_pins[5],

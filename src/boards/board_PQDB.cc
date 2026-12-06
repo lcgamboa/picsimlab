@@ -487,7 +487,7 @@ void cboard_PQDB::Draw(void) {
         char buff[100];
         scroll1_old = position;
         vLM = (1.5 * scroll1_old / 199);
-        sprintf(buff, "Temp: %4.1f C", scroll1_old * 150.0 / 199.0);
+        snprintf(buff, sizeof(buff), "Temp: %4.1f C", scroll1_old * 150.0 / 199.0);
         PICSimLab.UpdateGUI(TEMP, GT_SCROLL, GA_SET_LABEL, (void*)buff);
     }
 
@@ -500,7 +500,7 @@ void cboard_PQDB::Draw(void) {
         const float r10 = 20000.0;
         const float res = r10 / (powf(10, gamma * log10(lux / 10.0)));
         vLDR = (res * 3.3) / (res + 10000.0);
-        sprintf(buff, "Light: %4.0f lux", lux);
+        snprintf(buff, sizeof(buff), "Light: %4.0f lux", lux);
         PICSimLab.UpdateGUI(LIGHT, GT_SCROLL, GA_SET_LABEL, (void*)buff);
     }
 }

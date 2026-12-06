@@ -327,7 +327,7 @@ unsigned short cpart_dcmotor::GetOutputId(char* name) {
 std::string cpart_dcmotor::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu,%hhu,%hhu", pins[0], pins[1], pins[2], pins[3], pins[4]);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%hhu", pins[0], pins[1], pins[2], pins[3], pins[4]);
 
     return prefs;
 }

@@ -517,7 +517,7 @@ bool CSpareParts::LoadConfig(std::string fname, const int disable_debug) {
                 int pfc = parts[partsc_]->ReadPreferences(temp);
                 if (pfc != parts[partsc_]->PreferencesNumberFields()) {
                     char stemp[512];
-                    sprintf(stemp, " parts[%02i] (%s) Error reading preferences! Readed(%i) != Expected(%i)", partsc_,
+                    snprintf(stemp, sizeof(stemp), " parts[%02i] (%s) Error reading preferences! Readed(%i) != Expected(%i)", partsc_,
                             name, pfc, parts[partsc_]->PreferencesNumberFields());
                     PICSimLab.RegisterError("Spare parts", stemp);
                 }

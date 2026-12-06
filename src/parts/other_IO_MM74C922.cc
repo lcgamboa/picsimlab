@@ -256,7 +256,7 @@ unsigned short cpart_IO_MM74C922::GetOutputId(char* name) {
 std::string cpart_IO_MM74C922::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu", output_pins[4], output_pins[5], output_pins[6], output_pins[7],
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu", output_pins[4], output_pins[5], output_pins[6], output_pins[7],
             output_pins[8], input_pins[0]);
 
     return prefs;

@@ -1355,7 +1355,7 @@ void cboard_McLab2::WritePreferences(void) {
 
     line[0] = 0;
     for (int i = 0; i < 6; i++)
-        sprintf(line + i, "%i", jmp[i]);
+        snprintf(line + i, sizeof(line) - i, "%i", jmp[i]);
 
     PICSimLab.SavePrefs("McLab2_jmp", line);
     PICSimLab.SavePrefs("McLab2_clock", FloatStrFormat("%2.1f", PICSimLab.GetClock()));

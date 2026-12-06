@@ -275,7 +275,7 @@ unsigned short cpart_tempsys::GetOutputId(char* name) {
 std::string cpart_tempsys::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu,%hhu,%f,%f", input_pins[0], input_pins[1], input_pins[2], input_pins[3], ambient,
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%f,%f", input_pins[0], input_pins[1], input_pins[2], input_pins[3], ambient,
             tvoff);
 
     return prefs;

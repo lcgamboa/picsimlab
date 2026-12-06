@@ -216,7 +216,7 @@ unsigned short cpart_IO_PCF8574::GetOutputId(char* name) {
 std::string cpart_IO_PCF8574::WritePreferences(void) {
     char prefs[256];
 
-    sprintf(prefs, "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu", input_pins[0], input_pins[1], input_pins[2], input_pins[3],
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu", input_pins[0], input_pins[1], input_pins[2], input_pins[3],
             input_pins[4], output_pins[0]);
 
     return prefs;
