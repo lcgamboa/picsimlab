@@ -26,6 +26,8 @@
 #ifndef RCONTROL_H
 #define RCONTROL_H
 
+#include <string>
+
 /* Output defined types
  LD - led
  DS - Display LCD
@@ -45,6 +47,6 @@ int rcontrol_init(const unsigned short tcpport, const int reporterror = 0);
 int rcontrol_loop(void);
 void rcontrol_end(void);
 void rcontrol_server_end(void);
-char* rcontrol_get_file_to_load(void);
+std::string rcontrol_get_file_to_load(void);
 
 #endif /* RCONTROL_H */

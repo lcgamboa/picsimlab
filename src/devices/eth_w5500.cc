@@ -48,6 +48,8 @@ typedef unsigned int u_int32_t;
 #include <string.h>
 #include <unistd.h>
 
+#include "../lib/util.h"
+
 // #define DEBUG
 // #define DUMP
 // #define TEXTDUMP
@@ -790,7 +792,7 @@ void eth_w5500_process(eth_w5500_t* eth) {
 #ifdef _WIN_
                     if (WSAGetLastError() != WSAEISCONN) {
 #endif
-                        printf("eth_w5500: connect error : %s \n", strerror(errno));
+                        printf("eth_w5500: connect error : %s \n", safe_strerror(errno).c_str());
                         eth->Socket[n][Sn_SR] = SOCK_CLOSED;
                         eth->status[n] = ER_CONN;
                         break;
@@ -813,7 +815,7 @@ void eth_w5500_process(eth_w5500_t* eth) {
                 break;
             case SOCK_LISTEN:
                 if ((eth->sockfd[n] = accept(eth->listenfd[eth->listenfd_map[n]], (sockaddr*)&cli, &clilen)) < 0) {
-                    // printf ("eth_w5500: accept error : %s \n", strerror (errno));
+                    // printf ("eth_w5500: accept error : %s \n", safe_strerror(errno).c_str());
                     eth->sockfd[n] = INVALID_SOCKET_VALUE;
                 } else {
                     setnblock(eth->sockfd[n]);
@@ -842,7 +844,7 @@ void eth_w5500_process(eth_w5500_t* eth) {
                         if (WSAGetLastError() != WSAEWOULDBLOCK)
 #endif
                         {
-                            printf("eth_w5500: recv tcp error :[%i] %s \n", errno, strerror(errno));
+                            printf("eth_w5500: recv tcp error :[%i] %s \n", errno, safe_strerror(errno).c_str());
                             eth->Socket[n][Sn_SR] = SOCK_CLOSED;
                             eth->status[n] = ER_RECV;
                         }
@@ -923,7 +925,7 @@ void eth_w5500_process(eth_w5500_t* eth) {
 
                     eth->listenfd[eth->listenfd_map[n]] = eth->sockfd[n];
                     if (bind(eth->listenfd[eth->listenfd_map[n]], (sockaddr*)&serv, sizeof(serv))) {
-                        printf("eth_w5500: bind error : %s \n", strerror(errno));
+                        printf("eth_w5500: bind error : %s \n", safe_strerror(errno).c_str());
                         closesocket(eth->sockfd[n]);
                         eth->sockfd[n] = INVALID_SOCKET_VALUE;
                         eth->Socket[n][Sn_SR] = SOCK_CLOSED;
@@ -952,7 +954,7 @@ void eth_w5500_process(eth_w5500_t* eth) {
                         if ((WSAGetLastError() != WSAEWOULDBLOCK) && (WSAGetLastError() != WSAEINVAL))
 #endif
                         {
-                            printf("eth_w5500: recv udp error : %s \n", strerror(errno));
+                            printf("eth_w5500: recv udp error : %s \n", safe_strerror(errno).c_str());
                             eth->Socket[n][Sn_SR] = SOCK_CLOSED;
                             eth->status[n] = ER_RECV;
                         }
@@ -962,7 +964,10 @@ void eth_w5500_process(eth_w5500_t* eth) {
                         eth->active = 2;
                         eth->Socket[n][Sn_IR] |= 0x04;
 
-                        strncpy(skt_addr, inet_ntoa(serv.sin_addr), 29);
+                        if (inet_ntop(AF_INET, &serv.sin_addr, skt_addr, sizeof(skt_addr)) == NULL) {
+                            strncpy(skt_addr, "0.0.0.0", sizeof(skt_addr) - 1);
+                            skt_addr[sizeof(skt_addr) - 1] = 0;
+                        }
                         skt_port = ntohs(serv.sin_port);
 
                         eth->Socket[n][Sn_DIPR0] = (serv.sin_addr.s_addr & 0x000000FF);
@@ -1272,7 +1277,7 @@ unsigned short eth_w5500_io(eth_w5500_t* eth, unsigned char mosi, unsigned char 
                                                             if (bind(eth->listenfd[eth->listenfd_map[n]],
                                                                      (sockaddr*)&serv, sizeof(serv))) {
                                                                 printf("eth_w5500: bind error : %s \n",
-                                                                       strerror(errno));
+                                                                       safe_strerror(errno).c_str());
                                                                 closesocket(eth->sockfd[n]);
                                                                 eth->sockfd[n] = INVALID_SOCKET_VALUE;
                                                                 eth->Socket[n][Sn_SR] = SOCK_CLOSED;
@@ -1285,7 +1290,7 @@ unsigned short eth_w5500_io(eth_w5500_t* eth, unsigned char mosi, unsigned char 
                                                             if (listen(eth->listenfd[eth->listenfd_map[n]],
                                                                        SOMAXCONN)) {
                                                                 printf("eth_w5500: listen error : %s \n",
-                                                                       strerror(errno));
+                                                                       safe_strerror(errno).c_str());
                                                                 closesocket(eth->sockfd[n]);
                                                                 eth->sockfd[n] = INVALID_SOCKET_VALUE;
                                                                 eth->Socket[n][Sn_SR] = SOCK_CLOSED;
@@ -1317,7 +1322,7 @@ unsigned short eth_w5500_io(eth_w5500_t* eth, unsigned char mosi, unsigned char 
                                                         dsprintf("eth_w5500:Socket %i Disconnect\n", n);
                                                         if (shutdown(eth->sockfd[n], SHUT_RDWR) < 0) {
                                                             printf("eth_w5500: shutdown error : %s \n",
-                                                                   strerror(errno));
+                                                                   safe_strerror(errno).c_str());
                                                             eth->status[n] = ER_SHUT;
                                                         }
                                                     case CLOSE:
@@ -1352,7 +1357,7 @@ unsigned short eth_w5500_io(eth_w5500_t* eth, unsigned char mosi, unsigned char 
                                                                               (const char*)&eth->TX_Mem[eth->TX_ptr[n]],
                                                                               size, MSG_NOSIGNAL)) < 0) {
                                                                     printf("eth_w5500: send error : %s \n",
-                                                                           strerror(errno));
+                                                                           safe_strerror(errno).c_str());
                                                                     eth->Socket[n][Sn_SR] = SOCK_CLOSED;
                                                                     eth->status[n] = ER_SEND;
                                                                 }

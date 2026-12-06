@@ -127,7 +127,7 @@ int bsim_remote::MInit(const char* processor, const char* fname, float freq_) {
 #ifdef _TCP_
         int reuse = 1;
         if ((listenfd = socket(PF_INET, SOCK_STREAM, 0)) < 0) {
-            printf("picsimlab: socket error : %s \n", strerror(errno));
+            printf("picsimlab: socket error : %s \n", safe_strerror(errno).c_str());
             exit(1);
         }
 
@@ -144,7 +144,7 @@ int bsim_remote::MInit(const char* processor, const char* fname, float freq_) {
         serv.sin_port = htons(7890);
 #else
         if ((listenfd = socket(PF_UNIX, SOCK_STREAM, 0)) < 0) {
-            printf("picsimlab: socket error : %s \n", strerror(errno));
+            printf("picsimlab: socket error : %s \n", safe_strerror(errno).c_str());
             exit(1);
         }
 
@@ -155,12 +155,12 @@ int bsim_remote::MInit(const char* processor, const char* fname, float freq_) {
 #endif
 
         if (bind(listenfd, (sockaddr*)&serv, sizeof(serv))) {
-            printf("picsimlab: remote bind error : %s \n", strerror(errno));
+            printf("picsimlab: remote bind error : %s \n", safe_strerror(errno).c_str());
             exit(1);
         }
 
         if (listen(listenfd, SOMAXCONN)) {
-            printf("picsimlab: remote listen error : %s \n", strerror(errno));
+            printf("picsimlab: remote listen error : %s \n", safe_strerror(errno).c_str());
             exit(1);
         }
     }
@@ -228,7 +228,7 @@ const int bsim_remote::DataAvaliable(void) {
 }
 
 void bsim_remote::ConnectionError(const char* s_error) {
-    printf("picsimlab: remote %s error : %s \n", s_error, strerror(errno));
+    printf("picsimlab: remote %s error : %s \n", s_error, safe_strerror(errno).c_str());
     Disconnect();
 }
 
@@ -815,7 +815,7 @@ int32_t bsim_remote::recv_payload(char* buff, const uint32_t payload_size) {
     uint32_t size = payload_size;
     do {
         if ((ret = recv(sockfd, dp, size, MSG_WAITALL)) != (int)size) {
-            printf("receive error : %s \n", strerror(errno));
+            printf("receive error : %s \n", safe_strerror(errno).c_str());
             return -1;
         }
         size -= ret;
@@ -855,7 +855,7 @@ int32_t bsim_remote::send_cmd(const uint32_t cmd, const char* payload, const uin
     }
 
     if ((ret = send(sockfd, dp, dsize, MSG_NOSIGNAL)) != dsize) {
-        printf("send error : %s \n", strerror(errno));
+        printf("send error : %s \n", safe_strerror(errno).c_str());
         return -1;
     }
     return ret;
@@ -867,7 +867,7 @@ int32_t bsim_remote::recv_cmd(cmd_header_t* cmd_header) {
     int size = sizeof(cmd_header_t);
     do {
         if ((ret = recv(sockfd, dp, size, MSG_WAITALL)) != size) {
-            printf("receive error : %s \n", strerror(errno));
+            printf("receive error : %s \n", safe_strerror(errno).c_str());
             return -1;
         }
 

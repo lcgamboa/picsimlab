@@ -26,6 +26,8 @@
 #ifndef SWBOUNCE
 #define SWBOUNCE
 
+#include <stdint.h>
+
 typedef struct {
     int swcount;
     unsigned char* bounce;
@@ -34,6 +36,7 @@ typedef struct {
     int btime;
     int bnum;
     float system_freq;
+    uint32_t seed;
 } SWBounce_t;
 
 void SWBounce_init(SWBounce_t* swb, const int swcount);

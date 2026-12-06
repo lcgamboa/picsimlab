@@ -39,6 +39,7 @@ typedef struct {
     int state;
     int statebit;
     int TimerID;
+    uint32_t seed;
 } sen_ds18b20_t;
 
 void sen_ds18b20_rst(sen_ds18b20_t* ds18b20);

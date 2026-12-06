@@ -59,6 +59,8 @@ COscilloscope::COscilloscope() {
 
     vmax = 5.0;
 
+    rand_seed = safe_rand_seed(this);
+
     OnWindowCmd = NULL;
 }
 
@@ -82,8 +84,8 @@ void COscilloscope::SetSample(void) {
     // sampling
     if (t > Rt) {
         t -= Rt;
-        databuffer[fp][0][is] = -pins[0] + ((1.0 * rand() / RAND_MAX) - 0.5) * 0.1;
-        databuffer[fp][1][is] = -pins[1] + ((1.0 * rand() / RAND_MAX) - 0.5) * 0.1;
+        databuffer[fp][0][is] = -pins[0] + ((1.0 * safe_rand_r(&rand_seed) / 4294967296.0) - 0.5) * 0.1;
+        databuffer[fp][1][is] = -pins[1] + ((1.0 * safe_rand_r(&rand_seed) / 4294967296.0) - 0.5) * 0.1;
         is++;
 
         if ((tscale > 30) && is) {

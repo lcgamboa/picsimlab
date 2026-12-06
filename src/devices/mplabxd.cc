@@ -143,7 +143,7 @@ int mplabxd_init(board* mboard, unsigned short tcpport) {
         dprint("mplabxd_init\n");
 
         if ((listenfd = socket(PF_INET, SOCK_STREAM, 0)) < 0) {
-            printf("mplabxd: socket error : %s \n", strerror(errno));
+            printf("mplabxd: socket error : %s \n", safe_strerror(errno).c_str());
             return 1;
         };
 
@@ -162,7 +162,7 @@ int mplabxd_init(board* mboard, unsigned short tcpport) {
         serv.sin_port = htons(tcpport);
 
         if (bind(listenfd, (sockaddr*)&serv, sizeof(serv))) {
-            printf("mplabxd: bind error : %s \n", strerror(errno));
+            printf("mplabxd: bind error : %s \n", safe_strerror(errno).c_str());
             char stemp[100];
             snprintf(stemp, 100, "Can't open mplabxd TCP port %i\n It is already in use by another application!",
                      tcpport);
@@ -171,7 +171,7 @@ int mplabxd_init(board* mboard, unsigned short tcpport) {
         }
 
         if (listen(listenfd, SOMAXCONN)) {
-            printf("mplabxd: listen error : %s \n", strerror(errno));
+            printf("mplabxd: listen error : %s \n", safe_strerror(errno).c_str());
             return 1;
         }
         setnblock(listenfd);
@@ -303,7 +303,7 @@ int mplabxd_loop(void) {
             return 1;
 
     if ((n = recv(sockfd, (char*)&cmd, 1, 0)) < 0) {
-        // printf ("receive error : %s \n", strerror (errno));
+        // printf ("receive error : %s \n", safe_strerror(errno).c_str());
         // exit (1);
     }
 
@@ -357,14 +357,14 @@ int mplabxd_loop(void) {
                 pc = dbg_board->DBGGetPC();
                 dprint("mplabxd: GETPC %04Xcmd\n", pc);
                 if (send(sockfd, (char*)&pc, 4, MSG_NOSIGNAL) != 4) {
-                    printf("mplabxd: send error : %s \n", strerror(errno));
+                    printf("mplabxd: send error : %s \n", safe_strerror(errno).c_str());
                     ret = 1;
                     reply = 0x01;
                 }
                 break;
             case SETPC:
                 if ((n = recv(sockfd, (char*)&pc, 4, MSG_WAITALL)) != 4) {
-                    printf("mplabxd: receive error : %s \n", strerror(errno));
+                    printf("mplabxd: receive error : %s \n", safe_strerror(errno).c_str());
                     ret = 1;
                     reply = 0x01;
                 }
@@ -373,7 +373,7 @@ int mplabxd_loop(void) {
                 break;
             case SETBK:
                 if ((n = recv(sockfd, (char*)&bpc, 2, MSG_WAITALL)) != 2) {
-                    printf("mplabxd: receive error : %s \n", strerror(errno));
+                    printf("mplabxd: receive error : %s \n", safe_strerror(errno).c_str());
                     ret = 1;
                     reply = 0x01;
                 }
@@ -382,7 +382,7 @@ int mplabxd_loop(void) {
                     bpc = 100;
                 if (bpc > 0) {
                     if ((n = recv(sockfd, (char*)&bp, bpc * 4, MSG_WAITALL)) != bpc * 4) {
-                        printf("mplabxd: receive error : %s \n", strerror(errno));
+                        printf("mplabxd: receive error : %s \n", safe_strerror(errno).c_str());
                         ret = 1;
                         reply = 0x01;
                     }
@@ -396,7 +396,7 @@ int mplabxd_loop(void) {
             case STRUN:
                 i = PICSimLab.GetMcuDbg();
                 if (send(sockfd, (char*)&i, 1, MSG_NOSIGNAL) != 1) {
-                    printf("mplabxd: send error : %s \n", strerror(errno));
+                    printf("mplabxd: send error : %s \n", safe_strerror(errno).c_str());
                     ret = 1;
                     reply = 0x01;
                 }
@@ -404,7 +404,7 @@ int mplabxd_loop(void) {
                 break;
             case SDWBK:
                 if ((n = recv(sockfd, (char*)&bpdwc, 2, MSG_WAITALL)) != 2) {
-                    printf("mplabxd: receive error : %s \n", strerror(errno));
+                    printf("mplabxd: receive error : %s \n", safe_strerror(errno).c_str());
                     ret = 1;
                     reply = 0x01;
                 }
@@ -413,7 +413,7 @@ int mplabxd_loop(void) {
                     bpdwc = 100;
                 if (bpdwc > 0) {
                     if ((n = recv(sockfd, (char*)&bpdw, bpdwc * 4, MSG_WAITALL)) != bpdwc * 4) {
-                        printf("mplabxd: receive error : %s \n", strerror(errno));
+                        printf("mplabxd: receive error : %s \n", safe_strerror(errno).c_str());
                         ret = 1;
                         reply = 0x01;
                     }
@@ -426,7 +426,7 @@ int mplabxd_loop(void) {
                 break;
             case SDRBK:
                 if ((n = recv(sockfd, (char*)&bpdrc, 2, MSG_WAITALL)) != 2) {
-                    printf("mplabxd: receive error : %s \n", strerror(errno));
+                    printf("mplabxd: receive error : %s \n", safe_strerror(errno).c_str());
                     ret = 1;
                     reply = 0x01;
                 }
@@ -435,7 +435,7 @@ int mplabxd_loop(void) {
                     bpdrc = 100;
                 if (bpdrc > 0) {
                     if ((n = recv(sockfd, (char*)&bpdr, bpdrc * 4, MSG_WAITALL)) != bpdrc * 4) {
-                        printf("mplabxd: receive error : %s \n", strerror(errno));
+                        printf("mplabxd: receive error : %s \n", safe_strerror(errno).c_str());
                         ret = 1;
                         reply = 0x01;
                     }
@@ -449,7 +449,7 @@ int mplabxd_loop(void) {
             case GETID:
                 dprint("mplabxd: GETID cmd\n");
                 if (send(sockfd, (char*)dbg_board->DBGGetProcID_p(), 2, MSG_NOSIGNAL) != 2) {
-                    printf("mplabxd: send error : %s \n", strerror(errno));
+                    printf("mplabxd: send error : %s \n", safe_strerror(errno).c_str());
                     ret = 1;
                     reply = 0x01;
                 }
@@ -460,7 +460,7 @@ int mplabxd_loop(void) {
                 buff[0] = dbg_board->GetProcessorName().length();
                 strncpy(buff + 1, (const char*)dbg_board->GetProcessorName().c_str(), 18);
                 if (send(sockfd, buff, 20, MSG_NOSIGNAL) != 20) {
-                    printf("mplabxd: send error : %s \n", strerror(errno));
+                    printf("mplabxd: send error : %s \n", safe_strerror(errno).c_str());
                     ret = 1;
                     reply = 0x01;
                 }
@@ -468,7 +468,7 @@ int mplabxd_loop(void) {
             case PROGD:
                 if ((n = recv(sockfd, (char*)ramreceived, dbg_board->DBGGetRAMSize(), MSG_WAITALL)) !=
                     (int)dbg_board->DBGGetRAMSize()) {
-                    printf("mplabxd: receive error : %s \n", strerror(errno));
+                    printf("mplabxd: receive error : %s \n", safe_strerror(errno).c_str());
                     ret = 1;
                     reply = 0x01;
                 }
@@ -484,7 +484,7 @@ int mplabxd_loop(void) {
             case PROGP:
                 if ((n = recv(sockfd, (char*)dbg_board->DBGGetROM_p(), dbg_board->DBGGetROMSize(), MSG_WAITALL)) !=
                     (int)dbg_board->DBGGetROMSize()) {
-                    printf("mplabxd: receive error : %s \n", strerror(errno));
+                    printf("mplabxd: receive error : %s \n", safe_strerror(errno).c_str());
                     ret = 1;
                     reply = 0x01;
                 }
@@ -497,7 +497,7 @@ int mplabxd_loop(void) {
             case PROGC:
                 if ((n = recv(sockfd, (char*)dbg_board->DBGGetCONFIG_p(), dbg_board->DBGGetCONFIGSize(),
                               MSG_WAITALL)) != (int)dbg_board->DBGGetCONFIGSize()) {
-                    printf("mplabxd: receive error : %s \n", strerror(errno));
+                    printf("mplabxd: receive error : %s \n", safe_strerror(errno).c_str());
                     ret = 1;
                     reply = 0x01;
                 }
@@ -510,7 +510,7 @@ int mplabxd_loop(void) {
             case PROGI:
                 if ((n = recv(sockfd, (char*)dbg_board->DBGGetID_p(), dbg_board->DBGGetIDSize(), MSG_WAITALL)) !=
                     (int)dbg_board->DBGGetIDSize()) {
-                    printf("mplabxd: receive error : %s \n", strerror(errno));
+                    printf("mplabxd: receive error : %s \n", safe_strerror(errno).c_str());
                     ret = 1;
                     reply = 0x01;
                 }
@@ -523,7 +523,7 @@ int mplabxd_loop(void) {
             case PROGE:
                 if ((n = recv(sockfd, (char*)dbg_board->DBGGetEEPROM_p(), dbg_board->DBGGetEEPROM_Size(),
                               MSG_WAITALL)) != (int)dbg_board->DBGGetEEPROM_Size()) {
-                    printf("mplabxd: receive error : %s \n", strerror(errno));
+                    printf("mplabxd: receive error : %s \n", safe_strerror(errno).c_str());
                     ret = 1;
                     reply = 0x01;
                 }
@@ -537,7 +537,7 @@ int mplabxd_loop(void) {
                 memcpy(ramsend, dbg_board->DBGGetRAM_p(), dbg_board->DBGGetRAMSize());
                 if (send(sockfd, (char*)ramsend, dbg_board->DBGGetRAMSize(), MSG_NOSIGNAL) !=
                     (int)dbg_board->DBGGetRAMSize()) {
-                    printf("mplabxd: send error : %s \n", strerror(errno));
+                    printf("mplabxd: send error : %s \n", safe_strerror(errno).c_str());
                     ret = 1;
                     reply = 0x01;
                 }
@@ -545,13 +545,13 @@ int mplabxd_loop(void) {
                 break;
             case READDV:
                 if ((n = recv(sockfd, (char*)&dbuff, 4, MSG_WAITALL)) != 4) {
-                    printf("mplabxd: receive error : %s \n", strerror(errno));
+                    printf("mplabxd: receive error : %s \n", safe_strerror(errno).c_str());
                     ret = 1;
                     reply = 0x01;
                 }
                 dprint("address=%02X  values=%i \n", dbuff[0], dbuff[1]);
                 if (send(sockfd, (char*)&dbg_board->DBGGetRAM_p()[dbuff[0]], dbuff[1], MSG_NOSIGNAL) != dbuff[1]) {
-                    printf("mplabxd: send error : %s \n", strerror(errno));
+                    printf("mplabxd: send error : %s \n", safe_strerror(errno).c_str());
                     ret = 1;
                     reply = 0x01;
                 }
@@ -560,7 +560,7 @@ int mplabxd_loop(void) {
             case READP:
                 if (send(sockfd, (const char*)dbg_board->DBGGetROM_p(), dbg_board->DBGGetROMSize(), MSG_NOSIGNAL) !=
                     (int)dbg_board->DBGGetROMSize()) {
-                    printf("mplabxd: send error : %s \n", strerror(errno));
+                    printf("mplabxd: send error : %s \n", safe_strerror(errno).c_str());
                     ret = 1;
                     reply = 0x01;
                 }
@@ -569,7 +569,7 @@ int mplabxd_loop(void) {
             case READC:
                 if (send(sockfd, (const char*)dbg_board->DBGGetCONFIG_p(), dbg_board->DBGGetCONFIGSize(),
                          MSG_NOSIGNAL) != (int)dbg_board->DBGGetCONFIGSize()) {
-                    printf("mplabxd: send error : %s \n", strerror(errno));
+                    printf("mplabxd: send error : %s \n", safe_strerror(errno).c_str());
                     ret = 1;
                     reply = 0x01;
                 }
@@ -578,7 +578,7 @@ int mplabxd_loop(void) {
             case READI:
                 if (send(sockfd, (char*)dbg_board->DBGGetID_p(), dbg_board->DBGGetIDSize(), MSG_NOSIGNAL) !=
                     (int)dbg_board->DBGGetIDSize()) {
-                    printf("mplabxd: send error : %s \n", strerror(errno));
+                    printf("mplabxd: send error : %s \n", safe_strerror(errno).c_str());
                     ret = 1;
                     reply = 0x01;
                 }
@@ -587,7 +587,7 @@ int mplabxd_loop(void) {
             case READE:
                 if (send(sockfd, (char*)dbg_board->DBGGetEEPROM_p(), dbg_board->DBGGetEEPROM_Size(), MSG_NOSIGNAL) !=
                     (int)dbg_board->DBGGetEEPROM_Size()) {
-                    printf("mplabxd: send error : %s \n", strerror(errno));
+                    printf("mplabxd: send error : %s \n", safe_strerror(errno).c_str());
                     ret = 1;
                     reply = 0x01;
                 };
@@ -599,7 +599,7 @@ int mplabxd_loop(void) {
         }
 
         if (send(sockfd, (char*)&reply, 1, MSG_NOSIGNAL) != 1) {
-            printf("mplabxd: send error : %s \n", strerror(errno));
+            printf("mplabxd: send error : %s \n", safe_strerror(errno).c_str());
             ret = 1;
         }
 

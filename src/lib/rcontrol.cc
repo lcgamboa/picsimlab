@@ -71,6 +71,8 @@
 #include <string.h>
 #include <unistd.h>
 
+#include <mutex>
+
 #include "../devices/lcd_hd44780.h"
 #include "../devices/ldd_max72xx.h"
 #include "../devices/vterm.h"
@@ -88,6 +90,7 @@ static int listenfd = -1;
 static int server_started = 0;
 
 static char file_to_load[BSIZE];
+static std::mutex file_to_load_mutex;
 
 typedef struct {
     int sockfd;
@@ -138,8 +141,15 @@ void setblock(int sock_descriptor) {
 #endif
 }
 
-char* rcontrol_get_file_to_load(void) {
-    return file_to_load;
+static void rcontrol_set_file_to_load(const char* fname) {
+    std::lock_guard<std::mutex> lock(file_to_load_mutex);
+    strncpy(file_to_load, fname, BSIZE - 1);
+    file_to_load[BSIZE - 1] = 0;
+}
+
+std::string rcontrol_get_file_to_load(void) {
+    std::lock_guard<std::mutex> lock(file_to_load_mutex);
+    return std::string(file_to_load);
 }
 
 int rcontrol_init(const unsigned short tcpport, const int reporterror) {
@@ -149,7 +159,7 @@ int rcontrol_init(const unsigned short tcpport, const int reporterror) {
         dprint("rcontrol: init\n");
 
         if ((listenfd = socket(PF_INET, SOCK_STREAM, 0)) < 0) {
-            printf("rcontrol: socket error : %s \n", strerror(errno));
+            printf("rcontrol: socket error : %s \n", safe_strerror(errno).c_str());
             return 1;
         };
         int reuse = 1;
@@ -167,7 +177,7 @@ int rcontrol_init(const unsigned short tcpport, const int reporterror) {
 
         if (bind(listenfd, (sockaddr*)&serv, sizeof(serv))) {
             if (reporterror) {
-                printf("rcontrol: bind error : %s \n", strerror(errno));
+                printf("rcontrol: bind error : %s \n", safe_strerror(errno).c_str());
                 char stemp[100];
                 snprintf(stemp, 100,
                          "Can't open rcontrol TCP port %i\n It is already "
@@ -179,7 +189,7 @@ int rcontrol_init(const unsigned short tcpport, const int reporterror) {
         }
 
         if (listen(listenfd, SOMAXCONN)) {
-            printf("rcontrol: listen error : %s \n", strerror(errno));
+            printf("rcontrol: listen error : %s \n", safe_strerror(errno).c_str());
             return 1;
         }
         setnblock(listenfd);
@@ -198,7 +208,7 @@ static int sendtext(const int client_id, const char* str) {
     int size = strlen(str);
 
     if (send(clients[client_id].sockfd, str, size, MSG_NOSIGNAL) != size) {
-        printf("rcontrol: send error : %s \n", strerror(errno));
+        printf("rcontrol: send error : %s \n", safe_strerror(errno).c_str());
         return 1;
     }
 
@@ -1069,9 +1079,9 @@ int rcontrol_loop(void) {
                             }
 
                             if (PICSimLab.GetNeedReboot()) {
+                                rcontrol_set_file_to_load(cmd + 8);
                                 PICSimLab.SetToDestroy(RC_LOAD);
                                 ret += sendtext(client_id, "Ok\r\n>");
-                                strcpy(file_to_load, cmd + 8);
                                 ret = 1;
                             } else {
                                 if (PICSimLab.LoadHexFile(cmd + 8)) {
@@ -1315,11 +1325,13 @@ int rcontrol_loop(void) {
                                     Input = Board->GetInput(in);
 
                                     if (Input->status != NULL) {
+                                        Board->IoLockAccess();
                                         *((unsigned char*)Input->status) = value;
-                                        sendtext(client_id, "Ok\r\n>");
                                         if (Input->update) {
                                             *Input->update = 1;
                                         }
+                                        Board->IoUnlockAccess();
+                                        sendtext(client_id, "Ok\r\n>");
                                     } else {
                                         ret = sendtext(client_id, "ERROR\r\n>");
                                     }
@@ -1334,12 +1346,14 @@ int rcontrol_loop(void) {
 
                                 dprint("apin[%02i] = %f [%i]\r\n", pin, value, client_id);
 
+                                Board->IoLockAccess();
                                 if (Board->GetUseSpareParts()) {
                                     SpareParts.SetAPin(pin, value);
                                 } else {
                                     Board = PICSimLab.GetBoard();
                                     Board->MSetAPin(pin, value);
                                 }
+                                Board->IoUnlockAccess();
                                 sendtext(client_id, "Ok\r\n>");
                             } else if ((ptr = strstr(cmd, " pin["))) {
                                 int pin = (ptr[5] - '0') * 10 + (ptr[6] - '0');
@@ -1375,6 +1389,7 @@ int rcontrol_loop(void) {
                                         Input = Part->GetInput(in);
 
                                         if (Input->status != NULL) {
+                                            Board->IoLockAccess();
                                             if (type_is_equal(Input->name, "VS")) {
                                                 *((unsigned char*)Input->status) = (value & 0xFF00) >> 8;
                                                 *(((unsigned char*)Input->status) - 1) = value & 0x00FF;
@@ -1395,6 +1410,7 @@ int rcontrol_loop(void) {
                                             if (Input->update) {
                                                 *Input->update = 1;
                                             }
+                                            Board->IoUnlockAccess();
                                             sendtext(client_id, "Ok\r\n>");
                                         } else {
                                             ret = sendtext(client_id, "ERROR\r\n>");

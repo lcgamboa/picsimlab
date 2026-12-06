@@ -39,6 +39,15 @@
 
 enum { DS_SECONDS = 0, DS_MINUTES, DS_HOURS, DS_DAY, DS_DATE, DS_MONTH, DS_YEAR, DS_CTRL };
 
+// Thread-safe replacement for asctime (uses a per-thread buffer).
+static const char* rtc_asctime(const struct tm* tm) {
+    static thread_local char buff[64];
+    if (strftime(buff, sizeof(buff), "%a %b %d %H:%M:%S %Y\n", tm) == 0) {
+        buff[0] = 0;
+    }
+    return buff;
+}
+
 #ifdef _DEBUG
 static char buff[30];
 const char* get_addr_str(const unsigned char addr, const unsigned char data) {
@@ -331,7 +340,7 @@ unsigned char rtc_ds1307_I2C_io(rtc_ds1307_t* rtc, unsigned char scl, unsigned c
             } else {
 #ifdef _DEBUG
                 dprintf("> rtc write %s\n", get_addr_str(rtc->addr, rtc->bb_i2c.datar));
-                dprintf("====>old %s", asctime(&rtc->dtime));
+                dprintf("====>old %s", rtc_asctime(&rtc->dtime));
 #endif
                 rtc->data[rtc->addr] = rtc->bb_i2c.datar;
 
@@ -386,7 +395,7 @@ unsigned char rtc_ds1307_I2C_io(rtc_ds1307_t* rtc, unsigned char scl, unsigned c
                     default:
                         break;
                 }
-                dprintf("====>new %s", asctime(&rtc->dtime));
+                dprintf("====>new %s", rtc_asctime(&rtc->dtime));
                 rtc->addr++;
                 if (rtc->addr > 63) {
                     rtc->addr -= 64;
@@ -400,7 +409,7 @@ unsigned char rtc_ds1307_I2C_io(rtc_ds1307_t* rtc, unsigned char scl, unsigned c
 #else
                 localtime_r(&rtc->rtctime, &ddtime);
 #endif
-                dprintf("====>rtc %s\n", asctime(&ddtime));
+                dprintf("====>rtc %s\n", rtc_asctime(&ddtime));
 #endif
                 rtc->ucont = 0;
             }
@@ -410,7 +419,7 @@ unsigned char rtc_ds1307_I2C_io(rtc_ds1307_t* rtc, unsigned char scl, unsigned c
 #ifdef _DEBUG
             dprintf("< rtc read  %s\n", get_addr_str(rtc->addr, rtc->data[rtc->addr]));
             if (rtc->addr == DS_YEAR) {
-                dprintf("====>date %s", asctime(&rtc->dtime));
+                dprintf("====>date %s", rtc_asctime(&rtc->dtime));
             }
 #endif
             rtc->addr++;

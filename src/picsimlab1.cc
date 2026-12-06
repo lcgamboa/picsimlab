@@ -807,11 +807,11 @@ void CPWindow1::_EvOnCreate(CControl* control) {
 #endif
 
     if (freopen_UTF8(fname, "w", stdout) == NULL) {
-        printf("PICSimLab: stdout redirect error [%i] %s \n", errno, strerror(errno));
+        printf("PICSimLab: stdout redirect error [%i] %s \n", errno, safe_strerror(errno).c_str());
     }
 
     if (dup2(fileno(stdout), fileno(stderr)) == -1) {
-        printf("PICSimLab: stderr redirect error [%i] %s \n", errno, strerror(errno));
+        printf("PICSimLab: stderr redirect error [%i] %s \n", errno, safe_strerror(errno).c_str());
     }
 
     if (setvbuf(stdout, NULL, _IONBF, 0) != 0) {

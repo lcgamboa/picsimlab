@@ -627,15 +627,15 @@ void bsim_qemu::EvThreadRun(void) {
             if (fout) {
                 char efuse[124];
                 unsigned char mac_addr[6], mac_addr_crc;
+                uint32_t rseed = safe_rand_seed(this);
 
                 mac_addr_crc = 0;
-                srand(time(NULL));
-                mac_addr[0] = rand() & 0xFE;
-                mac_addr[1] = rand() & 0xFF;
-                mac_addr[2] = rand() & 0xFF;
-                mac_addr[3] = rand() & 0xFF;
-                mac_addr[4] = rand() & 0xFF;
-                mac_addr[5] = rand() & 0xFF;
+                mac_addr[0] = safe_rand_r(&rseed) & 0xFE;
+                mac_addr[1] = safe_rand_r(&rseed) & 0xFF;
+                mac_addr[2] = safe_rand_r(&rseed) & 0xFF;
+                mac_addr[3] = safe_rand_r(&rseed) & 0xFF;
+                mac_addr[4] = safe_rand_r(&rseed) & 0xFF;
+                mac_addr[5] = safe_rand_r(&rseed) & 0xFF;
 
                 for (int j = 0; j < 6; j++) {
                     mac_addr_crc = mac_addr_crc ^ mac_addr[j];
@@ -797,15 +797,15 @@ void bsim_qemu::EvThreadRun(void) {
             if (fout) {
                 char efuse[1024];
                 unsigned char mac_addr[6], mac_addr_crc;
+                uint32_t rseed = safe_rand_seed(this);
 
                 mac_addr_crc = 0;
-                srand(time(NULL));
-                mac_addr[0] = rand() & 0xFE;
-                mac_addr[1] = rand() & 0xFF;
-                mac_addr[2] = rand() & 0xFF;
-                mac_addr[3] = rand() & 0xFF;
-                mac_addr[4] = rand() & 0xFF;
-                mac_addr[5] = rand() & 0xFF;
+                mac_addr[0] = safe_rand_r(&rseed) & 0xFE;
+                mac_addr[1] = safe_rand_r(&rseed) & 0xFF;
+                mac_addr[2] = safe_rand_r(&rseed) & 0xFF;
+                mac_addr[3] = safe_rand_r(&rseed) & 0xFF;
+                mac_addr[4] = safe_rand_r(&rseed) & 0xFF;
+                mac_addr[5] = safe_rand_r(&rseed) & 0xFF;
 
                 for (int j = 0; j < 6; j++) {
                     mac_addr_crc = mac_addr_crc ^ mac_addr[j];
@@ -833,7 +833,7 @@ void bsim_qemu::EvThreadRun(void) {
 
                 // 128bit uid
                 for (int i = 0; i < 16; i++) {
-                    efuse[48 + i] = rand();
+                    efuse[48 + i] = safe_rand_r(&rseed) & 0xFF;
                 }
 
                 fwrite(efuse, 1, 1024, fout);

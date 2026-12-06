@@ -28,11 +28,13 @@
 #include <string.h>
 #include <time.h>
 
+#include "../lib/util.h"
+
 void SWBounce_init(SWBounce_t* swb, const int swcount) {
     swb->swcount = swcount;
     swb->bounce = (unsigned char*)malloc(swcount);
     swb->do_bounce = 0;
-    srand(time(NULL));
+    swb->seed = safe_rand_seed(swb);
 }
 
 void SWBounce_end(SWBounce_t* swb) {
@@ -48,7 +50,7 @@ void SWBounce_prepare(SWBounce_t* swb, const float system_freq) {
 
 void SWBounce_bounce(SWBounce_t* swb, const int sw) {
     if (!swb->bnum) {
-        swb->bnum = (90.0 * rand() / RAND_MAX) + 10;
+        swb->bnum = (90.0 * safe_rand_r(&swb->seed) / 4294967296.0) + 10;
         swb->btime = swb->system_freq / (1000 * swb->bnum);
         swb->bcount = swb->btime;
     }

@@ -26,8 +26,32 @@
 #ifndef UTIL
 #define UTIL
 
+#include <atomic>
+#include <cstdint>
+#include <ctime>
 #include <string>
+#include <system_error>
 #include <vector>
+
+inline std::string safe_strerror(int errnum) {
+    return std::generic_category().message(errnum);
+}
+
+inline uint32_t safe_rand_seed(const void* instance = nullptr) {
+    static std::atomic<uint32_t> counter(0);
+    uint32_t seed = (uint32_t)time(nullptr) ^ (uint32_t)(uintptr_t)instance ^
+                    (counter.fetch_add(1, std::memory_order_relaxed) * 2654435761u);
+    return seed ? seed : 0x9E3779B9u;
+}
+
+inline uint32_t safe_rand_r(uint32_t* state) {
+    uint32_t x = *state;
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+    *state = x;
+    return x;
+}
 
 std::string FloatStrFormat(const char* str, const float value);
 int LoadFromFile(std::vector<std::string>& strlist, const char* fname);

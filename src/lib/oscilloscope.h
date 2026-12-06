@@ -26,6 +26,7 @@
 #ifndef OSCILLOSCOPE
 #define OSCILLOSCOPE
 
+#include <stdint.h>
 #include <vector>
 #include "board.h"
 #include "types.h"
@@ -148,6 +149,7 @@ private:
     float toffset;
     int single;
     int update_stop;
+    uint32_t rand_seed;
 };
 
 extern COscilloscope Oscilloscope;

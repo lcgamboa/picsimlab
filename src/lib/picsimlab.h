@@ -273,7 +273,7 @@ public:
     void SetUseDSRReset(int udsr) { use_dsr_reset = udsr; };
 
     void SetToDestroy(int reason = RC_EXIT);
-    int GetToDestroy(void) { return settodestroy; };
+    int GetToDestroy(void) { return settodestroy.load(); };
 
     void SetSync(unsigned char s) { sync = s; };
     unsigned char GetSync(void) { return sync; };
@@ -356,7 +356,7 @@ private:
     std::string LastWorkspacefn;
     double scale;
     double idle_ms;
-    int settodestroy;
+    std::atomic<int> settodestroy;
     unsigned char sync;
     char pzwtmpdir[1024];
     char lastpzwtmpdir[1024];

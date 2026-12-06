@@ -1420,7 +1420,7 @@ void CPICSimLab::SetIdleMs(double im) {
 }
 
 void CPICSimLab::SetToDestroy(int reason) {
-    settodestroy = reason;
+    settodestroy.store(reason);
 }
 
 std::string CPICSimLab::GetSupportedBoards(void) {

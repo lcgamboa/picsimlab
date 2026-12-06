@@ -25,6 +25,7 @@
 
 #include "sen_ds18b20.h"
 #include "../lib/board.h"
+#include "../lib/util.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -329,17 +330,17 @@ static void sen_ds18b20_callback(void* arg) {
 
 void sen_ds18b20_init(sen_ds18b20_t* ds18b20, board* pboard) {
     dprintf("ds18b20 init\n");
-    srand(time(NULL));
+    ds18b20->seed = safe_rand_seed(ds18b20);
     ds18b20->pboard = pboard;
     ds18b20->TimerID = ds18b20->pboard->TimerRegister_ms(1, sen_ds18b20_callback, ds18b20);
     ds18b20->pboard->TimerSetState(ds18b20->TimerID, 0);
     ds18b20->addr[0] = 0x28;  // device type
-    ds18b20->addr[1] = rand();
-    ds18b20->addr[2] = rand();
-    ds18b20->addr[3] = rand();
-    ds18b20->addr[4] = rand();
-    ds18b20->addr[5] = rand();
-    ds18b20->addr[6] = rand();
+    ds18b20->addr[1] = safe_rand_r(&ds18b20->seed) & 0xFF;
+    ds18b20->addr[2] = safe_rand_r(&ds18b20->seed) & 0xFF;
+    ds18b20->addr[3] = safe_rand_r(&ds18b20->seed) & 0xFF;
+    ds18b20->addr[4] = safe_rand_r(&ds18b20->seed) & 0xFF;
+    ds18b20->addr[5] = safe_rand_r(&ds18b20->seed) & 0xFF;
+    ds18b20->addr[6] = safe_rand_r(&ds18b20->seed) & 0xFF;
     calc_crc(ds18b20->addr, 7);
     sen_ds18b20_rst(ds18b20);
 }
