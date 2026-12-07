@@ -103,8 +103,10 @@ void cboard_Breadboard::Reset(void) {
     switch (ptype) {
         case _PIC:
             MReset(1);
+            break;
         case _AVR:
             MReset(0);
+            break;
     }
     PICSimLab.UpdateStatus(PS_SERIAL, GetUARTStrStatus(0));
 

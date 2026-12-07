@@ -172,7 +172,7 @@ int bsim_remote::MInit(const char* processor, const char* fname, float freq_) {
     return 0;  // ret;
 }
 
-const int bsim_remote::TestConnection(void) {
+int bsim_remote::TestConnection(void) {
     if (!connected) {
 #ifdef _TCP_
         struct sockaddr_in cli;
@@ -199,7 +199,7 @@ const int bsim_remote::TestConnection(void) {
     return connected;
 }
 
-const int bsim_remote::DataAvaliable(void) {
+int bsim_remote::DataAvaliable(void) {
     if (!connected)
         return 0;
 

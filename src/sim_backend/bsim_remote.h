@@ -56,8 +56,8 @@ public:
     int MInit(const char* processor, const char* fname, float freq) override;
     void MEnd(void) override;
     int MGetArchitecture(void) override;
-    std ::string GetSimBackends(void) override { return "Remote TCP/IP,"; };
-    std ::string GetDebuggers(void) override { return "N/A,"; };
+    std::string GetSimBackends(void) override { return "Remote TCP/IP,"; };
+    std::string GetDebuggers(void) override { return "N/A,"; };
     int MDumpMemory(const char* fname) override;
     void MEraseFlash(void) override;
     void MSetFreq(float freq) override;
@@ -89,8 +89,8 @@ public:
     void RefreshStatus(void) override;
 
 protected:
-    const int TestConnection(void);
-    const int DataAvaliable(void);
+    int TestConnection(void);
+    int DataAvaliable(void);
     void ConnectionError(const char* s_error);
     void Disconnect(void);
     void pins_reset(void);

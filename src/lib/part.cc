@@ -506,7 +506,7 @@ void part::SetPCWProperties(const PCWProp* pcwprop) {
     }
 }
 
-const int part::GetPCWCount(void) {
+int part::GetPCWCount(void) {
     return PCWCount;
 }
 

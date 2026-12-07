@@ -363,12 +363,12 @@ public:
      */
     void SetAlwaysUpdate(int sau);
 
-    const int GetPCWCount(void);
+    int GetPCWCount(void);
     const PCWProp* GetPCWProperties(void);
 
-    const int GetPinCount(void) { return PinCount; };
+    int GetPinCount(void) { return PinCount; };
     unsigned char* GetPins(void) { return Pins; };
-    const int GetPinCtrlCount(void) { return PinCtrlCount; };
+    int GetPinCtrlCount(void) { return PinCtrlCount; };
     const unsigned char* GetPinsCtrl(void) { return PinsCtrl; };
 
 protected:
