@@ -346,7 +346,7 @@ int CPWindow6::CreateProject(const std::string ide_, const std::string framework
                     ftype = "bin";
                 } else if (!board_.compare("ESP32-DevKitC")) {
                     pioboard = "esp32dev";
-                    pioplatform = "espressif32 @ 7.1.3";
+                    pioplatform = "espressif32 @ 9.0.0";
                     if (!framework_.compare("Arduino")) {
                         pioframework = "arduino";
                         tbreak = "setup";
@@ -361,7 +361,7 @@ int CPWindow6::CreateProject(const std::string ide_, const std::string framework
                     ftype = "bin";
                 } else if (!board_.compare("ESP32-C3-DevKitC-02")) {
                     pioboard = "esp32-c3-devkitc-02";
-                    pioplatform = "espressif32 @ 7.1.3";
+                    pioplatform = "espressif32 @ 9.0.0";
                     if (!framework_.compare("Arduino")) {
                         pioframework = "arduino";
                         tbreak = "setup";
