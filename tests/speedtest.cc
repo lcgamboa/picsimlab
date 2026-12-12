@@ -4,7 +4,7 @@
 
    ########################################################################
 
-   Copyright (c) : 2020-2023  Luis Claudio Gamboa Lopes
+   Copyright (c) : 2020-2026  Luis Claudio Gamboa Lopes
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by

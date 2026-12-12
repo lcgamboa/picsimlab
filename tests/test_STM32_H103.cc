@@ -4,7 +4,7 @@
 
    ########################################################################
 
-   Copyright (c) : 2020-2023  Luis Claudio Gamboa Lopes
+   Copyright (c) : 2020-2026  Luis Claudio Gamboa Lopes
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -28,6 +28,29 @@
 
 #include "tests.h"
 
+static int wait_board_state(const char* oncmd, const char* offcmd, const char* getcmd, int min, int max, int timeout_ms,
+                            int* value) {
+    long long deadline = test_time_ms() + timeout_ms;
+
+    for (;;) {
+        // Button inputs can be edge triggered, so create a transition first.
+        if (!test_send_rcmd_ready(offcmd) || !test_send_rcmd_ready(oncmd))
+            return -1;
+
+        long long remaining = deadline - test_time_ms();
+        if (remaining <= 0)
+            return 0;
+
+        int slice = (remaining < 500) ? (int)remaining : 500;
+        int ret = test_wait_output(getcmd, min, max, slice, value);
+        if (ret != 0)
+            return ret;
+
+        if (test_time_ms() >= deadline)
+            return 0;
+    }
+}
+
 static int test_STM32_H103(void* arg) {
     int state;
 
@@ -39,46 +62,22 @@ static int test_STM32_H103(void* arg) {
 
     char buff[256];
     // clear serial console
-    while (test_serial_recv_str(buff, 256, 1000)) {
+    while (test_serial_recv_str(buff, 256, 100)) {
     };
 
     for (int i = 0; i < 5; i++) {
-        if (!test_send_rcmd("set board.in[02] 1")) {
-            printf("Error send rcmd \n");
-            test_end();
-            return 0;
-        }
-        usleep(500000);
-
-        if (!test_send_rcmd("get board.out[03]")) {
-            printf("Error send rcmd \n");
-            test_end();
-            return 0;
-        }
-        sscanf(test_get_cmd_resp() + 22, "%i", &state);
-
-        if (state < 50) {
-            printf("Failed in Button Test \n");
+        int ret = wait_board_state("set board.in[02] 1", "set board.in[02] 0", "get board.out[03]", 50, 1000000, 5000,
+                                   &state);
+        if (ret <= 0) {
+            printf(ret < 0 ? "Error send rcmd \n" : "Failed in Button Test \n");
             test_end();
             return 0;
         }
 
-        if (!test_send_rcmd("set board.in[02] 0")) {
-            printf("Error send rcmd \n");
-            test_end();
-            return 0;
-        }
-        usleep(500000);
-
-        if (!test_send_rcmd("get board.out[03]")) {
-            printf("Error send rcmd \n");
-            test_end();
-            return 0;
-        }
-        sscanf(test_get_cmd_resp() + 22, "%i", &state);
-
-        if (state > 150) {
-            printf("Failed in Button Test \n");
+        ret = wait_board_state("set board.in[02] 0", "set board.in[02] 1", "get board.out[03]", -1000000, 150, 5000,
+                               &state);
+        if (ret <= 0) {
+            printf(ret < 0 ? "Error send rcmd \n" : "Failed in Button Test \n");
             test_end();
             return 0;
         }

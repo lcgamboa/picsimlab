@@ -4,7 +4,7 @@
 
    ########################################################################
 
-   Copyright (c) : 2020-2023  Luis Claudio Gamboa Lopes
+   Copyright (c) : 2020-2026  Luis Claudio Gamboa Lopes
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -83,14 +83,90 @@ static int Read7Seg(void) {
     return 1;
 }
 
+static int WaitLcd(const char* l1, const char* l2, int timeout_ms) {
+    long long deadline = test_time_ms() + timeout_ms;
+
+    do {
+        if (!ReadLCD())
+            return 0;
+        if ((!l1 || strstr(LCD_L1, l1)) && (!l2 || strstr(LCD_L2, l2)))
+            return 1;
+        test_sleep_ms(10);
+    } while (test_time_ms() < deadline);
+
+    return 0;
+}
+
+static int WaitLcd16(const char* l1, const char* l2, int timeout_ms) {
+    long long deadline = test_time_ms() + timeout_ms;
+
+    do {
+        if (!ReadLCD())
+            return 0;
+        if ((!l1 || !strncmp(LCD_L1, l1, 16)) && (!l2 || !strncmp(LCD_L2, l2, 16)))
+            return 1;
+        test_sleep_ms(10);
+    } while (test_time_ms() < deadline);
+
+    return 0;
+}
+
+static int Wait7Seg(unsigned int value, int timeout_ms) {
+    long long deadline = test_time_ms() + timeout_ms;
+
+    do {
+        if (!Read7Seg())
+            return 0;
+        if (ssegdisp == value)
+            return 1;
+        test_sleep_ms(10);
+    } while (test_time_ms() < deadline);
+
+    return 0;
+}
+
+static int WaitTemp(float* temp, int offset, int timeout_ms) {
+    long long deadline = test_time_ms() + timeout_ms;
+
+    do {
+        if (!ReadLCD())
+            return 0;
+        if (sscanf(LCD_L2 + offset, "%f", temp) == 1)
+            return 1;
+        test_sleep_ms(10);
+    } while (test_time_ms() < deadline);
+
+    return 0;
+}
+
+static int WaitSerialLine(const char* needle, int timeout_ms) {
+    char line[256];
+    long long deadline = test_time_ms() + timeout_ms;
+
+    while (test_time_ms() < deadline) {
+        if (test_serial_recv_str(line, sizeof(line), 100)) {
+            if (!needle || strstr(line, needle))
+                return 1;
+        }
+    }
+
+    return 0;
+}
+
 static int test_picgenios(void* arg) {
-    char ret[256];
     char cmd[256];
     char data, datar;
 
     printf("test PICGenios \n");
 
     if (!test_load("PICGenios/PICGenios.pzw")) {
+        return 0;
+    }
+
+    // This firmware needs a fresh reset to start from its test menu.
+    if (!test_send_rcmd("reset") || !WaitLcd("Turn off only", NULL, 5000)) {
+        printf("Failed to start firmware\n");
+        test_end();
         return 0;
     }
 
@@ -101,14 +177,7 @@ static int test_picgenios(void* arg) {
         return 0;
     }
     // LCD test
-    usleep(500000);
-
-    if (!ReadLCD()) {
-        test_end();
-        return 0;
-    }
-
-    if (strncmp(LCD_L1, "   Test LCD L1  ", 16) || strncmp(LCD_L2, "   Test LCD L2  ", 16)) {
+    if (!WaitLcd16("   Test LCD L1  ", "   Test LCD L2  ", 3000)) {
         printf("Failed in LCD test\n");
         test_end();
         return 0;
@@ -119,15 +188,7 @@ static int test_picgenios(void* arg) {
         return 0;
     }
     // 7 segments
-
-    usleep(500000);
-
-    if (!Read7Seg()) {
-        test_end();
-        return 0;
-    }
-
-    if (ssegdisp != 2222) {
+    if (!Wait7Seg(2222, 3000)) {
         printf("Failed in 7 segments test 1\n");
         test_end();
         return 0;
@@ -138,14 +199,7 @@ static int test_picgenios(void* arg) {
         return 0;
     }
 
-    usleep(500000);
-
-    if (!Read7Seg()) {
-        test_end();
-        return 0;
-    }
-
-    if (ssegdisp != 8888) {
+    if (!Wait7Seg(8888, 3000)) {
         printf("Failed in 7 segments test 2\n");
         test_end();
         return 0;
@@ -156,8 +210,12 @@ static int test_picgenios(void* arg) {
         return 0;
     }
 
-    // Test  serial
-    // TX
+    // Test serial
+    if (!WaitLcd("Test Serial", NULL, 3000)) {
+        printf("Failed in serial test\n");
+        test_end();
+        return 0;
+    }
 
     if (!test_serial_vt_init(0)) {
         printf("Error init vt \n");
@@ -165,28 +223,22 @@ static int test_picgenios(void* arg) {
         return 0;
     }
     // clear serial console
-    while (test_serial_recv_str(buff, 256, 1000)) {
+    while (test_serial_recv_str(buff, 256, 100)) {
     };
 
-    usleep(500000);
     if (!testPressButton(RB1)) {
         test_end();
         return 0;
     }
 
-    // RX
-    usleep(500000);
-
-    if (!test_serial_recv_str(ret, 256, 1000)) {
+    if (!WaitSerialLine("Type!", 100)) {
         printf("Error on recv\n");
         test_end();
         return 0;
     }
 
-    if (!test_serial_recv_str(ret, 256, 1000)) {
-        printf("Error on recv\n");
-        test_end();
-        return 0;
+    // Drain any remaining prompt bytes before the echo test.
+    while (test_serial_recv_str(buff, 256, 100)) {
     }
 
     data = 'a';
@@ -210,8 +262,6 @@ static int test_picgenios(void* arg) {
     }
 
     // Test ADC 1
-    usleep(500000);
-
     for (int i = 0; i < 250; i += 50) {
         sprintf(cmd, "set board.in[21] %i", i);
         if (!test_send_rcmd(cmd)) {
@@ -219,13 +269,8 @@ static int test_picgenios(void* arg) {
             test_end();
             return 0;
         }
-        usleep(200000);
-        if (!ReadLCD()) {
-            test_end();
-            return 0;
-        }
         sprintf(cmd, "      %03.1fV      ", (50 * i / 200) / 10.0);
-        if (strncmp(LCD_L2, cmd, 16)) {
+        if (!WaitLcd16(NULL, cmd, 5000)) {
             printf("Failed in ADC 1 test [%s] != [%s]\n", LCD_L2, cmd);
             test_end();
             return 0;
@@ -238,7 +283,11 @@ static int test_picgenios(void* arg) {
     }
 
     // Test ADC2
-    usleep(500000);
+    if (!WaitLcd("Test ADC (P2)", NULL, 3000)) {
+        printf("Failed in ADC 2 test\n");
+        test_end();
+        return 0;
+    }
 
     for (int i = 0; i < 250; i += 50) {
         sprintf(cmd, "set board.in[20] %i", i);
@@ -247,13 +296,8 @@ static int test_picgenios(void* arg) {
             test_end();
             return 0;
         }
-        usleep(200000);
-        if (!ReadLCD()) {
-            test_end();
-            return 0;
-        }
         sprintf(cmd, "      %03.1fV      ", (50 * i / 200) / 10.0);
-        if (strncmp(LCD_L2, cmd, 16)) {
+        if (!WaitLcd16(NULL, cmd, 5000)) {
             printf("Failed in ADC 2 test [%s] != [%s]\n", LCD_L2, cmd);
             test_end();
             return 0;
@@ -266,18 +310,13 @@ static int test_picgenios(void* arg) {
     }
 
     // Test TEMP
-
     float temp0, temph, tempc;
 
-    usleep(500000);
-
-    usleep(200000);
-    if (!ReadLCD()) {
+    if (!WaitLcd("Test TEMPERATURE", NULL, 3000) || !WaitTemp(&temp0, 5, 3000)) {
+        printf("Failed in temperature test\n");
         test_end();
         return 0;
     }
-
-    sscanf(LCD_L2 + 5, "%f", &temp0);
 
     if (!testPressButton(RB1)) {
         test_end();
@@ -285,14 +324,22 @@ static int test_picgenios(void* arg) {
     }
 
     // Test heater
-    usleep(1000000);
-
-    if (!ReadLCD()) {
+    if (!WaitLcd("Test Heater", NULL, 3000)) {
+        printf("Failed in temperature test\n");
         test_end();
         return 0;
     }
 
-    sscanf(LCD_L2 + 5, "%f", &temph);
+    long long deadline = test_time_ms() + 10000;
+    do {
+        if (!WaitTemp(&temph, 5, 1000)) {
+            printf("Failed in temperature test\n");
+            test_end();
+            return 0;
+        }
+        if (temph > temp0)
+            break;
+    } while (test_time_ms() < deadline);
 
     if (!testPressButton(RB1)) {
         test_end();
@@ -300,12 +347,22 @@ static int test_picgenios(void* arg) {
     }
 
     // Test Cooler
-    usleep(1000000);
-    if (!ReadLCD()) {
+    if (!WaitLcd("Test Cooler", NULL, 3000)) {
+        printf("Failed in temperature test\n");
         test_end();
         return 0;
     }
-    sscanf(LCD_L2 + 2, "%f", &tempc);
+
+    deadline = test_time_ms() + 10000;
+    do {
+        if (!WaitTemp(&tempc, 2, 1000)) {
+            printf("Failed in temperature test\n");
+            test_end();
+            return 0;
+        }
+        if (tempc < temph)
+            break;
+    } while (test_time_ms() < deadline);
 
     if ((temph <= temp0) || (tempc >= temph)) {
         printf("Failed in temperature test. t0=%4.1f  th=%4.1f, tc=%4.1f\n", temp0, temph, tempc);
@@ -320,21 +377,33 @@ static int test_picgenios(void* arg) {
 
     // Test RTC
     struct tm dtime;
+    time_t systime;
 
-    usleep(500000);
-    if (!ReadLCD()) {
+    if (!WaitLcd("RTC:", NULL, 5000)) {
+        printf("Failed in RTC test\n");
         test_end();
         return 0;
     }
-    int day, month, year;
-    sscanf(LCD_L1 + 5, "%d/%d/%d", &day, &month, &year);
 
-    time_t systime = time(NULL);
+    int day = -1, month = -1, year = -1;
+    deadline = test_time_ms() + 5000;
+    do {
+        if (!ReadLCD()) {
+            test_end();
+            return 0;
+        }
+        systime = time(NULL);
 #ifdef _WIN_
-    localtime_s(&dtime, &systime);
+        localtime_s(&dtime, &systime);
 #else
-    localtime_r(&systime, &dtime);
+        localtime_r(&systime, &dtime);
 #endif
+        if (sscanf(LCD_L1 + 5, "%d/%d/%d", &day, &month, &year) == 3) {
+            if ((dtime.tm_mday == day) && ((dtime.tm_mon + 1) == month) && ((dtime.tm_year % 100) == year))
+                break;
+        }
+        test_sleep_ms(20);
+    } while (test_time_ms() < deadline);
 
     if ((dtime.tm_mday != day) || ((dtime.tm_mon + 1) != month) || ((dtime.tm_year % 100) != year)) {
         printf("Failed in %s [%02i/%02i/%02i != %02i/%02i/%02i] \n", LCD_L1, day, month, year, dtime.tm_mday,
@@ -349,46 +418,45 @@ static int test_picgenios(void* arg) {
     }
 
     // Test Keyboard
+    if (!WaitLcd("Test Keyboard", NULL, 3000)) {
+        printf("Failed in keyboard test\n");
+        test_end();
+        return 0;
+    }
 
     for (int i = 0; i < 12; i++) {
-        usleep(100000);
+        test_sleep_ms(100);
 
         if (!testPressButton(i + 8, 1, 100)) {
             test_end();
             return 0;
         }
     }
-    usleep(100000);
-    if (!ReadLCD()) {
-        test_end();
-        return 0;
-    }
 
-    if (strncmp(LCD_L2, " 123456789:0<   ", 16)) {
+    if (!WaitLcd16(NULL, " 123456789:0<   ", 5000)) {
         printf("Failed in keyboard test [%s]\n", LCD_L2);
         test_end();
         return 0;
     }
+
     if (!testPressButton(RB1)) {
         test_end();
         return 0;
     }
 
     // Test EEPROM INT
-    usleep(500000);
+    if (!WaitLcd("Test EEPROM INT", NULL, 3000)) {
+        printf("Failed in EEPROM INT test\n");
+        test_end();
+        return 0;
+    }
 
     if (!testPressButton(RB1)) {
         test_end();
         return 0;
     }
 
-    usleep(500000);
-    if (!ReadLCD()) {
-        test_end();
-        return 0;
-    }
-
-    if (strncmp(LCD_L2, "       OK       ", 16)) {
+    if (!WaitLcd16(NULL, "       OK       ", 5000)) {
         printf("Failed in EEPROM INT test [%s]\n", LCD_L2);
         test_end();
         return 0;
@@ -400,15 +468,18 @@ static int test_picgenios(void* arg) {
     }
 
     // Test EEPROM EXT
-    usleep(500000);
+    if (!WaitLcd("Test EEPROM EXT", NULL, 3000)) {
+        printf("Failed in EEPROM EXT test\n");
+        test_end();
+        return 0;
+    }
 
     if (!testPressButton(RB1)) {
         test_end();
         return 0;
     }
 
-    usleep(500000);
-    if (strncmp(LCD_L2, "       OK       ", 16)) {
+    if (!WaitLcd16(NULL, "       OK       ", 5000)) {
         printf("Failed in EEPROM EXT test [%s]\n", LCD_L2);
         test_end();
         return 0;
@@ -418,9 +489,6 @@ static int test_picgenios(void* arg) {
         test_end();
         return 0;
     }
-
-    // END
-    usleep(500000);
 
     return test_end();
 }

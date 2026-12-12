@@ -4,7 +4,7 @@
 
    ########################################################################
 
-   Copyright (c) : 2020-2023  Luis Claudio Gamboa Lopes
+   Copyright (c) : 2020-2026  Luis Claudio Gamboa Lopes
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -45,7 +45,7 @@ static int test_ext_eeprom(void* arg) {
     }
 
     do {
-        if (!test_serial_recv_str(ret, 256, 1000)) {
+        if (!test_serial_recv_str(ret, 256, 100)) {
             printf("Error on recv\n");
             test_end();
             return 0;

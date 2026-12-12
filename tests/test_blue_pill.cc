@@ -4,7 +4,7 @@
 
    ########################################################################
 
-   Copyright (c) : 2020-2023  Luis Claudio Gamboa Lopes
+   Copyright (c) : 2020-2026  Luis Claudio Gamboa Lopes
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -40,7 +40,7 @@ static int test_Blue_Pill(void* arg) {
 
     char buff[256];
     // clear serial console
-    while (test_serial_recv_str(buff, 256, 1000)) {
+    while (test_serial_recv_str(buff, 256, 100)) {
     }
 
     cont = 0;

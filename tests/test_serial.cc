@@ -4,7 +4,7 @@
 
    ########################################################################
 
-   Copyright (c) : 2020-2023  Luis Claudio Gamboa Lopes
+   Copyright (c) : 2020-2026  Luis Claudio Gamboa Lopes
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -24,12 +24,12 @@
    ######################################################################## */
 
 #include <stdio.h>
+#include <string.h>
 #include <unistd.h>
 
 #include "tests.h"
 
 static int test_serial(void* arg) {
-    char data = '!';
     char ret;
     printf("test serial \n");
 
@@ -45,30 +45,49 @@ static int test_serial(void* arg) {
 
     char buff[256];
     // clear serial console
-    while (test_serial_recv_str(buff, 256, 1000)) {
+    while (test_serial_recv_str(buff, 256, 100)) {
     };
 
-    for (int i = 0; i < 94; i++) {
-        if (!test_serial_send(data)) {
+    const int total = 94;
+    const int batch = 16;
+    char data[total + 1];
+
+    for (int i = 0; i < total; i++)
+        data[i] = '!' + i;
+    data[total] = 0;
+
+    // Send in batches: the virtual terminal accepts a whole string per
+    // command, avoiding one rcontrol round-trip per character.
+    for (int pos = 0; pos < total; pos += batch) {
+        int n = total - pos;
+        char chunk[batch + 1];
+
+        if (n > batch)
+            n = batch;
+
+        memcpy(chunk, data + pos, n);
+        chunk[n] = 0;
+
+        if (!test_serial_send_buf(chunk)) {
             printf("Error on send\n");
             test_end();
             return 0;
         }
 
-        if (!test_serial_recv_wait(&ret, 500)) {
-            printf("Error on recv\n");
-            test_end();
-            return 0;
-        }
-        // printf ("send %c -> %c \n", data, ret);
+        for (int i = 0; i < n; i++) {
+            if (!test_serial_recv_wait(&ret, 500)) {
+                printf("Error on recv\n");
+                test_end();
+                return 0;
+            }
+            // printf ("send %c -> %c \n", data[pos+i], ret);
 
-        if (data != ret) {
-            printf("Error on data value \n");
-            test_end();
-            return 0;
+            if (data[pos + i] != ret) {
+                printf("Error on data value \n");
+                test_end();
+                return 0;
+            }
         }
-
-        data++;
     }
 
     return test_end();

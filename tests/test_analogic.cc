@@ -4,7 +4,7 @@
 
    ########################################################################
 
-   Copyright (c) : 2020-2023  Luis Claudio Gamboa Lopes
+   Copyright (c) : 2020-2026  Luis Claudio Gamboa Lopes
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -51,24 +51,35 @@ static int test_analogic(void* arg) {
             }
         }
 
-        // wait stabilization
-        usleep(500000);
+        // Poll until the PWM outputs reflect the new analog values instead of
+        // waiting a fixed stabilization time.
+        long long deadline = test_time_ms() + 3000;
+        int ok;
+        do {
+            ok = 1;
+            for (int i = 0; i < 6; i++) {
+                sprintf(cmd, "get pinm[%02i]", pwm_pins[i]);
+                if (!test_send_rcmd(cmd)) {
+                    printf("Error send rcmd \n");
+                    test_end();
+                    return 0;
+                }
+                sscanf(test_get_cmd_resp() + 8, "%03d", &value);
+                // printf ("pwm[%02i] %i = %i\n", pwm_pins[i], ival, value);
 
-        for (int i = 0; i < 6; i++) {
-            sprintf(cmd, "get pinm[%02i]", pwm_pins[i]);
-            if (!test_send_rcmd(cmd)) {
-                printf("Error send rcmd \n");
-                test_end();
-                return 0;
+                if ((value < (ival - 4)) || (value > (ival + 4))) {
+                    ok = 0;
+                    break;
+                }
             }
-            sscanf(test_get_cmd_resp() + 8, "%03d", &value);
-            // printf ("pwm[%02i] %i = %i\n", pwm_pins[i], ival, value);
+            if (!ok)
+                test_sleep_ms(10);
+        } while (!ok && (test_time_ms() < deadline));
 
-            if ((value < (ival - 4)) || (value > (ival + 4))) {
-                printf("Error value \n");
-                test_end();
-                return 0;
-            }
+        if (!ok) {
+            printf("Error value \n");
+            test_end();
+            return 0;
         }
     }
     return test_end();
@@ -101,24 +112,35 @@ static int test_analogic_HR(void* arg) {
             }
         }
 
-        // wait stabilization
-        usleep(500000);
+        // Poll until the PWM outputs reflect the new analog values instead of
+        // waiting a fixed stabilization time.
+        long long deadline = test_time_ms() + 3000;
+        int ok;
+        do {
+            ok = 1;
+            for (int i = 0; i < 2; i++) {
+                sprintf(cmd, "get pinm[%02i]", pwm_pins[i]);
+                if (!test_send_rcmd(cmd)) {
+                    printf("Error send rcmd \n");
+                    test_end();
+                    return 0;
+                }
+                sscanf(test_get_cmd_resp() + 8, "%03d", &value);
+                // printf("pwm[%02i] %i = %i\n", pwm_pins[i], ival, value);
 
-        for (int i = 0; i < 2; i++) {
-            sprintf(cmd, "get pinm[%02i]", pwm_pins[i]);
-            if (!test_send_rcmd(cmd)) {
-                printf("Error send rcmd \n");
-                test_end();
-                return 0;
+                if ((value < (ival - 4)) || (value > (ival + 4))) {
+                    ok = 0;
+                    break;
+                }
             }
-            sscanf(test_get_cmd_resp() + 8, "%03d", &value);
-            // printf("pwm[%02i] %i = %i\n", pwm_pins[i], ival, value);
+            if (!ok)
+                test_sleep_ms(10);
+        } while (!ok && (test_time_ms() < deadline));
 
-            if ((value < (ival - 4)) || (value > (ival + 4))) {
-                printf("Error value \n");
-                test_end();
-                return 0;
-            }
+        if (!ok) {
+            printf("Error value \n");
+            test_end();
+            return 0;
         }
     }
     return test_end();

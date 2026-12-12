@@ -4,7 +4,7 @@
 
    ########################################################################
 
-   Copyright (c) : 2020-2023  Luis Claudio Gamboa Lopes
+   Copyright (c) : 2020-2026  Luis Claudio Gamboa Lopes
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -46,17 +46,29 @@ static int bmp280_test(const char* tname, const char* fname, const char* resp, i
 
     char buff[2000];
     // read serial console
-    while (test_serial_recv_str(buff, 2000, 1000)) {
+    // Keep this timeout small: for a virtual terminal each poll step costs a
+    // full rcontrol round-trip, so a large value makes this drain loop very
+    // slow (timeout 1000 was taking ~10 s to give up on an empty console).
+    while (test_serial_recv_str(buff, 2000, 100)) {
         // printf("%s\n", buff);
     }
 
-    sleep(1);
-    test_serial_send('a');
-    sleep(1);
-    test_serial_recv_str(buff, 256, 1000);
+    // Poll for the expected measurement line instead of using fixed delays.
+    long long deadline = test_time_ms() + 15000;
+    int ok = 0;
+    while (test_time_ms() < deadline) {
+        test_serial_send('a');
+        if (test_serial_recv_str(buff, 256, 100)) {
+            if (!strcmp(buff, resp)) {
+                ok = 1;
+                break;
+            }
+        }
+        test_sleep_ms(10);
+    }
 
     // check the last line
-    if (strcmp(buff, resp)) {
+    if (!ok) {
         printf("[%s]\n", buff);
         printf("Failed in %s \n", tname);
         test_end();
@@ -105,12 +117,10 @@ static int test_I2C_PIC18F(void* arg) {
     return bmp280_test("I2C PIC18F", "i2c/pic18f_bmp280_i2c.pzw", "T=  35.00 P= 780.00", 1);
 }
 register_test("I2C PIC18F", test_I2C_PIC18F, NULL);
-/*
 static int test_SPI_ESP32C3(void* arg) {
-    return bmp280_test("SPI ESP32C3", "spi/esp32c3_bmp280_spi.pzw", "T= 35.00 P= 780.00\r", 1);
+    return bmp280_test("SPI ESP32C3", "spi/esp32c3_bmp280_spi.pzw", "T= 35.00 P= 780.00\r", 0);
 }
 register_test("SPI ESP32C3", test_SPI_ESP32C3, NULL);
-*/
 static int test_I2C_ESP32C3(void* arg) {
     return bmp280_test("I2C ESP32C3", "i2c/esp32c3_bmp280_i2c.pzw", "T= 35.00 P= 780.00\r", 1);
 }
