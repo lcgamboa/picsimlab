@@ -30,6 +30,7 @@
 
 bsim_picsim::bsim_picsim(void) {
     pic.PINCOUNT = 0;
+    pic.freq = 1000000.0f;
 }
 
 void bsim_picsim::MSetSerial(const char* port) {

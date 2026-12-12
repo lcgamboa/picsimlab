@@ -811,13 +811,10 @@ void cboard_C3_DevKitC::PinsExtraConfig(int cfg) {
             // func=%3i\n", gpio, function);
 
             switch (function) {
-                /*
-                case 9:  // HSPIQ
-                    master_spi[0].cipo_pin =
-                io2pin(gpio);
-                    master_spi[0].ctrl_on =
-                1; break;
-                 */
+                case 64:  // FSPIQ
+                    master_spi[0].cipo_pin = io2pin(gpio);
+                    master_spi[0].ctrl_on = 1;
+                    break;
                 case 6:  // U0RXD
                     master_uart[0].rx_pin = io2pin(gpio);
                     master_uart[0].ctrl_on = 1;
@@ -865,26 +862,26 @@ void cboard_C3_DevKitC::PinsExtraConfig(int cfg) {
             // func=%3i\n", gpio, function);
 
             switch (function) {
-                /*
-                case 8:  // HSPICLK
-                    master_spi[0].sck_pin =
-                io2pin(gpio);
-                    master_spi[0].ctrl_on =
-                1; break; case 9:  // HSPIQ
-                    master_spi[0].cipo_pin =
-                io2pin(gpio);
-                    master_spi[0].ctrl_on =
-                1; break; case 10:  // HSPID
-                    master_spi[0].copi_pin =
-                io2pin(gpio);
-                    master_spi[0].ctrl_on =
-                1; break; case 11:  //
-                HSPICS0
-                    master_spi[0].cs_pin[0]
-                = io2pin(gpio);
-                    master_spi[0].ctrl_on =
-                1; break;
-                  */
+                case 63:  // FSPICLK
+                    master_spi[0].sck_pin = io2pin(gpio);
+                    master_spi[0].ctrl_on = 1;
+                    break;
+                case 65:  // FSPID
+                    master_spi[0].copi_pin = io2pin(gpio);
+                    master_spi[0].ctrl_on = 1;
+                    break;
+                case 68:  // FSPICS0
+                    master_spi[0].cs_pin[0] = io2pin(gpio);
+                    master_spi[0].ctrl_on = 1;
+                    break;
+                case 69:  // FSPICS1
+                    master_spi[0].cs_pin[1] = io2pin(gpio);
+                    master_spi[0].ctrl_on = 1;
+                    break;
+                case 70:  // FSPICS2
+                    master_spi[0].cs_pin[2] = io2pin(gpio);
+                    master_spi[0].ctrl_on = 1;
+                    break;
                 case 6:  // U0TXD
                     master_uart[0].tx_pin = io2pin(gpio);
                     master_uart[0].ctrl_on = 1;
@@ -1032,6 +1029,24 @@ void cboard_C3_DevKitC::PinsExtraConfig(int cfg) {
                         }*/
                     break;
                 case 2:
+                    switch (gpio) {
+                        case 2:  // FSPIQ
+                            master_spi[0].cipo_pin = IO2;
+                            master_spi[0].ctrl_on = 1;
+                            break;
+                        case 6:  // FSPICLK
+                            master_spi[0].sck_pin = IO6;
+                            master_spi[0].ctrl_on = 1;
+                            break;
+                        case 7:  // FSPID
+                            master_spi[0].copi_pin = IO7;
+                            master_spi[0].ctrl_on = 1;
+                            break;
+                        case 10:  // FSPICS0
+                            master_spi[0].cs_pin[0] = IO10;
+                            master_spi[0].ctrl_on = 1;
+                            break;
+                    }
                     break;
                 case 3:
                     break;

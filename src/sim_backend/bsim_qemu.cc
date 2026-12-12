@@ -353,6 +353,9 @@ bsim_qemu::bsim_qemu(void) {
     ConfEnableSerial = 1;
     ConfigWaitGdb = 0;
 
+    freq = 1000000.0f;
+    inc_ns = 1000;
+
     bitbang_i2c_ctrl_init(&master_i2c[0], this);
     bitbang_i2c_ctrl_init(&master_i2c[1], this);
     bitbang_spi_ctrl_init(&master_spi[0], this);

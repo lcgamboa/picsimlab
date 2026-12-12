@@ -565,7 +565,10 @@ float bsim_simavr::MGetVCC(void) {
 }
 
 float bsim_simavr::MGetInstClockFreq(void) {
-    return avr->frequency;
+    if (avr) {
+        return avr->frequency;
+    }
+    return 1000000.0f;
 }
 
 int bsim_simavr::MDumpMemory(const char* fname) {
