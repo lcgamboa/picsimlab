@@ -94,6 +94,7 @@ void lcd_pcf8833_rst(lcd_pcf8833_t* lcd) {
     lcd->tp = 0;
     lcd->update = 1;
     lcd->dat = 0;
+    lcd->madctl = 0;
 
     lcd->cmin = 0;
     lcd->cmax = 131;
@@ -108,6 +109,7 @@ void lcd_pcf8833_init(lcd_pcf8833_t* lcd) {
     lcd->hrst = 0;
     lcd->dat = 0;
     lcd->colm = 3;
+    lcd->madctl = 0;
 
     lcd->cmin = 0;
     lcd->cmax = 131;
@@ -270,7 +272,7 @@ unsigned char lcd_pcf8833_io(lcd_pcf8833_t* lcd, unsigned char pdat, unsigned ch
                                     lcd->b = ((lcd->dat & 0xF0) >> 4);
 
                                     lcd->color = 0xFF000000 | (lcd->r << 20) | (lcd->g << 12) | (lcd->b << 4);
-                                    if ((lcd->madctl & MX) && (lcd->madctl & MX))
+                                    if ((lcd->madctl & MX) && (lcd->madctl & MY))
                                         lcd->ram[131 - lcd->x][131 - lcd->y] = lcd->color;
                                     else if (lcd->madctl & MX)
                                         lcd->ram[131 - lcd->x][lcd->y] = lcd->color;
@@ -295,7 +297,7 @@ unsigned char lcd_pcf8833_io(lcd_pcf8833_t* lcd, unsigned char pdat, unsigned ch
                                     lcd->b = (lcd->dat & 0x0F);
 
                                     lcd->color = 0xFF000000 | (lcd->r << 20) | (lcd->g << 12) | (lcd->b << 4);
-                                    if ((lcd->madctl & MX) && (lcd->madctl & MX))
+                                    if ((lcd->madctl & MX) && (lcd->madctl & MY))
                                         lcd->ram[131 - lcd->x][131 - lcd->y] = lcd->color;
                                     else if (lcd->madctl & MX)
                                         lcd->ram[131 - lcd->x][lcd->y] = lcd->color;
@@ -329,7 +331,7 @@ unsigned char lcd_pcf8833_io(lcd_pcf8833_t* lcd, unsigned char pdat, unsigned ch
 
                                     lcd->color = 0xFF000000 | (lcd->r << 19) | (lcd->g << 10) | (lcd->b << 3);
 
-                                    if ((lcd->madctl & MX) && (lcd->madctl & MX))
+                                    if ((lcd->madctl & MX) && (lcd->madctl & MY))
                                         lcd->ram[131 - lcd->x][131 - lcd->y] = lcd->color;
                                     else if (lcd->madctl & MX)
                                         lcd->ram[131 - lcd->x][lcd->y] = lcd->color;
