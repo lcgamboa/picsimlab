@@ -92,7 +92,7 @@ cboard_McLab1::~cboard_McLab1(void) {
 }
 
 void cboard_McLab1::Draw(void) {
-    int i;
+    unsigned int i;
     int update = 0;  // verifiy if updated is needed
 
     // lab1 draw
@@ -570,7 +570,7 @@ void cboard_McLab1::RegisterRemoteControl(void) {
     input_ids[I_JP1]->status = &jmp[0];
     input_ids[I_JP1]->update = &output_ids[O_JP1]->update;
 
-    for (int i = 0; i < outputc; i++) {
+    for (unsigned int i = 0; i < outputc; i++) {
         switch (output[i].id) {
             case O_RB0:
                 output[i].status = &pic.pins[5].oavalue;
@@ -652,7 +652,7 @@ void cboard_McLab1::RegisterRemoteControl(void) {
 }
 
 void cboard_McLab1::EvMouseButtonPress(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     for (i = 0; i < inputc; i++) {
         if (((input[i].x1 <= x) && (input[i].x2 >= x)) && ((input[i].y1 <= y) && (input[i].y2 >= y))) {
@@ -717,7 +717,7 @@ void cboard_McLab1::EvMouseButtonPress(unsigned int button, unsigned int x, unsi
 }
 
 void cboard_McLab1::EvMouseButtonRelease(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     for (i = 0; i < inputc; i++) {
         if (((input[i].x1 <= x) && (input[i].x2 >= x)) && ((input[i].y1 <= y) && (input[i].y2 >= y))) {

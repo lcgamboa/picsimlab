@@ -241,7 +241,7 @@ void cboard_Curiosity::EvKeyRelease(unsigned int key, unsigned int mask) {
 // Event on the board
 
 void cboard_Curiosity::EvMouseButtonPress(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     // search for the input area which owner the event
     for (i = 0; i < inputc; i++) {
@@ -292,7 +292,7 @@ void cboard_Curiosity::EvMouseButtonPress(unsigned int button, unsigned int x, u
 }
 
 void cboard_Curiosity::EvMouseMove(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     for (i = 0; i < inputc; i++) {
         switch (input[i].id) {
@@ -312,7 +312,7 @@ void cboard_Curiosity::EvMouseMove(unsigned int button, unsigned int x, unsigned
 // Event on the board
 
 void cboard_Curiosity::EvMouseButtonRelease(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     // search for the input area which owner the event
     for (i = 0; i < inputc; i++) {
@@ -347,7 +347,7 @@ void cboard_Curiosity::EvMouseButtonRelease(unsigned int button, unsigned int x,
 // This is the critical code for simulator running speed
 
 void cboard_Curiosity::Draw(void) {
-    int i;
+    unsigned int i;
 
     PICSimLab.CanvasCmd({.cmd = CC_INIT, .Init{Scale, Scale, 0}});  // initialize draw context
     PICSimLab.CanvasCmd({.cmd = CC_SETFONTWEIGHT, .SetFontWeight{CC_FONTWEIGHT_BOLD}});

@@ -291,7 +291,7 @@ void cboard_RemoteTCP::EvKeyRelease(unsigned int key, unsigned int mask) {}
 // Event on the board
 
 void cboard_RemoteTCP::EvMouseButtonPress(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     // search for the input area which owner the event
     for (i = 0; i < inputc; i++) {
@@ -339,7 +339,7 @@ void cboard_RemoteTCP::EvMouseButtonPress(unsigned int button, unsigned int x, u
 // Event on the board
 
 void cboard_RemoteTCP::EvMouseButtonRelease(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     // search for the input area which owner the event
     for (i = 0; i < inputc; i++) {
@@ -370,7 +370,7 @@ void cboard_RemoteTCP::EvMouseButtonRelease(unsigned int button, unsigned int x,
 // This is the critical code for simulator running speed
 
 void cboard_RemoteTCP::Draw(void) {
-    int i;
+    unsigned int i;
     Rect_t rec;
     unsigned int w, h;
     int update = 0;  // verifiy if updated is needed
@@ -658,8 +658,13 @@ void cboard_RemoteTCP::EvThreadRun(void) {
             } break;
             case VB_PWRITE: {
                 if (cmd_header.payload_size) {
-                    uint32_t* payload = new uint32_t[cmd_header.payload_size / 4];
+                    if (cmd_header.payload_size < 8 || cmd_header.payload_size > 4096) {
+                        ConnectionError("payload_size");
+                        break;
+                    }
+                    uint32_t* payload = new uint32_t[(cmd_header.payload_size + 3) / 4]();
                     if (recv_payload((char*)payload, cmd_header.payload_size) < 0) {
+                        delete[] payload;
                         ConnectionError("recv_payload");
                         break;
                     }

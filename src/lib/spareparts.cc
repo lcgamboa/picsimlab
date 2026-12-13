@@ -55,7 +55,7 @@ void CSpareParts::Init(void) {}
 
 void CSpareParts::SetUpdateAll(const int update) {
     if (update) {
-        for (int i = 0; i < partsc; i++) {
+        for (unsigned int i = 0; i < partsc; i++) {
             parts[i]->SetUpdate(1);
 #if defined(_LX_SDL2) || defined(__EMSCRIPTEN__)
             parts[i]->SetScale(parts[i]->GetScale() + 1e-3);
@@ -73,6 +73,11 @@ part* CSpareParts::GetPart(const unsigned int partn) {
 }
 
 part* CSpareParts::AddPart(const char* partname, const int x, const int y) {
+    if (partsc >= MAX_PARTS) {
+        PICSimLab.RegisterError("PICSimLab", "Maximum number of spare parts reached!");
+        return NULL;
+    }
+
     part* newpart = create_part(partname, x, y, pboard, partsc);
     parts[partsc] = newpart;
     if (parts[partsc] == NULL) {
@@ -92,7 +97,7 @@ void CSpareParts::DeleteParts(void) {
     partsc_aup = 0;
     useAlias = 0;
 
-    for (int partn = partsc_ - 1; partn >= 0; partn--) {
+    for (unsigned int partn = partsc_ - 1; partn < MAX_PARTS; partn--) {
         delete parts[partn];
         parts[partsc_] = NULL;
         CanvasCmd({.partn = partn, .cmd = CC_DELETE});
@@ -128,7 +133,7 @@ std::string CSpareParts::GetPinsNames(void) {
     std::string Items = "0  NC,";
     std::string spin;
 
-    for (int i = 1; i <= pboard->MGetPinCount(); i++) {
+    for (unsigned int i = 1; i <= pboard->MGetPinCount(); i++) {
         if (useAlias) {
             spin = PinAlias[i];
         } else {
@@ -355,7 +360,7 @@ bool CSpareParts::LoadConfig(std::string fname, const int disable_debug) {
         LoadConfigFile = "";
     }
 
-    for (int i = 0; i < MAX_PIN_COUNT; i++) {
+    for (unsigned int i = 0; i < MAX_PIN_COUNT; i++) {
         if ((i > 0) && (i <= pboard->MGetPinCount())) {
             PinNames[i] = pboard->MGetPinName(i);
         } else {
@@ -517,8 +522,9 @@ bool CSpareParts::LoadConfig(std::string fname, const int disable_debug) {
                 int pfc = parts[partsc_]->ReadPreferences(temp);
                 if (pfc != parts[partsc_]->PreferencesNumberFields()) {
                     char stemp[512];
-                    snprintf(stemp, sizeof(stemp), " parts[%02i] (%s) Error reading preferences! Readed(%i) != Expected(%i)", partsc_,
-                            name, pfc, parts[partsc_]->PreferencesNumberFields());
+                    snprintf(stemp, sizeof(stemp),
+                             " parts[%02i] (%s) Error reading preferences! Readed(%i) != Expected(%i)", partsc_, name,
+                             pfc, parts[partsc_]->PreferencesNumberFields());
                     PICSimLab.RegisterError("Spare parts", stemp);
                 }
 
@@ -547,7 +553,11 @@ bool CSpareParts::LoadConfig(std::string fname, const int disable_debug) {
     return ret;
 }
 
-void CSpareParts::DeletePart(const int partn) {
+void CSpareParts::DeletePart(const unsigned int partn) {
+    if ((unsigned int)partn >= partsc) {
+        return;
+    }
+
     int partsc_ = partsc;
     partsc = 0;  // disable draw process
     partsc_aup = 0;
@@ -567,7 +577,7 @@ void CSpareParts::DeletePart(const int partn) {
 }
 
 void CSpareParts::PreProcess(void) {
-    int i;
+    unsigned int i;
 
     memset(pullup_bus, 0, PinsCount);
 
@@ -592,7 +602,7 @@ void CSpareParts::PreProcess(void) {
 }
 
 void CSpareParts::Process(void) {
-    int i;
+    unsigned int i;
 
     if (ioupdated) {
         for (i = 0; i < pullup_bus_count; i++) {
@@ -612,14 +622,14 @@ void CSpareParts::Process(void) {
 }
 
 void CSpareParts::PostProcess(void) {
-    for (int i = 0; i < partsc; i++) {
+    for (unsigned int i = 0; i < partsc; i++) {
         parts[i]->PostProcess();
     }
 }
 
 void CSpareParts::Reset(void) {
     Pins = (picpin*)pboard->MGetPinsValues();
-    for (int i = 0; i < GetCount(); i++) {
+    for (unsigned int i = 0; i < GetCount(); i++) {
         parts[i]->Reset();
         parts[i]->SetUpdate(1);
     }
@@ -707,7 +717,7 @@ bool CSpareParts::SaveConfig(std::string fname) {
         prefs.push_back(osc_list.at(ol));
     }
 
-    for (int i = 0; i < GetCount(); i++) {
+    for (unsigned int i = 0; i < GetCount(); i++) {
         snprintf(temp, 4096, "%s,%i,%i,%i:%s", GetPart(i)->GetName().c_str(), GetPart(i)->GetX(), GetPart(i)->GetY(),
                  GetPart(i)->GetOrientation(), GetPart(i)->WritePreferences().c_str());
         prefs.push_back(temp);

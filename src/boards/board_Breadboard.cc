@@ -186,7 +186,7 @@ void cboard_Breadboard::EvKeyRelease(unsigned int key, unsigned int mask) {}
 // Event on the board
 
 void cboard_Breadboard::EvMouseButtonPress(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     // search for the input area which owner the event
     for (i = 0; i < inputc; i++) {
@@ -232,7 +232,7 @@ void cboard_Breadboard::EvMouseButtonPress(unsigned int button, unsigned int x, 
 // Event on the board
 
 void cboard_Breadboard::EvMouseButtonRelease(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     // search for the input area which owner the event
     for (i = 0; i < inputc; i++) {
@@ -259,7 +259,7 @@ void cboard_Breadboard::EvMouseButtonRelease(unsigned int button, unsigned int x
 // This is the critical code for simulator running speed
 
 void cboard_Breadboard::Draw(void) {
-    int i;
+    unsigned int i;
     Rect_t rec;
     unsigned int w, h;
     int update = 0;  // verifiy if updated is needed
@@ -780,7 +780,7 @@ float cboard_Breadboard::MGetInstClockFreq(void) {
     return 0;
 }
 
-int cboard_Breadboard::MGetPinCount(void) {
+unsigned int cboard_Breadboard::MGetPinCount(void) {
     switch (ptype) {
         case _PIC:
             return bsim_picsim::MGetPinCount();
@@ -792,7 +792,7 @@ int cboard_Breadboard::MGetPinCount(void) {
     return 0;
 }
 
-std::string cboard_Breadboard::MGetPinName(int pin) {
+std::string cboard_Breadboard::MGetPinName(unsigned int pin) {
     switch (ptype) {
         case _PIC:
             return bsim_picsim::MGetPinName(pin);
@@ -804,7 +804,7 @@ std::string cboard_Breadboard::MGetPinName(int pin) {
     return "";
 }
 
-void cboard_Breadboard::MSetPin(int pin, unsigned char value) {
+void cboard_Breadboard::MSetPin(unsigned int pin, unsigned char value) {
     switch (ptype) {
         case _PIC:
             return bsim_picsim::MSetPin(pin, value);
@@ -815,7 +815,7 @@ void cboard_Breadboard::MSetPin(int pin, unsigned char value) {
     }
 }
 
-void cboard_Breadboard::MSetPinDOV(int pin, unsigned char ovalue) {
+void cboard_Breadboard::MSetPinDOV(unsigned int pin, unsigned char ovalue) {
     switch (ptype) {
         case _PIC:
             return bsim_picsim::MSetPinDOV(pin, ovalue);
@@ -826,7 +826,7 @@ void cboard_Breadboard::MSetPinDOV(int pin, unsigned char ovalue) {
     }
 }
 
-void cboard_Breadboard::MSetPinOAV(int pin, float ovalue) {
+void cboard_Breadboard::MSetPinOAV(unsigned int pin, float ovalue) {
     switch (ptype) {
         case _PIC:
             return bsim_picsim::MSetPinOAV(pin, ovalue);
@@ -837,7 +837,7 @@ void cboard_Breadboard::MSetPinOAV(int pin, float ovalue) {
     }
 }
 
-void cboard_Breadboard::MSetAPin(int pin, float value) {
+void cboard_Breadboard::MSetAPin(unsigned int pin, float value) {
     switch (ptype) {
         case _PIC:
             return bsim_picsim::MSetAPin(pin, value);
@@ -848,7 +848,7 @@ void cboard_Breadboard::MSetAPin(int pin, float value) {
     }
 }
 
-unsigned char cboard_Breadboard::MGetPin(int pin) {
+unsigned char cboard_Breadboard::MGetPin(unsigned int pin) {
     switch (ptype) {
         case _PIC:
             return bsim_picsim::MGetPin(pin);
@@ -872,7 +872,7 @@ const picpin* cboard_Breadboard::MGetPinsValues(void) {
     return NULL;
 }
 
-float* cboard_Breadboard::MGetPinOAVPtr(int pin) {
+float* cboard_Breadboard::MGetPinOAVPtr(unsigned int pin) {
     switch (ptype) {
         case _PIC:
             return bsim_picsim::MGetPinOAVPtr(pin);

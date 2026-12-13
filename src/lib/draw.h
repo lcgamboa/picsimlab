@@ -79,7 +79,7 @@ typedef struct {
 } Point_t;
 
 typedef struct {
-    int partn;
+    unsigned int partn;
     PICSimLabCanvasCmd cmd;
     union {
         struct {
@@ -227,10 +227,10 @@ typedef struct {
 typedef int (*CanvasCmd_ft)(const CanvasCmd_t);
 
 // Draw Functions
-void DrawLED(int partn, CanvasCmd_ft CanvasCmd, const output_t* output);
-void DrawSlider(int partn, CanvasCmd_ft CanvasCmd, const output_t* output, const unsigned char pos,
+void DrawLED(const unsigned int partn, CanvasCmd_ft CanvasCmd, const output_t* output);
+void DrawSlider(const unsigned int partn, CanvasCmd_ft CanvasCmd, const output_t* output, const unsigned char pos,
                 const std::string val, const int FontPointSize);
-void DrawPotentiometer(int partn, CanvasCmd_ft CanvasCmd, const output_t* output, const unsigned char pos,
-                       const std::string val, const int FontPointSize);
+void DrawPotentiometer(const unsigned int partn, CanvasCmd_ft CanvasCmd, const output_t* output,
+                       const unsigned char pos, const std::string val, const int FontPointSize);
 
 #endif  // PCANVACMD_H

@@ -230,9 +230,9 @@ unsigned short cpart_LCD_hd44780::GetOutputId(char* name) {
 std::string cpart_LCD_hd44780::WritePreferences(void) {
     char prefs[256];
 
-    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu", input_pins[0], input_pins[1],
-            input_pins[2], input_pins[3], input_pins[4], input_pins[5], input_pins[6], input_pins[7], input_pins[8],
-            input_pins[9], input_pins[10], model);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu", input_pins[0],
+             input_pins[1], input_pins[2], input_pins[3], input_pins[4], input_pins[5], input_pins[6], input_pins[7],
+             input_pins[8], input_pins[9], input_pins[10], model);
 
     return prefs;
 }
@@ -427,7 +427,7 @@ void cpart_LCD_hd44780::LoadPartImage(void) {
     SpareParts.CanvasCmd({.partn = id, .cmd = CC_DESTROY});
     SpareParts.CanvasCmd({.partn = id, .cmd = CC_CREATE, .Create{BitmapId}});
 
-    for (int i = 0; i < outputc; i++) {
+    for (unsigned int i = 0; i < outputc; i++) {
         output[i].update = 1;
     }
 

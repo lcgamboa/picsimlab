@@ -141,7 +141,7 @@ int cboard_K16F::MDumpMemory(const char* mfname) {
 }
 
 void cboard_K16F::Draw(void) {
-    int i;
+    unsigned int i;
     int update = 0;  // verifiy if updated is needed
 
     // lab2 draw
@@ -516,7 +516,7 @@ void cboard_K16F::RegisterRemoteControl(void) {
 }
 
 void cboard_K16F::EvMouseButtonPress(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     for (i = 0; i < inputc; i++) {
         if (((input[i].x1 <= x) && (input[i].x2 >= x)) && ((input[i].y1 <= y) && (input[i].y2 >= y))) {
@@ -646,7 +646,7 @@ void cboard_K16F::EvMouseButtonPress(unsigned int button, unsigned int x, unsign
 }
 
 void cboard_K16F::EvMouseButtonRelease(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     for (i = 0; i < inputc; i++) {
         if (((input[i].x1 <= x) && (input[i].x2 >= x)) && ((input[i].y1 <= y) && (input[i].y2 >= y))) {

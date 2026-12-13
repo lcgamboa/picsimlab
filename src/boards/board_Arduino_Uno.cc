@@ -187,7 +187,7 @@ void cboard_Arduino_Uno::EvKeyRelease(unsigned int key, unsigned int mask) {}
 // Event on the board
 
 void cboard_Arduino_Uno::EvMouseButtonPress(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     // search for the input area which owner the event
     for (i = 0; i < inputc; i++) {
@@ -228,7 +228,7 @@ void cboard_Arduino_Uno::EvMouseButtonPress(unsigned int button, unsigned int x,
 // Event on the board
 
 void cboard_Arduino_Uno::EvMouseButtonRelease(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     // search for the input area which owner the event
     for (i = 0; i < inputc; i++) {
@@ -255,7 +255,7 @@ void cboard_Arduino_Uno::EvMouseButtonRelease(unsigned int button, unsigned int 
 // This is the critical code for simulator running speed
 
 void cboard_Arduino_Uno::Draw(void) {
-    int i;
+    unsigned int i;
     int update = 0;  // verifiy if updated is needed
 
     // board  draw

@@ -79,9 +79,9 @@ public:
     void board_Event(const char* controlname) override;
     void board_ButtonEvent(const char* controlname, unsigned int button, unsigned int x, unsigned int y,
                            unsigned int state) override;
-    void MSetAPin(int pin, float value) override;
-    std::string MGetPinName(int pin) override;
-    int MGetPinCount(void) override;
+    void MSetAPin(unsigned int pin, float value) override;
+    std::string MGetPinName(unsigned int pin) override;
+    unsigned int MGetPinCount(void) override;
     void PinsExtraConfig(int cfg) override;
 };
 

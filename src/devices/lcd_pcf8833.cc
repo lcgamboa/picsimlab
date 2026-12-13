@@ -361,7 +361,7 @@ unsigned char lcd_pcf8833_io(lcd_pcf8833_t* lcd, unsigned char pdat, unsigned ch
     return 1;
 }
 
-void lcd_pcf8833_draw(lcd_pcf8833_t* lcd, const int id, CanvasCmd_ft CanvasCmd, int x1, int y1, int w1, int h1,
+void lcd_pcf8833_draw(lcd_pcf8833_t* lcd, const unsigned int id, CanvasCmd_ft CanvasCmd, int x1, int y1, int w1, int h1,
                       int picpwr) {
     unsigned char x, y;
 

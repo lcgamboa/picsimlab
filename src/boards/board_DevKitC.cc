@@ -453,7 +453,7 @@ void cboard_DevKitC::EvKeyRelease(unsigned int key, unsigned int mask) {}
 // Event on the board
 
 void cboard_DevKitC::EvMouseButtonPress(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     // search for the input area which owner the event
     for (i = 0; i < inputc; i++) {
@@ -498,7 +498,7 @@ void cboard_DevKitC::EvMouseButtonPress(unsigned int button, unsigned int x, uns
 // Event on the board
 
 void cboard_DevKitC::EvMouseButtonRelease(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     // search for the input area which owner the event
     for (i = 0; i < inputc; i++) {
@@ -531,7 +531,7 @@ void cboard_DevKitC::EvMouseButtonRelease(unsigned int button, unsigned int x, u
 // This is the critical code for simulator running speed
 
 void cboard_DevKitC::Draw(void) {
-    int i;
+    unsigned int i;
 
     PICSimLab.CanvasCmd({.cmd = CC_INIT, .Init{Scale, Scale, 0}});  // initialize draw context
     PICSimLab.CanvasCmd({.cmd = CC_SETFONTWEIGHT, .SetFontWeight{CC_FONTWEIGHT_BOLD}});
@@ -1143,7 +1143,7 @@ void cboard_DevKitC::PinsExtraConfig(int cfg) {
     }
 }
 
-std::string cboard_DevKitC::MGetPinName(int pin) {
+std::string cboard_DevKitC::MGetPinName(unsigned int pin) {
     std::string pinname = "error";
 
     switch (pin) {
@@ -1266,11 +1266,11 @@ std::string cboard_DevKitC::MGetPinName(int pin) {
     return pinname;
 }
 
-int cboard_DevKitC::MGetPinCount(void) {
+unsigned int cboard_DevKitC::MGetPinCount(void) {
     return 38;
 }
 
-void cboard_DevKitC::MSetAPin(int pin, float value) {
+void cboard_DevKitC::MSetAPin(unsigned int pin, float value) {
     if (!pin)
         return;
     if ((pins[pin - 1].avalue != value)) {

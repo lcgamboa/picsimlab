@@ -70,11 +70,11 @@ void part::ReadMaps(void) {
     ReadInputMap((const char*)GetLocalFile(PICSimLab.GetSharePath() + "parts/" + Type + "/" + GetMapFile()).c_str());
     ReadOutputMap((const char*)GetLocalFile(PICSimLab.GetSharePath() + "parts/" + Type + "/" + GetMapFile()).c_str());
 
-    for (int i = 0; i < inputc; i++) {
+    for (unsigned int i = 0; i < inputc; i++) {
         input_ids[GetInputId(input[i].name)] = &input[i];
     }
 
-    for (int i = 0; i < outputc; i++) {
+    for (unsigned int i = 0; i < outputc; i++) {
         output_ids[GetOutputId(output[i].name)] = &output[i];
     }
 }
@@ -363,7 +363,7 @@ void part::SetOrientation(int orientation) {
 
     LoadPartImage();
 
-    for (int i = 0; i < outputc; i++) {
+    for (unsigned int i = 0; i < outputc; i++) {
         output[i].update = 1;
     }
 }
@@ -386,27 +386,27 @@ void part::SetScale(double scale) {
 
     LoadPartImage();
 
-    for (int i = 0; i < outputc; i++) {
+    for (unsigned int i = 0; i < outputc; i++) {
         output[i].update = 1;
     }
 }
 
-int part::GetInputCount(void) {
+unsigned int part::GetInputCount(void) {
     return inputc;
 }
 
-input_t* part::GetInput(int n) {
+input_t* part::GetInput(unsigned int n) {
     if (n < inputc) {
         return &input[n];
     }
     return NULL;
 }
 
-int part::GetOutputCount(void) {
+unsigned int part::GetOutputCount(void) {
     return outputc;
 }
 
-output_t* part::GetOutput(int n) {
+output_t* part::GetOutput(unsigned int n) {
     if (n < outputc) {
         return &output[n];
     }
@@ -440,7 +440,7 @@ unsigned char part::GetUpdate(void) {
 
 void part::SetUpdate(unsigned char upd) {
     Update = upd;
-    for (int i = 0; i < outputc; i++) {
+    for (unsigned int i = 0; i < outputc; i++) {
         output[i].update = Update;
     }
 }
@@ -540,7 +540,7 @@ std::string part::GetName(void) {
 void part::Draw(void) {
     Update = 0;
 
-    for (int i = 0; i < outputc; i++) {
+    for (unsigned int i = 0; i < outputc; i++) {
         if (output[i].update)  // only if need update
         {
             output[i].update = 0;
@@ -562,7 +562,7 @@ void part::Draw(void) {
 }
 
 void part::EvMouseButtonPress(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    for (int i = 0; i < inputc; i++) {
+    for (unsigned int i = 0; i < inputc; i++) {
         if (PointInside(x, y, input[i])) {
             unsigned int xr = x;
             unsigned int yr = y;
@@ -573,7 +573,7 @@ void part::EvMouseButtonPress(unsigned int button, unsigned int x, unsigned int 
 }
 
 void part::EvMouseButtonRelease(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    for (int i = 0; i < inputc; i++) {
+    for (unsigned int i = 0; i < inputc; i++) {
         if (PointInside(x, y, input[i])) {
             unsigned int xr = x;
             unsigned int yr = y;
@@ -585,7 +585,7 @@ void part::EvMouseButtonRelease(unsigned int button, unsigned int x, unsigned in
 
 void part::EvMouseMove(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
     int none = 1;
-    for (int i = 0; i < inputc; i++) {
+    for (unsigned int i = 0; i < inputc; i++) {
         if (PointInside(x, y, input[i])) {
             unsigned int xr = x;
             unsigned int yr = y;

@@ -215,7 +215,7 @@ void cboard_Xpress::EvKeyRelease(unsigned int key, unsigned int mask) {
 // Event on the board
 
 void cboard_Xpress::EvMouseButtonPress(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     // search for the input area which owner the event
     for (i = 0; i < inputc; i++) {
@@ -262,7 +262,7 @@ void cboard_Xpress::EvMouseButtonPress(unsigned int button, unsigned int x, unsi
 }
 
 void cboard_Xpress::EvMouseMove(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     for (i = 0; i < inputc; i++) {
         switch (input[i].id) {
@@ -282,7 +282,7 @@ void cboard_Xpress::EvMouseMove(unsigned int button, unsigned int x, unsigned in
 // Event on the board
 
 void cboard_Xpress::EvMouseButtonRelease(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     // search for the input area which owner the event
     for (i = 0; i < inputc; i++) {
@@ -317,7 +317,7 @@ void cboard_Xpress::EvMouseButtonRelease(unsigned int button, unsigned int x, un
 // This is the critical code for simulator running speed
 
 void cboard_Xpress::Draw(void) {
-    int i;
+    unsigned int i;
 
     PICSimLab.CanvasCmd({.cmd = CC_INIT, .Init{Scale, Scale, 0}});  // initialize draw context
     PICSimLab.CanvasCmd({.cmd = CC_SETFONTWEIGHT, .SetFontWeight{CC_FONTWEIGHT_BOLD}});

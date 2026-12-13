@@ -267,22 +267,22 @@ public:
     /**
      * @brief Get board input count
      */
-    int GetInputCount(void);
+    unsigned int GetInputCount(void);
 
     /**
      * @brief Get board input
      */
-    input_t* GetInput(int n);
+    input_t* GetInput(unsigned int n);
 
     /**
      * @brief Get board output count
      */
-    int GetOutputCount(void);
+    unsigned int GetOutputCount(void);
 
     /**
      * @brief Get board input
      */
-    output_t* GetOutput(int n);
+    output_t* GetOutput(unsigned int n);
 
     /**
      * @brief Start debug support
@@ -332,12 +332,12 @@ public:
     /**
      * @brief Return board backends name
      */
-    virtual std ::string GetSimBackends(void) = 0;
+    virtual std::string GetSimBackends(void) = 0;
 
     /**
      * @brief Return board supported debug interfaces name
      */
-    virtual std ::string GetDebuggers(void) = 0;
+    virtual std::string GetDebuggers(void) = 0;
 
     /**
      * @brief board microcontroller save non volatile memory to hex file
@@ -382,37 +382,37 @@ public:
     /**
      * @brief board microcontroller pin count
      */
-    virtual int MGetPinCount(void) = 0;
+    virtual unsigned int MGetPinCount(void) = 0;
 
     /**
      * @brief board microcontroller pin name
      */
-    virtual std::string MGetPinName(int pin) = 0;
+    virtual std::string MGetPinName(unsigned int pin) = 0;
 
     /**
      * @brief board microcontroller set digital pin
      */
-    virtual void MSetPin(int pin, unsigned char value) = 0;
+    virtual void MSetPin(unsigned int pin, unsigned char value) = 0;
 
     /**
      * @brief board microcontroller set Default Open Value (external pull)
      */
-    virtual void MSetPinDOV(int pin, unsigned char ovalue) = 0;
+    virtual void MSetPinDOV(unsigned int pin, unsigned char ovalue) = 0;
 
     /**
      * @brief board microcontroller set analog pin
      */
-    virtual void MSetAPin(int pin, float value) = 0;
+    virtual void MSetAPin(unsigned int pin, float value) = 0;
 
     /**
      * @brief board microcontroller set digital pin output average value
      */
-    virtual void MSetPinOAV(int pin, float value) = 0;
+    virtual void MSetPinOAV(unsigned int pin, float value) = 0;
 
     /**
      * @brief board microcontroller get digital pin value
      */
-    virtual unsigned char MGetPin(int pin) = 0;
+    virtual unsigned char MGetPin(unsigned int pin) = 0;
 
     /**
      * @brief board microcontroller get all pins list struct
@@ -422,7 +422,7 @@ public:
     /**
      * @brief board microcontroller get pointer to digital pin average value
      */
-    virtual float* MGetPinOAVPtr(int pin) = 0;
+    virtual float* MGetPinOAVPtr(unsigned int pin) = 0;
 
     /**
      * @brief board microcontroller run one step
@@ -728,8 +728,8 @@ protected:
     input_t* input_ids[MAX_IDS];    ///< input map elements by id order
     output_t output[MAX_IDS];       ///< output map elements
     output_t* output_ids[MAX_IDS];  ///< output map elements by id order
-    int inputc;                     ///< input map elements counter
-    int outputc;                    ///< output map elements counter
+    unsigned int inputc;            ///< input map elements counter
+    unsigned int outputc;           ///< output map elements counter
     int use_oscope;                 ///< use oscilloscope window
     int use_spare;                  ///< use spare parts window
     unsigned char p_RST;            ///< board /RESET pin state

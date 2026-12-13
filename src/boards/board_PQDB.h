@@ -202,8 +202,8 @@ public:
     void ReadPreferences(char* name, char* value) override;
     unsigned short GetInputId(char* name) override;
     unsigned short GetOutputId(char* name) override;
-    std::string MGetPinName(int pin) override;
-    int MGetPinCount(void) override;
+    std::string MGetPinName(unsigned int pin) override;
+    unsigned int MGetPinCount(void) override;
 };
 
 #endif /* BOARD_4_H */

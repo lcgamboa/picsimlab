@@ -206,7 +206,7 @@ cboard_PQDB::~cboard_PQDB(void) {
 }
 
 void cboard_PQDB::Draw(void) {
-    int i;
+    unsigned int i;
     int update = 0;  // verifiy if updated is needed
 
     // pqdb draw
@@ -936,7 +936,7 @@ void cboard_PQDB::RegisterRemoteControl(void) {
 }
 
 void cboard_PQDB::EvMouseMove(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     for (i = 0; i < inputc; i++) {
         switch (input[i].id) {
@@ -955,7 +955,7 @@ void cboard_PQDB::EvMouseMove(unsigned int button, unsigned int x, unsigned int 
 }
 
 void cboard_PQDB::EvMouseButtonPress(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     for (i = 0; i < inputc; i++) {
         if ((input[i].x1 <= x) && (input[i].x2 >= x) && (input[i].y1 <= y) && (input[i].y2 >= y)) {
@@ -1036,7 +1036,7 @@ void cboard_PQDB::EvMouseButtonPress(unsigned int button, unsigned int x, unsign
 }
 
 void cboard_PQDB::EvMouseButtonRelease(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     for (i = 0; i < inputc; i++) {
         if (((input[i].x1 <= x) && (input[i].x2 >= x)) && ((input[i].y1 <= y) && (input[i].y2 >= y))) {
@@ -1454,7 +1454,7 @@ void cboard_PQDB::ReadPreferences(char* name, char* value) {
     }
 }
 
-std::string cboard_PQDB::MGetPinName(int pin) {
+std::string cboard_PQDB::MGetPinName(unsigned int pin) {
     if (pin <= bsim_picsim::MGetPinCount()) {
         std::string pname = bsim_picsim::MGetPinName(pin);
 
@@ -1522,7 +1522,7 @@ std::string cboard_PQDB::MGetPinName(int pin) {
     }
 }
 
-int cboard_PQDB::MGetPinCount(void) {
+unsigned int cboard_PQDB::MGetPinCount(void) {
     return bsim_picsim::MGetPinCount() + 8;
 }
 

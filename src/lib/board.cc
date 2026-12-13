@@ -67,11 +67,11 @@ void board::ReadMaps(void) {
     ReadInputMap((const char*)GetLocalFile(PICSimLab.GetSharePath() + "boards/" + GetMapFile()).c_str());
     ReadOutputMap((const char*)GetLocalFile(PICSimLab.GetSharePath() + "boards/" + GetMapFile()).c_str());
 
-    for (int i = 0; i < inputc; i++) {
+    for (unsigned int i = 0; i < inputc; i++) {
         input_ids[GetInputId(input[i].name)] = &input[i];
     }
 
-    for (int i = 0; i < outputc; i++) {
+    for (unsigned int i = 0; i < outputc; i++) {
         output_ids[GetOutputId(output[i].name)] = &output[i];
     }
 }
@@ -311,22 +311,22 @@ std::string board::GetProcessorName(void) {
     return Proc;
 }
 
-int board::GetInputCount(void) {
+unsigned int board::GetInputCount(void) {
     return inputc;
 }
 
-input_t* board::GetInput(int n) {
+input_t* board::GetInput(unsigned int n) {
     if (n < inputc) {
         return &input[n];
     }
     return NULL;
 }
 
-int board::GetOutputCount(void) {
+unsigned int board::GetOutputCount(void) {
     return outputc;
 }
 
-output_t* board::GetOutput(int n) {
+output_t* board::GetOutput(unsigned int n) {
     if (n < outputc) {
         return &output[n];
     }
@@ -369,7 +369,7 @@ double board::GetScale(void) {
 }
 
 void board::EvOnShow(void) {
-    for (int i = 0; i < outputc; i++) {
+    for (unsigned int i = 0; i < outputc; i++) {
         output[i].update = 1;
     }
 }

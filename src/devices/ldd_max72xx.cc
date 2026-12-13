@@ -108,7 +108,7 @@ unsigned char ldd_max72xx_io(ldd_max72xx_t* ldd, unsigned char din, unsigned cha
     return ldd->bb_spi.ret;
 }
 
-void ldd_max72xx_draw(ldd_max72xx_t* ldd, const int id, CanvasCmd_ft CanvasCmd, int x1, int y1, int w1, int h1,
+void ldd_max72xx_draw(ldd_max72xx_t* ldd, const unsigned int id, CanvasCmd_ft CanvasCmd, int x1, int y1, int w1, int h1,
                       int picpwr, int angle, int mode) {
     int x, y, a, b;
 

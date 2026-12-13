@@ -1186,7 +1186,7 @@ int bsim_qemu::DebugInit(int dtyppe)  // argument not used in picm only mplabx
 }
 
 void bsim_qemu::pins_reset(void) {
-    for (int p = 0; p < MGetPinCount(); p++) {
+    for (unsigned int p = 0; p < MGetPinCount(); p++) {
         pins[p].avalue = 0;
         pins[p].lvalue = 0;
         pins[p].value = 0;
@@ -1210,7 +1210,7 @@ void bsim_qemu::pins_reset(void) {
     }
 }
 
-void bsim_qemu::MSetPin(int pin, unsigned char value) {
+void bsim_qemu::MSetPin(unsigned int pin, unsigned char value) {
     if (!pin)
         return;
 
@@ -1221,15 +1221,15 @@ void bsim_qemu::MSetPin(int pin, unsigned char value) {
     }
 }
 
-void bsim_qemu::MSetPinDOV(int pin, unsigned char ovalue) {
+void bsim_qemu::MSetPinDOV(unsigned int pin, unsigned char ovalue) {
     // set_pin_DOV (pin, ovalue);
 }
 
-void bsim_qemu::MSetPinOAV(int pin, float value) {
+void bsim_qemu::MSetPinOAV(unsigned int pin, float value) {
     pins[pin - 1].oavalue = value;
 }
 
-unsigned char bsim_qemu::MGetPin(int pin) {
+unsigned char bsim_qemu::MGetPin(unsigned int pin) {
     if ((pin) && (pin < MGetPinCount())) {
         return pins[pin - 1].value;
     }
@@ -1280,7 +1280,7 @@ const picpin* bsim_qemu::MGetPinsValues(void) {
     return pins;
 }
 
-float* bsim_qemu::MGetPinOAVPtr(int pin) {
+float* bsim_qemu::MGetPinOAVPtr(unsigned int pin) {
     return &pins[pin - 1].oavalue;
 }
 

@@ -108,7 +108,7 @@ int bsim_gpsim::CpuInitialized(void) {
 
 void bsim_gpsim::DebugLoop(void) {}
 
-std::string bsim_gpsim::MGetPinName(int pin) {
+std::string bsim_gpsim::MGetPinName(unsigned int pin) {
     std::string pinname = "error";
 
     if ((pin) && (pin <= MGetPinCount())) {
@@ -134,12 +134,12 @@ int bsim_gpsim::DebugInit(int dtyppe)  // argument not used in picm only mplabx
     return 0;  //! mplabxd_init (this, Window1.Get_debug_port ()) - 1;
 }
 
-int bsim_gpsim::MGetPinCount(void) {
+unsigned int bsim_gpsim::MGetPinCount(void) {
     return bridge_gpsim_get_pin_count();
 }
 
 void bsim_gpsim::pins_reset(void) {
-    for (int p = 0; p < MGetPinCount(); p++) {
+    for (unsigned int p = 0; p < MGetPinCount(); p++) {
         std::string pname = MGetPinName(p + 1);
         if (pname[0] == 'R') {
             pins[p].port = (unsigned char*)&GPSIM_PORTS[pname[1] - 'A'];
@@ -172,19 +172,19 @@ void bsim_gpsim::pins_reset(void) {
     //  pins[9 - 1].dir = PD_OUT;
 }
 
-void bsim_gpsim::MSetPin(int pin, unsigned char value) {
+void bsim_gpsim::MSetPin(unsigned int pin, unsigned char value) {
     bridge_gpsim_set_pin_value(pin, value);
 }
 
-void bsim_gpsim::MSetPinDOV(int pin, unsigned char ovalue) {
+void bsim_gpsim::MSetPinDOV(unsigned int pin, unsigned char ovalue) {
     // set_pin_DOV (pin, ovalue);
 }
 
-void bsim_gpsim::MSetPinOAV(int pin, float value) {
+void bsim_gpsim::MSetPinOAV(unsigned int pin, float value) {
     pins[pin - 1].oavalue = value;
 }
 
-void bsim_gpsim::MSetAPin(int pin, float value) {
+void bsim_gpsim::MSetAPin(unsigned int pin, float value) {
     if (pins[pin - 1].dir == PD_IN) {
         pins[pin - 1].ptype = PT_ANALOG;
         pins[pin - 1].avalue = value;
@@ -192,7 +192,7 @@ void bsim_gpsim::MSetAPin(int pin, float value) {
     }
 }
 
-unsigned char bsim_gpsim::MGetPin(int pin) {
+unsigned char bsim_gpsim::MGetPin(unsigned int pin) {
     return bridge_gpsim_get_pin_value(pin);
 }
 
@@ -217,14 +217,14 @@ const picpin* bsim_gpsim::MGetPinsValues(void) {
     return pins;
 }
 
-float* bsim_gpsim::MGetPinOAVPtr(int pin) {
+float* bsim_gpsim::MGetPinOAVPtr(unsigned int pin) {
     return &pins[pin - 1].oavalue;
 }
 
 void bsim_gpsim::MStep(void) {
     bridge_gpsim_step();
 
-    for (int i = 0; i < MGetPinCount(); i++) {
+    for (unsigned int i = 0; i < MGetPinCount(); i++) {
         pins[i].value = bridge_gpsim_get_pin_value(i + 1);
         pins[i].dir = bridge_gpsim_get_pin_dir(i + 1);
     }

@@ -237,8 +237,8 @@ unsigned short cpart_MPU6050::GetOutputId(char* name) {
 std::string cpart_MPU6050::WritePreferences(void) {
     char prefs[256];
 
-    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu", mpu_pins[0], mpu_pins[1], mpu_pins[2], mpu_pins[3], mpu_pins[4],
-            mpu_pins[5]);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu", mpu_pins[0], mpu_pins[1], mpu_pins[2], mpu_pins[3],
+             mpu_pins[4], mpu_pins[5]);
 
     return prefs;
 }
@@ -307,7 +307,7 @@ void cpart_MPU6050::Process(void) {
 void cpart_MPU6050::PostProcess(void) {
     if (mpu.update) {
         mpu.update = 0;
-        for (int i = 0; i < outputc; i++) {
+        for (unsigned int i = 0; i < outputc; i++) {
             output[i].update = 1;
         }
     }

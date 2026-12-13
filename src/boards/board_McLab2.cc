@@ -240,7 +240,7 @@ int cboard_McLab2::MDumpMemory(const char* mfname) {
 }
 
 void cboard_McLab2::Draw(void) {
-    int i;
+    unsigned int i;
     int update = 0;  // verifiy if updated is needed
 
     // lab3 draw
@@ -936,7 +936,7 @@ void cboard_McLab2::RegisterRemoteControl(void) {
 }
 
 void cboard_McLab2::EvMouseButtonPress(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     for (i = 0; i < inputc; i++) {
         if (((input[i].x1 <= x) && (input[i].x2 >= x)) && ((input[i].y1 <= y) && (input[i].y2 >= y))) {
@@ -1062,7 +1062,7 @@ void cboard_McLab2::EvMouseButtonPress(unsigned int button, unsigned int x, unsi
 }
 
 void cboard_McLab2::EvMouseMove(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     for (i = 0; i < inputc; i++) {
         switch (input[i].id) {
@@ -1081,7 +1081,7 @@ void cboard_McLab2::EvMouseMove(unsigned int button, unsigned int x, unsigned in
 }
 
 void cboard_McLab2::EvMouseButtonRelease(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     for (i = 0; i < inputc; i++) {
         if (((input[i].x1 <= x) && (input[i].x2 >= x)) && ((input[i].y1 <= y) && (input[i].y2 >= y))) {

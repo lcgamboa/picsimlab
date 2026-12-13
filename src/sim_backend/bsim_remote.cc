@@ -296,7 +296,7 @@ int bsim_remote::CpuInitialized(void) {
 
 void bsim_remote::DebugLoop(void) {}
 
-std::string bsim_remote::MGetPinName(int pin) {
+std::string bsim_remote::MGetPinName(unsigned int pin) {
     std::string pinname = "error";
 
     if (!Proc.compare("Ripes")) {
@@ -525,7 +525,7 @@ int bsim_remote::DebugInit(int dtyppe)  // argument not used in picm only mplabx
     return 0;  //! mplabxd_init (this, Window1.Get_debug_port ()) - 1;
 }
 
-int bsim_remote::MGetPinCount(void) {
+unsigned int bsim_remote::MGetPinCount(void) {
     if (!Proc.compare("Ripes"))
         return 100;
     return 0;
@@ -533,7 +533,7 @@ int bsim_remote::MGetPinCount(void) {
 
 void bsim_remote::pins_reset(void) {
     std::string pname;
-    for (int p = 0; p < MGetPinCount(); p++) {
+    for (unsigned int p = 0; p < MGetPinCount(); p++) {
         pins[p].avalue = 0;
         pins[p].lvalue = 0;
         pins[p].value = 0;
@@ -577,7 +577,7 @@ void bsim_remote::pins_reset(void) {
     }
 }
 
-void bsim_remote::MSetPin(int pin, unsigned char value) {
+void bsim_remote::MSetPin(unsigned int pin, unsigned char value) {
     if (!pin)
         return;
     if ((pins[pin - 1].dir == PD_IN) && (pins[pin - 1].value != value)) {
@@ -594,15 +594,15 @@ void bsim_remote::MSetPin(int pin, unsigned char value) {
     }
 }
 
-void bsim_remote::MSetPinDOV(int pin, unsigned char ovalue) {
+void bsim_remote::MSetPinDOV(unsigned int pin, unsigned char ovalue) {
     // set_pin_DOV (pin, ovalue);
 }
 
-void bsim_remote::MSetPinOAV(int pin, float value) {
+void bsim_remote::MSetPinOAV(unsigned int pin, float value) {
     pins[pin - 1].oavalue = value;
 }
 
-void bsim_remote::MSetAPin(int pin, float value) {
+void bsim_remote::MSetAPin(unsigned int pin, float value) {
     if (!pin)
         return;
     if ((connected) && (pins[pin - 1].avalue != value)) {
@@ -686,7 +686,7 @@ void bsim_remote::MSetAPin(int pin, float value) {
     }
 }
 
-unsigned char bsim_remote::MGetPin(int pin) {
+unsigned char bsim_remote::MGetPin(unsigned int pin) {
     if ((pin) && (pin < MGetPinCount())) {
         return pins[pin - 1].value;
     }
@@ -730,7 +730,7 @@ const picpin* bsim_remote::MGetPinsValues(void) {
     return pins;
 }
 
-float* bsim_remote::MGetPinOAVPtr(int pin) {
+float* bsim_remote::MGetPinOAVPtr(unsigned int pin) {
     return &pins[pin - 1].oavalue;
 }
 
@@ -840,6 +840,11 @@ int32_t bsim_remote::send_cmd(const uint32_t cmd, const char* payload, const uin
     const char* dp = (const char*)&cmd_header;
 
     if (payload_size) {
+        if ((payload == NULL) || (payload_size > (BSIZE - sizeof(cmd_header_t)))) {
+            printf("PICSimLab: Send Overflow\n");
+            return -1;
+        }
+
         for (unsigned int i = 0; i < dsize; i++) {
             buffer[i] = dp[i];
         }
@@ -847,10 +852,6 @@ int32_t bsim_remote::send_cmd(const uint32_t cmd, const char* payload, const uin
             buffer[dsize + i] = payload[i];
         }
         dsize += payload_size;
-        if (dsize > BSIZE) {
-            printf("PICSimLab: Send Overflow\n");
-            exit(-1);
-        }
         dp = buffer;
     }
 

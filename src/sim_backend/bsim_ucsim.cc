@@ -130,7 +130,7 @@ int bsim_ucsim::CpuInitialized(void) {
 
 void bsim_ucsim::DebugLoop(void) {}
 
-std::string bsim_ucsim::MGetPinName(int pin) {
+std::string bsim_ucsim::MGetPinName(unsigned int pin) {
     std::string pinname = "error";
 
     if ((pin) && (pin <= MGetPinCount()))
@@ -148,7 +148,7 @@ int bsim_ucsim::DebugInit(int dtyppe)  // argument not used in picm only mplabx
     return 0;  //! mplabxd_init (this, Window1.Get_debug_port ()) - 1;
 }
 
-int bsim_ucsim::MGetPinCount(void) {
+unsigned int bsim_ucsim::MGetPinCount(void) {
     if (procid != -1) {
         return pincount[procid];
     } else {
@@ -158,7 +158,7 @@ int bsim_ucsim::MGetPinCount(void) {
 
 void bsim_ucsim::pins_reset(void) {
     if ((procid == PID_C51) || (procid == PID_Z80)) {
-        for (int p = 0; p < MGetPinCount(); p++) {
+        for (unsigned int p = 0; p < MGetPinCount(); p++) {
             std::string pname = MGetPinName(p + 1);
             if (pname[0] == 'P') {
                 pins[p].port = (unsigned char*)&UCSIM_PORTS[pname[1] - '0'];
@@ -188,7 +188,7 @@ void bsim_ucsim::pins_reset(void) {
             pins[40 - 1].dir = PD_OUT;
         }
     } else if (procid == PID_STM8S103) {
-        for (int p = 0; p < MGetPinCount(); p++) {
+        for (unsigned int p = 0; p < MGetPinCount(); p++) {
             std::string pname = MGetPinName(p + 1);
             if (pname[0] == 'P') {
                 pins[p].port = (unsigned char*)&UCSIM_PORTS[pname[1] - 'A'];
@@ -213,23 +213,23 @@ void bsim_ucsim::pins_reset(void) {
     }
 }
 
-void bsim_ucsim::MSetPin(int pin, unsigned char value) {
+void bsim_ucsim::MSetPin(unsigned int pin, unsigned char value) {
     ucsim_set_pin(*pins[pin - 1].port, pins[pin - 1].pord, value);
 }
 
-void bsim_ucsim::MSetPinDOV(int pin, unsigned char ovalue) {
+void bsim_ucsim::MSetPinDOV(unsigned int pin, unsigned char ovalue) {
     // set_pin_DOV (pin, ovalue);
 }
 
-void bsim_ucsim::MSetPinOAV(int pin, float value) {
+void bsim_ucsim::MSetPinOAV(unsigned int pin, float value) {
     pins[pin - 1].oavalue = value;
 }
 
-void bsim_ucsim::MSetAPin(int pin, float value) {
+void bsim_ucsim::MSetAPin(unsigned int pin, float value) {
     // set_apin (pin, value);
 }
 
-unsigned char bsim_ucsim::MGetPin(int pin) {
+unsigned char bsim_ucsim::MGetPin(unsigned int pin) {
     return ucsim_get_pin(*pins[pin - 1].port, pins[pin - 1].pord);
 }
 
@@ -260,7 +260,7 @@ const picpin* bsim_ucsim::MGetPinsValues(void) {
     return pins;
 }
 
-float* bsim_ucsim::MGetPinOAVPtr(int pin) {
+float* bsim_ucsim::MGetPinOAVPtr(unsigned int pin) {
     return &pins[pin - 1].oavalue;
 }
 
@@ -283,7 +283,7 @@ void bsim_ucsim::MStep(void) {
         ports[2] = p[2];
         ports[3] = p[3];
 
-        for (int i = 0; i < MGetPinCount(); i++) {
+        for (unsigned int i = 0; i < MGetPinCount(); i++) {
             if (*pins[i].port < 4) {
                 pins[i].value = (ports[*pins[i].port] & (0x0001 << pins[i].pord)) > 0;
                 if (procid != PID_C51) {

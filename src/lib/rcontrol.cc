@@ -487,8 +487,15 @@ static char pintypetoletter(unsigned char type) {
     return '?';
 }
 
+static unsigned int twochar2dec(const char* p) {
+    if (p[0] < '0' || p[0] > '9' || p[1] < '0' || p[1] > '9') {
+        return 0;
+    }
+    return (p[0] - '0') * 10 + (p[1] - '0');
+}
+
 int rcontrol_loop(void) {
-    int i, j;
+    unsigned int i, j;
     int n;
     int ret = 0;
     int ret_all = 0;
@@ -512,30 +519,32 @@ int rcontrol_loop(void) {
 
         if (n > 0) {
             // remove putty telnet handshake
-            if (client->buffer[client->bp + n] == 3) {
-                for (int x = 0; x < client->bp + n + 1; x++) {
-                    client->buffer[x] = 0;
-                }
+            if ((client->bp + n < BSIZE) && (client->buffer[client->bp + n] == 3)) {
+                memset(client->buffer, 0, client->bp + n + 1);
                 n = 0;
                 client->bp = 0;
             }
 
-            if (strchr(client->buffer, '\n')) {
-                char cmd[BSIZE];
-                int cmdsize = 0;
+            char* nl = (char*)memchr(client->buffer, '\n', client->bp + n);
 
-                while (client->buffer[cmdsize] != '\n') {
-                    cmd[cmdsize] = client->buffer[cmdsize];
-                    cmdsize++;
+            if (nl) {
+                char cmd[BSIZE];
+                unsigned int cmdsize = (unsigned int)(nl - client->buffer);
+
+                if (cmdsize >= BSIZE) {
+                    cmdsize = BSIZE - 1;
                 }
+
+                memcpy(cmd, client->buffer, cmdsize);
                 cmd[cmdsize] = 0;
 
-                for (int it = 0; it < BSIZE - cmdsize - 1; it++) {
-                    client->buffer[it] = client->buffer[it + cmdsize + 1];
+                unsigned int remaining = (unsigned int)(client->bp + n) - cmdsize - 1;
+                if (remaining > 0) {
+                    memmove(client->buffer, client->buffer + cmdsize + 1, remaining);
                 }
-                client->bp -= cmdsize - n + 1;
+                client->bp = (int)remaining;
 
-                if (cmd[cmdsize - 1] == '\r') {
+                if (cmdsize > 0 && cmd[cmdsize - 1] == '\r') {
                     cmd[cmdsize - 1] = 0;  // strip \r
                 }
 
@@ -618,7 +627,7 @@ int rcontrol_loop(void) {
                                 for (unsigned int it = 0; it < Board->DBGGetRAMSize(); it += 16) {
                                     snprintf(lstemp, 100, "%04X: ", it);
                                     ret += sendtext(client_id, lstemp);
-                                    for (int jt = 0; jt < 16; jt++) {
+                                    for (int jt = 0; (jt < 16) && ((it + jt) < Board->DBGGetRAMSize()); jt++) {
                                         snprintf(lstemp, 100, "%02X ", Board->DBGGetRAM_p()[jt + it]);
                                         ret += sendtext(client_id, lstemp);
                                     }
@@ -668,7 +677,7 @@ int rcontrol_loop(void) {
                                 for (unsigned int it = 0; it < Board->DBGGetEEPROM_Size(); it += 16) {
                                     snprintf(lstemp, 100, "%04X: ", it);
                                     ret += sendtext(client_id, lstemp);
-                                    for (int jt = 0; jt < 16; jt++) {
+                                    for (int jt = 0; (jt < 16) && ((it + jt) < Board->DBGGetEEPROM_Size()); jt++) {
                                         snprintf(lstemp, 100, "%02X ", Board->DBGGetEEPROM_p()[jt + it]);
                                         ret += sendtext(client_id, lstemp);
                                     }
@@ -719,7 +728,7 @@ int rcontrol_loop(void) {
                                 for (unsigned int it = 0; it < Board->DBGGetROMSize(); it += 16) {
                                     snprintf(lstemp, 100, "%04X: ", it);
                                     ret += sendtext(client_id, lstemp);
-                                    for (int jt = 0; jt < 16; jt++) {
+                                    for (int jt = 0; (jt < 16) && ((it + jt) < Board->DBGGetROMSize()); jt++) {
                                         snprintf(lstemp, 100, "%02X ", Board->DBGGetROM_p()[jt + it]);
                                         ret += sendtext(client_id, lstemp);
                                     }
@@ -789,7 +798,7 @@ int rcontrol_loop(void) {
                             Board = PICSimLab.GetBoard();
 
                             if ((ptr = strstr(cmd, " board.in["))) {
-                                int in = (ptr[10] - '0') * 10 + (ptr[11] - '0');
+                                unsigned int in = twochar2dec(ptr + 10);
 
                                 if (in < Board->GetInputCount()) {
                                     Input = Board->GetInput(in);
@@ -805,7 +814,7 @@ int rcontrol_loop(void) {
                                     ret = sendtext(client_id, "ERROR\r\n>");
                                 }
                             } else if ((ptr = strstr(cmd, " board.out["))) {
-                                int out = (ptr[11] - '0') * 10 + (ptr[12] - '0');
+                                unsigned int out = twochar2dec(ptr + 11);
 
                                 if (out < Board->GetOutputCount()) {
                                     Output = Board->GetOutput(out);
@@ -821,7 +830,11 @@ int rcontrol_loop(void) {
                                     ret = sendtext(client_id, "ERROR\r\n>");
                                 }
                             } else if ((ptr = strstr(cmd, " apin["))) {
-                                int pin = (ptr[6] - '0') * 10 + (ptr[7] - '0');
+                                unsigned int pin = twochar2dec(ptr + 6);
+                                if (pin < 1 || pin > MAX_PIN_COUNT) {
+                                    ret = sendtext(client_id, "ERROR\r\n>");
+                                    break;
+                                }
                                 if (Board->GetUseSpareParts()) {
                                     pins = SpareParts.GetPinsValues();
                                 } else {
@@ -831,7 +844,11 @@ int rcontrol_loop(void) {
                                 snprintf(lstemp, 100, "apin[%02i]= %5.3f \r\nOk\r\n>", pin, pins[pin - 1].avalue);
                                 ret = sendtext(client_id, lstemp);
                             } else if ((ptr = strstr(cmd, " pin["))) {
-                                int pin = (ptr[5] - '0') * 10 + (ptr[6] - '0');
+                                unsigned int pin = twochar2dec(ptr + 5);
+                                if (pin == 0 || pin > MAX_PIN_COUNT) {
+                                    ret = sendtext(client_id, "ERROR\r\n>");
+                                    break;
+                                }
                                 if (Board->GetUseSpareParts()) {
                                     pins = SpareParts.GetPinsValues();
                                 } else {
@@ -841,7 +858,11 @@ int rcontrol_loop(void) {
                                 snprintf(lstemp, 100, "pin[%02i]= %i \r\nOk\r\n>", pin, pins[pin - 1].value);
                                 sendtext(client_id, lstemp);
                             } else if ((ptr = strstr(cmd, " pinl["))) {
-                                int pin = (ptr[6] - '0') * 10 + (ptr[7] - '0');
+                                unsigned int pin = twochar2dec(ptr + 6);
+                                if (pin == 0 || pin > MAX_PIN_COUNT) {
+                                    ret = sendtext(client_id, "ERROR\r\n>");
+                                    break;
+                                }
                                 if (Board->GetUseSpareParts()) {
                                     pins = SpareParts.GetPinsValues();
                                 } else {
@@ -854,7 +875,11 @@ int rcontrol_loop(void) {
                                          (const char*)Board->MGetPinName(pin).c_str());
                                 ret = sendtext(client_id, lstemp);
                             } else if ((ptr = strstr(cmd, " pinm["))) {
-                                int pin = (ptr[6] - '0') * 10 + (ptr[7] - '0');
+                                unsigned int pin = twochar2dec(ptr + 6);
+                                if (pin == 0 || pin > MAX_PIN_COUNT) {
+                                    ret = sendtext(client_id, "ERROR\r\n>");
+                                    break;
+                                }
                                 if (Board->GetUseSpareParts()) {
                                     pins = SpareParts.GetPinsValues();
                                 } else {
@@ -866,12 +891,12 @@ int rcontrol_loop(void) {
                                 ret = sendtext(client_id, lstemp);
                             } else if (Board->GetUseSpareParts()) {
                                 if ((ptr = strstr(cmd, "part[")) && (ptr2 = strstr(cmd, "].in["))) {
-                                    int pn = (ptr[5] - '0') * 10 + (ptr[6] - '0');
-                                    int in = (ptr2[5] - '0') * 10 + (ptr2[6] - '0');
+                                    unsigned int pn = twochar2dec(ptr + 5);
+                                    unsigned int in = twochar2dec(ptr2 + 5);
 
-                                    if (pn < SpareParts.GetCount()) {
+                                    if (pn >= 0 && (unsigned int)pn < SpareParts.GetCount()) {
                                         Part = SpareParts.GetPart(pn);
-                                        if (in < Part->GetInputCount()) {
+                                        if (in >= 0 && (unsigned int)in < Part->GetInputCount()) {
                                             Input = Part->GetInput(in);
 
                                             if (Input->status != NULL) {
@@ -888,12 +913,12 @@ int rcontrol_loop(void) {
                                         ret = sendtext(client_id, "ERROR\r\n>");
                                     }
                                 } else if ((ptr = strstr(cmd, "part[")) && (ptr2 = strstr(cmd, "].out["))) {
-                                    int pn = (ptr[5] - '0') * 10 + (ptr[6] - '0');
-                                    int out = (ptr2[6] - '0') * 10 + (ptr2[7] - '0');
+                                    unsigned int pn = twochar2dec(ptr + 5);
+                                    unsigned int out = twochar2dec(ptr2 + 6);
 
-                                    if (pn < SpareParts.GetCount()) {
+                                    if (pn >= 0 && (unsigned int)pn < SpareParts.GetCount()) {
                                         Part = SpareParts.GetPart(pn);
-                                        if (out < Part->GetOutputCount()) {
+                                        if (out >= 0 && (unsigned int)out < Part->GetOutputCount()) {
                                             Output = Part->GetOutput(out);
 
                                             if (Output->status != NULL) {
@@ -1145,16 +1170,19 @@ int rcontrol_loop(void) {
                         } else if (!strncmp(cmd, "oscwrcfg", 8)) {
                             // Command oscwrcfg =====================================================
                             int idx = -1;
-                            char ocscfg[512];
-                            sscanf(cmd + 8, "%d \"%511[^\"]\"", &idx, ocscfg);
+                            char ocscfg[512] = {0};
 
-                            if ((idx < 0) || (idx > 2)) {
+                            if ((sscanf(cmd + 8, "%d \"%511[^\"]\"", &idx, ocscfg) != 2) || (idx < 0) || (idx > 2)) {
                                 ret = sendtext(client_id, "ERROR\r\n>");
                             } else {
                                 std::vector<std::string> osc_list = Oscilloscope.WritePreferencesList();
-                                osc_list.at(idx).assign(ocscfg);
-                                Oscilloscope.ReadPreferencesList(osc_list);
-                                ret = sendtext(client_id, "Ok\r\n>");
+                                if (idx >= (int)osc_list.size()) {
+                                    ret = sendtext(client_id, "ERROR\r\n>");
+                                } else {
+                                    osc_list.at(idx).assign(ocscfg);
+                                    Oscilloscope.ReadPreferencesList(osc_list);
+                                    ret = sendtext(client_id, "Ok\r\n>");
+                                }
                             }
                         } else if (!strncmp(cmd, "oscshow", 7)) {
                             // Command oscshow =====================================================
@@ -1179,7 +1207,7 @@ int rcontrol_loop(void) {
                             // ========================================================
                             Board = PICSimLab.GetBoard();
                             pins = Board->MGetPinsValues();
-                            int p2 = Board->MGetPinCount() / 2;
+                            unsigned int p2 = Board->MGetPinCount() / 2;
                             for (i = 0; i < p2; i++) {
                                 snprintf(lstemp, 100,
                                          "  pin[%02i] (%8.8s) %c %i                 pin[%02i] (%-8.8s) %c %i "
@@ -1297,11 +1325,11 @@ int rcontrol_loop(void) {
                         if (!strncmp(cmd, "saveworkspace ", 14)) {
                             // Command saveworkspace =====================================================
 
-                            char dir[512];
+                            char dir[512] = {0};
 
-                            sscanf(cmd + 14, " \"%99[^\"]\" ", dir);
-
-                            if (!PICSimLab.SaveWorkspace(dir)) {
+                            if (sscanf(cmd + 14, " \"%99[^\"]\" ", dir) != 1) {
+                                ret = sendtext(client_id, "ERROR\r\n>");
+                            } else if (!PICSimLab.SaveWorkspace(dir)) {
                                 ret = sendtext(client_id, "Ok\r\n>");
                             } else {
                                 ret = sendtext(client_id, "ERROR\r\n>");
@@ -1314,14 +1342,14 @@ int rcontrol_loop(void) {
                             Board = PICSimLab.GetBoard();
 
                             if ((ptr = strstr(cmd, " board.in["))) {
-                                int in = (ptr[10] - '0') * 10 + (ptr[11] - '0');
+                                unsigned int in = twochar2dec(ptr + 10);
                                 int value;
 
                                 sscanf(ptr + 13, "%i", &value);
 
                                 dprint("board.in[%02i] = %i [%i]\r\n", in, value, client_id);
 
-                                if (in < Board->GetInputCount()) {
+                                if (in >= 0 && (unsigned int)in < Board->GetInputCount()) {
                                     Input = Board->GetInput(in);
 
                                     if (Input->status != NULL) {
@@ -1339,8 +1367,13 @@ int rcontrol_loop(void) {
                                     ret = sendtext(client_id, "ERROR\r\n>");
                                 }
                             } else if ((ptr = strstr(cmd, " apin["))) {
-                                int pin = (ptr[6] - '0') * 10 + (ptr[7] - '0');
+                                unsigned int pin = twochar2dec(ptr + 6);
                                 float value;
+
+                                if (pin == 0 || pin > MAX_PIN_COUNT) {
+                                    ret = sendtext(client_id, "ERROR\r\n>");
+                                    break;
+                                }
 
                                 sscanf(ptr + 9, "%f", &value);
 
@@ -1356,8 +1389,13 @@ int rcontrol_loop(void) {
                                 Board->IoUnlockAccess();
                                 sendtext(client_id, "Ok\r\n>");
                             } else if ((ptr = strstr(cmd, " pin["))) {
-                                int pin = (ptr[5] - '0') * 10 + (ptr[6] - '0');
+                                unsigned int pin = twochar2dec(ptr + 5);
                                 int value;
+
+                                if (pin == 0 || pin > MAX_PIN_COUNT) {
+                                    ret = sendtext(client_id, "ERROR\r\n>");
+                                    break;
+                                }
 
                                 sscanf(ptr + 8, "%i", &value);
 
@@ -1374,18 +1412,18 @@ int rcontrol_loop(void) {
                                 sendtext(client_id, "Ok\r\n>");
                             } else if (Board->GetUseSpareParts() && (ptr = strstr(cmd, "part[")) &&
                                        (ptr2 = strstr(cmd, "].in["))) {
-                                int pn = (ptr[5] - '0') * 10 + (ptr[6] - '0');
-                                int in = (ptr2[5] - '0') * 10 + (ptr2[6] - '0');
+                                unsigned int pn = twochar2dec(ptr + 5);
+                                unsigned int in = twochar2dec(ptr2 + 5);
                                 int value;
 
                                 sscanf(ptr2 + 8, "%i", &value);
 
                                 dprint("part[%02i].in[%02i] = %i [%i]\r\n", pn, in, value, client_id);
 
-                                if (pn < SpareParts.GetCount()) {
+                                if (pn >= 0 && (unsigned int)pn < SpareParts.GetCount()) {
                                     Part = SpareParts.GetPart(pn);
 
-                                    if (in < Part->GetInputCount()) {
+                                    if (in >= 0 && (unsigned int)in < Part->GetInputCount()) {
                                         Input = Part->GetInput(in);
 
                                         if (Input->status != NULL) {
@@ -1449,16 +1487,20 @@ int rcontrol_loop(void) {
                         } else if (!strncmp(cmd, "spadd ", 6)) {
                             // Command spadd =====================================================
 
-                            char pname[100];
-                            int xpos, ypos;
-                            sscanf(cmd + 6, " \"%99[^\"]\" %i %i", pname, &xpos, &ypos);
+                            char pname[100] = {0};
+                            int xpos = 0;
+                            int ypos = 0;
 
-                            part* sp = SpareParts.AddPart(pname, xpos, ypos);
-                            if (sp) {
-                                SpareParts.SetUpdateAll(1);
-                                ret = sendtext(client_id, "Ok\r\n>");
-                            } else {
+                            if (sscanf(cmd + 6, " \"%99[^\"]\" %i %i", pname, &xpos, &ypos) != 3) {
                                 ret = sendtext(client_id, "ERROR\r\n>");
+                            } else {
+                                part* sp = SpareParts.AddPart(pname, xpos, ypos);
+                                if (sp) {
+                                    SpareParts.SetUpdateAll(1);
+                                    ret = sendtext(client_id, "Ok\r\n>");
+                                } else {
+                                    ret = sendtext(client_id, "ERROR\r\n>");
+                                }
                             }
                         } else if (!strncmp(cmd, "spdel ", 5)) {
                             if (strstr(cmd + 5, "all")) {
@@ -1491,18 +1533,22 @@ int rcontrol_loop(void) {
 
                         } else if (!strncmp(cmd, "spwrcfg ", 8)) {
                             int pid = -1;
-                            char scfg[512];
-                            sscanf(cmd + 8, "%d \"%511[^\"]\"", &pid, scfg);
-                            Part = SpareParts.GetPart(pid);
-                            if (Part) {
-                                if (Part->ReadPreferences(scfg) != Part->PreferencesNumberFields()) {
-                                    ret = sendtext(client_id, "ERROR\r\n>");
-                                } else {
-                                    SpareParts.SetUpdateAll(1);
-                                    ret = sendtext(client_id, "Ok\r\n>");
-                                }
-                            } else {
+                            char scfg[512] = {0};
+
+                            if (sscanf(cmd + 8, "%d \"%511[^\"]\"", &pid, scfg) != 2) {
                                 ret = sendtext(client_id, "ERROR\r\n>");
+                            } else {
+                                Part = SpareParts.GetPart(pid);
+                                if (Part) {
+                                    if (Part->ReadPreferences(scfg) != Part->PreferencesNumberFields()) {
+                                        ret = sendtext(client_id, "ERROR\r\n>");
+                                    } else {
+                                        SpareParts.SetUpdateAll(1);
+                                        ret = sendtext(client_id, "Ok\r\n>");
+                                    }
+                                } else {
+                                    ret = sendtext(client_id, "ERROR\r\n>");
+                                }
                             }
                         } else if (!strcmp(cmd, "splist")) {
                             // Command splist

@@ -144,7 +144,7 @@ void cboard_uCboard::EvKeyRelease(unsigned int key, unsigned int mask) {}
 // Event on the board
 
 void cboard_uCboard::EvMouseButtonPress(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     // search for the input area which owner the event
     for (i = 0; i < inputc; i++) {
@@ -189,7 +189,7 @@ void cboard_uCboard::EvMouseButtonPress(unsigned int button, unsigned int x, uns
 // Event on the board
 
 void cboard_uCboard::EvMouseButtonRelease(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     // search for the input area which owner the event
     for (i = 0; i < inputc; i++) {
@@ -220,7 +220,7 @@ void cboard_uCboard::EvMouseButtonRelease(unsigned int button, unsigned int x, u
 // This is the critical code for simulator running speed
 
 void cboard_uCboard::Draw(void) {
-    int i;
+    unsigned int i;
     Rect_t rec;
     unsigned int w, h;
     int update = 0;  // verifiy if updated is needed

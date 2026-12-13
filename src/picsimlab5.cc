@@ -106,7 +106,7 @@ void CPWindow5::draw1_EvMouseButtonPress(CControl* control, unsigned int button,
     x = x / SpareParts.GetScale();
     y = y / SpareParts.GetScale();
 
-    for (int i = 0; i < SpareParts.GetCount(); i++) {
+    for (unsigned int i = 0; i < SpareParts.GetCount(); i++) {
         if (SpareParts.GetPart(i)->PointInside((int)(x - offsetx), (int)(y - offsety))) {
             SpareParts.GetPart(i)->EvMouseButtonPress(button, (x - offsetx) - SpareParts.GetPart(i)->GetX(),
                                                       (y - offsety) - SpareParts.GetPart(i)->GetY(), state);
@@ -149,7 +149,7 @@ void CPWindow5::draw1_EvMouseButtonRelease(CControl* control, unsigned int butto
     mdx = 0;
     mdy = 0;
 
-    for (int i = 0; i < SpareParts.GetCount(); i++) {
+    for (unsigned int i = 0; i < SpareParts.GetCount(); i++) {
         if (SpareParts.GetPart(i)->PointInside(x - offsetx, y - offsety)) {
             SpareParts.GetPart(i)->EvMouseButtonRelease(button, (x - offsetx) - SpareParts.GetPart(i)->GetX(),
                                                         (y - offsety) - SpareParts.GetPart(i)->GetY(), state);
@@ -510,7 +510,7 @@ void CPWindow5::timer1_EvOnTime(CControl* control) {
 
     need_resize++;
 
-    for (int i = 0; i < SpareParts.GetCount(); i++) {
+    for (unsigned int i = 0; i < SpareParts.GetCount(); i++) {
         SpareParts.GetPart(i)->Draw();
         if (SpareParts.GetPart(i)->GetUpdate())
             update++;
@@ -535,7 +535,7 @@ void CPWindow5::timer1_EvOnTime(CControl* control) {
             update_all = 0;
         }
 
-        for (int i = 0; i < SpareParts.GetCount(); i++) {
+        for (unsigned int i = 0; i < SpareParts.GetCount(); i++) {
             if (SpareParts.GetPart(i)->GetUpdate()) {
                 draw1.Canvas.PutBitmap(Bitmaps[SpareParts.GetPart(i)->GetBitmap()],
                                        (SpareParts.GetPart(i)->GetX() + offsetx) * SpareParts.GetScale(),
@@ -595,7 +595,7 @@ void CPWindow5::draw1_EvMouseMove(CControl* control, unsigned int button, unsign
         SpareParts.GetPart(PartToMove)->SetY(y + mdy);
         update_all = 1;
     } else {
-        for (int i = 0; i < SpareParts.GetCount(); i++) {
+        for (unsigned int i = 0; i < SpareParts.GetCount(); i++) {
             if (SpareParts.GetPart(i)->PointInside(x - offsetx, y - offsety)) {
                 SpareParts.GetPart(i)->EvMouseMove(button, (x - offsetx) - SpareParts.GetPart(i)->GetX(),
                                                    (y - offsety) - SpareParts.GetPart(i)->GetY(), state);
@@ -637,7 +637,7 @@ void CPWindow5::draw1_EvKeyboardPress(CControl* control, const unsigned int key,
             update_all = 1;
             break;
         default:
-            for (int i = 0; i < SpareParts.GetCount(); i++) {
+            for (unsigned int i = 0; i < SpareParts.GetCount(); i++) {
                 SpareParts.GetPart(i)->EvKeyPress(key, mask);
             }
             break;
@@ -646,7 +646,7 @@ void CPWindow5::draw1_EvKeyboardPress(CControl* control, const unsigned int key,
 
 void CPWindow5::draw1_EvKeyboardRelease(CControl* control, const unsigned int key, const unsigned int hkey,
                                         const unsigned int mask) {
-    for (int i = 0; i < SpareParts.GetCount(); i++) {
+    for (unsigned int i = 0; i < SpareParts.GetCount(); i++) {
         SpareParts.GetPart(i)->EvKeyRelease(key, mask);
     }
 }
@@ -763,7 +763,7 @@ void CPWindow5::menu1_Edit_Zoomin_EvMenuActive(CControl* control) {
 
     SpareParts.SetScale(trunc(SpareParts.GetScale() * 10) / 10.0);
 
-    for (int i = 0; i < SpareParts.GetCount(); i++) {
+    for (unsigned int i = 0; i < SpareParts.GetCount(); i++) {
         SpareParts.GetPart(i)->SetScale(SpareParts.GetScale());
     }
     update_all = 1;
@@ -776,7 +776,7 @@ void CPWindow5::menu1_Edit_Zoomout_EvMenuActive(CControl* control) {
 
     SpareParts.SetScale(trunc(SpareParts.GetScale() * 10) / 10.0);
 
-    for (int i = 0; i < SpareParts.GetCount(); i++) {
+    for (unsigned int i = 0; i < SpareParts.GetCount(); i++) {
         SpareParts.GetPart(i)->SetScale(SpareParts.GetScale());
     }
     update_all = 1;
@@ -803,7 +803,7 @@ void CPWindow5::_EvOnHide(CControl* control) {
     if (Window4.GetVisible()) {
         Oscilloscope.UpdatePinList();
     }
-    for (int i = 0; i < SpareParts.GetCount(); i++) {
+    for (unsigned int i = 0; i < SpareParts.GetCount(); i++) {
         SpareParts.GetPart(i)->Stop();
     }
 }
@@ -941,6 +941,10 @@ void CPWindow5::filedialog1_EvOnClose(int retId) {
 }
 
 int CPWindow5::OnCanvasCmd(const CanvasCmd_t cmd) {
+    if ((cmd.partn < 0) || (cmd.partn >= MAX_PARTS)) {
+        return -1;
+    }
+
     switch (cmd.cmd) {
         case CC_INIT:
             Window5.Canvas[cmd.partn].Init(cmd.Init.sx, cmd.Init.sy, cmd.Init.angle);
@@ -955,6 +959,10 @@ int CPWindow5::OnCanvasCmd(const CanvasCmd_t cmd) {
             return 0;
             break;
         case CC_SETBITMAP:
+            if ((cmd.SetBitmap.BitmapId < 0) || (cmd.SetBitmap.BitmapId >= (MAX_PARTS * 2)) ||
+                (Window5.Bitmaps[cmd.SetBitmap.BitmapId] == NULL)) {
+                return -1;
+            }
             Window5.Canvas[cmd.partn].SetBitmap(Window5.Bitmaps[cmd.SetBitmap.BitmapId], cmd.SetBitmap.xs,
                                                 cmd.SetBitmap.ys);
             return 0;
@@ -1019,6 +1027,10 @@ int CPWindow5::OnCanvasCmd(const CanvasCmd_t cmd) {
             return 0;
             break;
         case CC_PUTBITMAP:
+            if ((cmd.PutBitmap.BitmapId < 0) || (cmd.PutBitmap.BitmapId >= (MAX_PARTS * 2)) ||
+                (Window5.Bitmaps[cmd.PutBitmap.BitmapId] == NULL)) {
+                return -1;
+            }
             Window5.Canvas[cmd.partn].PutBitmap(Window5.Bitmaps[cmd.PutBitmap.BitmapId], cmd.PutBitmap.x,
                                                 cmd.PutBitmap.y);
             return 0;
@@ -1031,6 +1043,10 @@ int CPWindow5::OnCanvasCmd(const CanvasCmd_t cmd) {
             return 0;
         } break;
         case CC_CREATE:
+            if ((cmd.Create.BitmapId < 0) || (cmd.Create.BitmapId >= (MAX_PARTS * 2)) ||
+                (Window5.Bitmaps[cmd.Create.BitmapId] == NULL)) {
+                return -1;
+            }
             Window5.Canvas[cmd.partn].Create(Window5.GetWWidget(), Window5.Bitmaps[cmd.Create.BitmapId]);
             return 0;
             break;
@@ -1039,11 +1055,14 @@ int CPWindow5::OnCanvasCmd(const CanvasCmd_t cmd) {
             break;
         case CC_DELETE:
             Window5.Canvas[cmd.partn].Destroy();
-            for (int i = cmd.partn; i < SpareParts.GetCount() + 1; i++) {
+            for (unsigned int i = cmd.partn; (i < SpareParts.GetCount()) && (i + 1 < MAX_PARTS); i++) {
                 Window5.Canvas[i] = Window5.Canvas[i + 1];
             }
             break;
         case CC_FREEBITMAP:
+            if ((cmd.FreeBitmap.BitmapId < 0) || (cmd.FreeBitmap.BitmapId >= (MAX_PARTS * 2))) {
+                return -1;
+            }
             if (Window5.Bitmaps[cmd.FreeBitmap.BitmapId]) {
                 delete Window5.Bitmaps[cmd.FreeBitmap.BitmapId];
                 Window5.Bitmaps[cmd.FreeBitmap.BitmapId] = NULL;
@@ -1051,6 +1070,10 @@ int CPWindow5::OnCanvasCmd(const CanvasCmd_t cmd) {
             }
             break;
         case CC_GETBITMAPSIZE: {
+            if ((cmd.GetBitmapSize.BitmapId < 0) || (cmd.GetBitmapSize.BitmapId >= (MAX_PARTS * 2)) ||
+                (Window5.Bitmaps[cmd.GetBitmapSize.BitmapId] == NULL)) {
+                return -1;
+            }
             lxSize ps = Window5.Bitmaps[cmd.GetBitmapSize.BitmapId]->GetSize();
             *cmd.GetBitmapSize.w = ps.GetWidth();
             *cmd.GetBitmapSize.h = ps.GetHeight();

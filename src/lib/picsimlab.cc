@@ -593,7 +593,7 @@ void CPICSimLab::LoadWorkspace(std::string fnpzw, const int show_readme) {
     char line[1024];
     if (LoadFromFile(prefsw, fzip)) {
         for (lc = 0; lc < (int)prefsw.size(); lc++) {
-            strncpy(line, prefsw.at(lc).c_str(), 1023);
+            snprintf(line, sizeof(line), "%s", prefsw.at(lc).c_str());
             name = strtok_r(line, "\t= ", &saveptr);
             strtok_r(NULL, " ", &saveptr);
             value = strtok_r(NULL, "\"", &saveptr);
@@ -629,8 +629,8 @@ void CPICSimLab::LoadWorkspace(std::string fnpzw, const int show_readme) {
 #ifndef LEGACY081
             SavePrefs(name, value);
 #else
-            strncpy(name_, name, 99);
-            strncpy(value_, value, 399);
+            snprintf(name_, sizeof(name_), "%s", name);
+            snprintf(value_, sizeof(value_), "%s", value);
 
             // legacy mode compatibility
             if (!strcmp(name_, "lab")) {
@@ -638,6 +638,11 @@ void CPICSimLab::LoadWorkspace(std::string fnpzw, const int show_readme) {
 
                 strcpy(name_, "picsimlab_lab");
                 sscanf(value_, "%i", &llab);
+
+                if (llab < 0 || llab >= (int)(sizeof(old_board_names) / sizeof(old_board_names[0]))) {
+                    llab = 0;
+                    continue;  // not a legacy board index
+                }
 
                 strcpy(value_, old_board_names[llab]);
 
@@ -748,14 +753,16 @@ void CPICSimLab::LoadWorkspace(std::string fnpzw, const int show_readme) {
     need_resize = 1;
 
     char code_src[512];
-    strncpy(code_src, pboard->GetPWActiveProject().c_str(), 511);
+    snprintf(code_src, sizeof(code_src), "%s", pboard->GetPWActiveProject().c_str());
 
     char* ptr = strstr(code_src, "picsimlab_workspace");
-    if (ptr && PICSimLab.SystemCmd(PSC_DIREXISTS, PICSimLab.GetPzwTmpdir())) {
+    if (ptr && (ptr > code_src) && PICSimLab.SystemCmd(PSC_DIREXISTS, PICSimLab.GetPzwTmpdir())) {
         char buff[1023];
-        strcpy(buff, PICSimLab.GetPzwTmpdir());
-        strcat(buff, ptr - 1);
-        strcpy(code_src, buff);
+        strncpy(buff, PICSimLab.GetPzwTmpdir(), sizeof(buff) - 1);
+        buff[sizeof(buff) - 1] = 0;
+        strncat(buff, ptr - 1, sizeof(buff) - strlen(buff) - 1);
+        strncpy(code_src, buff, sizeof(code_src) - 1);
+        code_src[sizeof(code_src) - 1] = 0;
         pboard->SetPWActiveProject(code_src);
     }
 
@@ -823,12 +830,13 @@ int CPICSimLab::SaveWorkspace(std::string fnpzw) {
         SystemCmd(PSC_REMOVEDIR, codedir);
     }
 
-    memcpy(home, tmpdir, 1023);
-    strncat(home, "/picsimlab_workspace", 1023);
+    strncpy(home, tmpdir, sizeof(home) - 1);
+    home[sizeof(home) - 1] = 0;
+    strncat(home, "/picsimlab_workspace", sizeof(home) - strlen(home) - 1);
 
     SystemCmd(PSC_CREATEDIR, home);
 
-    strncpy(code_src, pboard->GetPWActiveProject().c_str(), 511);
+    snprintf(code_src, sizeof(code_src), "%s", pboard->GetPWActiveProject().c_str());
 
 #ifdef _WIN_
     char* code_src_p = code_src;
@@ -844,12 +852,19 @@ int CPICSimLab::SaveWorkspace(std::string fnpzw) {
         char code_dst[512];
 
         code_dst[0] = 0;
-        if (strlen(strrchr(code_src, '/')) > 2) {
-            strncpy(code_dst, strrchr(code_src, '/') + 1, 511);
+        char* last_slash = strrchr(code_src, '/');
+        if (last_slash && (strlen(last_slash) > 2)) {
+            snprintf(code_dst, sizeof(code_dst), "%s", last_slash + 1);
         } else {
-            strncpy(fname, code_src, 512);
-            fname[strlen(fname) - 1] = 0;
-            strncpy(code_dst, strrchr(fname, '/') + 1, 511);
+            snprintf(code_dst, sizeof(code_dst), "%s", code_src);
+            size_t code_dst_len = strlen(code_dst);
+            if (code_dst_len > 0) {
+                code_dst[code_dst_len - 1] = 0;
+            }
+            last_slash = strrchr(code_dst, '/');
+            if (last_slash) {
+                memmove(code_dst, last_slash + 1, strlen(last_slash + 1) + 1);
+            }
         }
         snprintf(fname, 2047, "%s/code/%s/", home, code_dst);
 

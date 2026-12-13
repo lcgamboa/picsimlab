@@ -209,7 +209,7 @@ static void avr_extintcfg(struct avr_t* avr, avr_io_addr_t addr, uint8_t v, void
 }
 
 void bsim_simavr::pins_reset(void) {
-    for (int p = 0; p < MGetPinCount(); p++) {
+    for (unsigned int p = 0; p < MGetPinCount(); p++) {
         pins[p].avalue = 0;
         pins[p].lvalue = 0;
         pins[p].value = 0;
@@ -371,7 +371,7 @@ int bsim_simavr::MInit(const char* processor, const char* fname, float freq) {
     avr_ioctl(avr, AVR_IOCTL_IOPORT_SET_EXTERNAL('C'), &p);
      */
 
-    for (int p = 0; p < MGetPinCount(); p++) {
+    for (unsigned int p = 0; p < MGetPinCount(); p++) {
         char pname[20];
         strncpy(pname, (const char*)MGetPinName(p + 1).c_str(), 19);
         if (pname[0] == 'P') {
@@ -492,7 +492,7 @@ void bsim_simavr::MEnd(void) {
 
     avr_terminate(avr);
 
-    for (int i = 0; i < MGetPinCount(); i++)
+    for (unsigned int i = 0; i < MGetPinCount(); i++)
         avr_free_irq(Write_stat_irq[i], 1);
 
     if (usart_count) {
@@ -652,7 +652,7 @@ int bsim_simavr::CpuInitialized(void) {
     return (avr != NULL);
 }
 
-int bsim_simavr::MGetPinCount(void) {
+unsigned int bsim_simavr::MGetPinCount(void) {
     if (avr == NULL)
         return 0;
     if (std::string(avr->mmcu).compare("atmega328") == 0) {
@@ -676,7 +676,7 @@ int bsim_simavr::MGetPinCount(void) {
     return 0;
 }
 
-std::string bsim_simavr::MGetPinName(int pin) {
+std::string bsim_simavr::MGetPinName(unsigned int pin) {
     if (pin <= 0 || pin > MGetPinCount())
         return "error";
 
@@ -1202,7 +1202,7 @@ std::string bsim_simavr::MGetPinName(int pin) {
     return "error";
 }
 
-void bsim_simavr::MSetPin(int pin, unsigned char value) {
+void bsim_simavr::MSetPin(unsigned int pin, unsigned char value) {
     if (pin <= 0 || pin > MGetPinCount())
         return;
     if (avr == NULL)
@@ -1217,7 +1217,7 @@ void bsim_simavr::MSetPin(int pin, unsigned char value) {
     avr_raise_irq(Write_stat_irq[pin - 1], value);
 }
 
-void bsim_simavr::MSetPinDOV(int pin, unsigned char ovalue) {
+void bsim_simavr::MSetPinDOV(unsigned int pin, unsigned char ovalue) {
     if (pin <= 0 || pin > MGetPinCount())
         return;
     if (avr == NULL)
@@ -1230,11 +1230,11 @@ void bsim_simavr::MSetPinDOV(int pin, unsigned char ovalue) {
     pins[pin - 1].ovalue = ovalue;
 }
 
-void bsim_simavr::MSetPinOAV(int pin, float value) {
+void bsim_simavr::MSetPinOAV(unsigned int pin, float value) {
     pins[pin - 1].oavalue = value;
 }
 
-void bsim_simavr::MSetAPin(int pin, float value) {
+void bsim_simavr::MSetAPin(unsigned int pin, float value) {
     if (pin <= 0 || pin > MGetPinCount())
         return;
     if (!pins[pin - 1].dir)
@@ -1400,7 +1400,7 @@ void bsim_simavr::MSetAPin(int pin, float value) {
     }
 }
 
-unsigned char bsim_simavr::MGetPin(int pin) {
+unsigned char bsim_simavr::MGetPin(unsigned int pin) {
     if (pin <= 0 || pin > MGetPinCount())
         return -1;
 
@@ -1411,7 +1411,7 @@ const picpin* bsim_simavr::MGetPinsValues(void) {
     return pins;
 }
 
-float* bsim_simavr::MGetPinOAVPtr(int pin) {
+float* bsim_simavr::MGetPinOAVPtr(unsigned int pin) {
     return &pins[pin - 1].oavalue;
 }
 
@@ -1576,7 +1576,7 @@ int bsim_simavr::MReset(int flags) {
     avr_extint_set_strict_lvl_trig(avr, 6, 0);
     avr_extint_set_strict_lvl_trig(avr, 7, 0);
 
-    for (int p = 0; p < MGetPinCount(); p++) {
+    for (unsigned int p = 0; p < MGetPinCount(); p++) {
         MSetPin(p + 1, 0);
     }
     pins_reset();

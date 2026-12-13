@@ -51,8 +51,8 @@ public:
     int MInit(const char* processor, const char* fname, float freq) override;
     void MEnd(void) override;
     int MGetArchitecture(void) override;
-    std ::string GetSimBackends(void) override;
-    std ::string GetDebuggers(void) override;
+    std::string GetSimBackends(void) override;
+    std::string GetDebuggers(void) override;
     int MDumpMemory(const char* fname) override;
     void MEraseFlash(void) override;
     void MSetFreq(float freq) override;
@@ -60,12 +60,12 @@ public:
     void MSetVCC(float vcc) override;
     float MGetVCC(void) override;
     float MGetInstClockFreq(void) override;
-    void MSetPin(int pin, unsigned char value) override;
-    void MSetPinDOV(int pin, unsigned char ovalue) override;
-    void MSetPinOAV(int pin, float value) override;
-    unsigned char MGetPin(int pin) override;
+    void MSetPin(unsigned int pin, unsigned char value) override;
+    void MSetPinDOV(unsigned int pin, unsigned char ovalue) override;
+    void MSetPinOAV(unsigned int pin, float value) override;
+    unsigned char MGetPin(unsigned int pin) override;
     const picpin* MGetPinsValues(void) override;
-    float* MGetPinOAVPtr(int pin) override;
+    float* MGetPinOAVPtr(unsigned int pin) override;
     void MStep(void) override;
     void MStepResume(void) override {};
     int MReset(int flags) override;

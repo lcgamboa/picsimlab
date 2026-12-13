@@ -246,7 +246,7 @@ void cboard_x::EvKeyRelease(unsigned int key, unsigned int mask) {
 // Event on the board
 
 void cboard_x::EvMouseButtonPress(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     // search for the input area which owner the event
     for (i = 0; i < inputc; i++) {
@@ -306,7 +306,7 @@ void cboard_x::EvMouseButtonPress(unsigned int button, unsigned int x, unsigned 
 // Event on the board
 
 void cboard_x::EvMouseMove(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     for (i = 0; i < inputc; i++) {
         switch (input[i].id) {
@@ -329,7 +329,7 @@ void cboard_x::EvMouseMove(unsigned int button, unsigned int x, unsigned int y, 
 // Event on the board
 
 void cboard_x::EvMouseButtonRelease(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     // search for the input area which owner the event
     for (i = 0; i < inputc; i++) {
@@ -368,7 +368,7 @@ void cboard_x::EvMouseButtonRelease(unsigned int button, unsigned int x, unsigne
 
 void cboard_x::Draw(void) {
     int update = 0;  // verifiy if updated is needed
-    int i;
+    unsigned int i;
     const picpin* pins = MGetPinsValues();
 
     // board_x draw

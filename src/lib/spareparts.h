@@ -40,7 +40,7 @@ public:
     void SetUpdateAll(const int update);
     int GetUpdateAll(void) { return need_update; };
 
-    int GetCount(void) { return partsc; };
+    unsigned int GetCount(void) { return partsc; };
     part* GetPart(const unsigned int partn);
     void DeleteParts(void);
     void ResetPullupBus(unsigned char pin);
@@ -83,7 +83,7 @@ public:
     unsigned char RegisterIOpin(std::string pname, unsigned char pin = 0, unsigned char dir = PD_OUT);
     unsigned char UnregisterIOpin(unsigned char pin);
     part* AddPart(const char* partname, const int x, const int y);
-    void DeletePart(const int partn);
+    void DeletePart(const unsigned int partn);
     void SetUseAlias(const int use) { useAlias = use; };
     unsigned char GetUseAlias(void) { return useAlias; };
     bool SavePinAlias(std::string fname);
@@ -136,12 +136,12 @@ private:
     picpin* Pins;
     unsigned char PinsCount;
     unsigned char useAlias;
-    std::atomic<int> partsc;
+    std::atomic<unsigned int> partsc;
     part* parts[MAX_PARTS];
-    int partsc_aup;              // always update list
+    unsigned int partsc_aup;     // always update list
     part* parts_aup[MAX_PARTS];  // always update list
     unsigned char pullup_bus[IOINIT];
-    int pullup_bus_count;
+    unsigned int pullup_bus_count;
     unsigned char pullup_bus_ptr[IOINIT];
     int fdtype;
     std::string oldfname;

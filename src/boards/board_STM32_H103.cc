@@ -396,7 +396,7 @@ void cboard_STM32_H103::EvKeyRelease(unsigned int key, unsigned int mask) {}
 // Event on the board
 
 void cboard_STM32_H103::EvMouseButtonPress(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     // search for the input area which owner the event
     for (i = 0; i < inputc; i++) {
@@ -442,7 +442,7 @@ void cboard_STM32_H103::EvMouseButtonPress(unsigned int button, unsigned int x, 
 // Event on the board
 
 void cboard_STM32_H103::EvMouseButtonRelease(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     // search for the input area which owner the event
     for (i = 0; i < inputc; i++) {
@@ -475,7 +475,7 @@ void cboard_STM32_H103::EvMouseButtonRelease(unsigned int button, unsigned int x
 // This is the critical code for simulator running speed
 
 void cboard_STM32_H103::Draw(void) {
-    int i;
+    unsigned int i;
 
     PICSimLab.CanvasCmd({.cmd = CC_INIT, .Init{Scale, Scale, 0}});  // initialize draw context
     PICSimLab.CanvasCmd({.cmd = CC_SETFONTWEIGHT, .SetFontWeight{CC_FONTWEIGHT_BOLD}});
@@ -638,7 +638,7 @@ void cboard_STM32_H103::board_Event(const char* controlname) {
     PICSimLab.EndSimulation();
 }
 
-std::string cboard_STM32_H103::MGetPinName(int pin) {
+std::string cboard_STM32_H103::MGetPinName(unsigned int pin) {
     std::string pinname = "error";
     switch (pin) {
         case 1:
@@ -838,11 +838,11 @@ std::string cboard_STM32_H103::MGetPinName(int pin) {
     return pinname;
 }
 
-int cboard_STM32_H103::MGetPinCount(void) {
+unsigned int cboard_STM32_H103::MGetPinCount(void) {
     return 64;
 }
 
-void cboard_STM32_H103::MSetAPin(int pin, float value) {
+void cboard_STM32_H103::MSetAPin(unsigned int pin, float value) {
     if (!pin)
         return;
     if ((pins[pin - 1].avalue != value)) {

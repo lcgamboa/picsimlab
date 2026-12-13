@@ -106,22 +106,22 @@ public:
     /**
      * @brief Get part input count
      */
-    int GetInputCount(void);
+    unsigned int GetInputCount(void);
 
     /**
      * @brief Get part input
      */
-    input_t* GetInput(int n);
+    input_t* GetInput(unsigned int n);
 
     /**
      * @brief Get part output count
      */
-    int GetOutputCount(void);
+    unsigned int GetOutputCount(void);
 
     /**
      * @brief Get part input
      */
-    output_t* GetOutput(int n);
+    output_t* GetOutput(unsigned int n);
 
     /**
      * @brief  Reset part status
@@ -377,13 +377,13 @@ protected:
      */
     virtual void RegisterRemoteControl(void) {};
 
-    int id;                         ///< part ID
+    unsigned int id;                ///< part ID
     input_t input[MAX_IDS];         ///< input map elements
     input_t* input_ids[MAX_IDS];    ///< input map elements by id order
     output_t output[MAX_IDS];       ///< output map elements
     output_t* output_ids[MAX_IDS];  ///< output map elements by id order
-    int inputc;                     ///< input map elements counter
-    int outputc;                    ///< output map elements counter
+    unsigned int inputc;            ///< input map elements counter
+    unsigned int outputc;           ///< output map elements counter
     unsigned int Height;            ///< Height of part
     unsigned int Width;             ///< Width of part
     int X;                          ///< X position of part

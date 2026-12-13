@@ -156,11 +156,11 @@ void bsim_picsim::DebugLoop(void) {
     }
 }
 
-int bsim_picsim::MGetPinCount(void) {
+unsigned int bsim_picsim::MGetPinCount(void) {
     return pic.PINCOUNT;
 }
 
-std::string bsim_picsim::MGetPinName(int pin) {
+std::string bsim_picsim::MGetPinName(unsigned int pin) {
     char cbuf[10];
     std::string pinname;
 
@@ -169,23 +169,23 @@ std::string bsim_picsim::MGetPinName(int pin) {
     return pinname;
 }
 
-void bsim_picsim::MSetPin(int pin, unsigned char value) {
+void bsim_picsim::MSetPin(unsigned int pin, unsigned char value) {
     pic_set_pin(&pic, pin, value);
 }
 
-void bsim_picsim::MSetPinDOV(int pin, unsigned char ovalue) {
+void bsim_picsim::MSetPinDOV(unsigned int pin, unsigned char ovalue) {
     pic_set_pin_DOV(&pic, pin, ovalue);
 }
 
-void bsim_picsim::MSetPinOAV(int pin, float value) {
+void bsim_picsim::MSetPinOAV(unsigned int pin, float value) {
     pic.pins[pin - 1].oavalue = value;
 }
 
-void bsim_picsim::MSetAPin(int pin, float value) {
+void bsim_picsim::MSetAPin(unsigned int pin, float value) {
     pic_set_apin(&pic, pin, value);
 }
 
-unsigned char bsim_picsim::MGetPin(int pin) {
+unsigned char bsim_picsim::MGetPin(unsigned int pin) {
     return pic_get_pin(&pic, pin);
 }
 
@@ -193,7 +193,7 @@ const picpin* bsim_picsim::MGetPinsValues(void) {
     return pic.pins;
 }
 
-float* bsim_picsim::MGetPinOAVPtr(int pin) {
+float* bsim_picsim::MGetPinOAVPtr(unsigned int pin) {
     return &pic.pins[pin - 1].oavalue;
 }
 

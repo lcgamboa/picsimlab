@@ -405,7 +405,7 @@ int cboard_PICGenios::MDumpMemory(const char* mfname) {
 }
 
 void cboard_PICGenios::Draw(void) {
-    int i;
+    unsigned int i;
     int update = 0;
 
     pic_set_pin(&pic, PIN_RB6, 1);
@@ -1454,7 +1454,7 @@ void cboard_PICGenios::RegisterRemoteControl(void) {
 }
 
 void cboard_PICGenios::EvMouseMove(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     for (i = 0; i < inputc; i++) {
         switch (input[i].id) {
@@ -1474,7 +1474,7 @@ void cboard_PICGenios::EvMouseMove(unsigned int button, unsigned int x, unsigned
 }
 
 void cboard_PICGenios::EvMouseButtonPress(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     for (i = 0; i < inputc; i++) {
         if (((input[i].x1 <= x) && (input[i].x2 >= x)) && ((input[i].y1 <= y) && (input[i].y2 >= y))) {
@@ -1757,7 +1757,7 @@ void cboard_PICGenios::EvMouseButtonPress(unsigned int button, unsigned int x, u
 }
 
 void cboard_PICGenios::EvMouseButtonRelease(unsigned int button, unsigned int x, unsigned int y, unsigned int state) {
-    int i;
+    unsigned int i;
 
     for (i = 0; i < inputc; i++) {
         if (((input[i].x1 <= x) && (input[i].x2 >= x)) && ((input[i].y1 <= y) && (input[i].y2 >= y))) {
