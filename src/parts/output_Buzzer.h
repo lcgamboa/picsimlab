@@ -63,6 +63,7 @@ private:
     unsigned int buffercount;
     unsigned int maxv;
     unsigned char optone;
+    unsigned char tvalid;
     unsigned int ctone;
     float ftone;
     float oftone;

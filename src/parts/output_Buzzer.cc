@@ -67,6 +67,7 @@ cpart_Buzzer::cpart_Buzzer(const unsigned x, const unsigned y, const char* name,
     ctone = 0;
     ftone = 0;
     optone = 0;
+    tvalid = 0;
     oftone = 0;
 
     in[0] = 0;
@@ -238,6 +239,7 @@ void cpart_Buzzer::PreProcess(void) {
         mcount = JUMPSTEPS_;
         ctone = 0;
         optone = 0;
+        tvalid = 0;
         ftone = 0;
     }
 }
@@ -283,7 +285,14 @@ void cpart_Buzzer::Process(void) {
                 const picpin* ppins = SpareParts.GetPinsValues();
 
                 if ((!optone) && (ppins[input_pins[0] - 1].value)) {
-                    ftone = (ftone + ctone) / 2.0;
+                    if (tvalid) {
+                        if (ftone > 5) {
+                            ftone = (ftone + ctone) / 2.0;
+                        } else {
+                            ftone = ctone;
+                        }
+                    }
+                    tvalid = 1;
                     ctone = 0;
                 }
                 optone = ppins[input_pins[0] - 1].value;
@@ -335,7 +344,13 @@ void cpart_Buzzer::PostProcess(void) {
         if (freq > 100) {
             if (fabs(oftone - freq) > 10.0) {
                 PICSimLab.SystemCmd(PSC_AUDIOCHBEEPSTOP, (const char*)&buzzerId);
-                float args[3] = {freq, 0.5, 1};
+                int period = (int)(ftone + 0.5);
+                if (period < 1) {
+                    period = 1;
+                }
+                float freq_play = (float)samplerate / period;
+                freq_play -= freq_play * 0.0001f;
+                float args[3] = {freq_play, 0.5, 1};
                 PICSimLab.SystemCmd(PSC_AUDIOCHBEEPSTARTF, (const char*)&buzzerId, args);
                 oftone = freq;
             }
