@@ -379,13 +379,11 @@ void cboard_Franzininho_DIY::Run_CPU(void) {
             // verify if a breakpoint is reached if not run one instruction
             if (avr_debug_type || (!mplabxd_testbp())) {
                 if (twostep) {
-                    twostep = 0;  // NOP
+                    twostep--;  // NOP
                 } else {
                     cycle_start = avr->cycle;
                     avr_run(avr);
-                    if ((avr->cycle - cycle_start) > 1) {
-                        twostep = 1;
-                    }
+                    twostep = (int)(avr->cycle - cycle_start) - 1;
                     // TinyDebug support
                     if (avr->data[TDDR]) {
                         printf("%c", avr->data[TDDR]);

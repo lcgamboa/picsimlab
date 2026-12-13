@@ -511,13 +511,11 @@ void cboard_Breadboard::Run_CPU(void) {
                     // instruction
                     if (avr_debug_type || (!mplabxd_testbp())) {
                         if (twostep) {
-                            twostep = 0;  // NOP
+                            twostep--;  // NOP
                         } else {
                             cycle_start = avr->cycle;
                             avr_run(avr);
-                            if ((avr->cycle - cycle_start) > 1) {
-                                twostep = 1;
-                            }
+                            twostep = (int)(avr->cycle - cycle_start) - 1;
                         }
                     }
                     InstCounterInc();
