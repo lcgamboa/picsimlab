@@ -62,6 +62,10 @@ cpart_SignalGenerator::cpart_SignalGenerator(const unsigned x, const unsigned y,
     ts = 0;
     maxfreq = 1;
     lastd = 2;
+    freq = 1;
+    ampl = 1;
+    offs = 0;
+    mcount = 0;
 
     SetPCWProperties(pcwprop);
 
@@ -393,8 +397,8 @@ unsigned short cpart_SignalGenerator::GetOutputId(char* name) {
 std::string cpart_SignalGenerator::WritePreferences(void) {
     char prefs[256];
 
-    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%u,%hhu,%hhu", input_pins[0], values[0], values[1], wtype, maxfreq,
-            input_pins[1], values[2]);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%u,%hhu,%hhu", input_pins[0], values[0], values[1], wtype,
+             maxfreq, input_pins[1], values[2]);
 
     return prefs;
 }
