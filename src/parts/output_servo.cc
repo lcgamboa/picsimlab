@@ -108,12 +108,14 @@ void cpart_servo::Process(void) {
 
     if ((in_[0] == 0) && (in_[1] == 1))  // low
     {
-        angle_ = ((time / pboard->MGetInstClockFreq()) - 0.0015) * 3141.59265359;
+        float new_angle = ((time / pboard->MGetInstClockFreq()) - 0.0015) * 3141.59265359;
 
-        if (angle_ > M_PI / 2.0)
-            angle_ = M_PI / 2.0;
-        if (angle_ < -M_PI / 2.0)
-            angle_ = -M_PI / 2.0;
+        if (new_angle > M_PI / 2.0)
+            new_angle = M_PI / 2.0;
+        if (new_angle < -M_PI / 2.0)
+            new_angle = -M_PI / 2.0;
+        if (fabs(new_angle - angle_) > 0.005)
+            angle_ = new_angle;
     }
 
     time++;
