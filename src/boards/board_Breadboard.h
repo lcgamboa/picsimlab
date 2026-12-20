@@ -110,7 +110,7 @@ public:
                "PIC18F67J94,";
     };
     // Return a list of supported IDEs in project wizard
-    std::string GetSupportedIDEs(void) override { return "MPLAB X IDE,"; };
+    std::string GetSupportedIDEs(void) override;
     // Reset board status
     void Reset(void) override;
     // Event on the board

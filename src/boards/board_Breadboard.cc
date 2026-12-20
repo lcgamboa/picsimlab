@@ -1191,4 +1191,16 @@ void cboard_Breadboard::SetScale(double scale) {
     micbmp = bmp;
 }
 
+std::string cboard_Breadboard::GetSupportedIDEs(void) {
+    switch (ptype) {
+        case _PIC:
+            return "MPLAB X IDE,";
+            break;
+        case _AVR:
+            return "MPLAB X IDE,PlatformIO IDE for VSCode,";
+            break;
+    }
+    return "N/A";
+};
+
 board_init(BOARD_Breadboard_Name, cboard_Breadboard);
