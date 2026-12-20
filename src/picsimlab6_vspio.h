@@ -341,4 +341,21 @@ static const char blink_test[] =
     "\n"
     "\n";
 
+static const char pio_extensions[] =
+    "{\n"
+    "    \"recommendations\": [\n"
+    "        \"platformio.platformio-ide\"\n"
+    "    ]\n"
+    "}\n";
+
+static const char pio_workspace[] =
+    "{\n"
+    "	\"folders\": [\n"
+    "		{\n"
+    "			\"path\": \".\"\n"
+    "		}\n"
+    "	],\n"
+    "	\"settings\": {}\n"
+    "}\n";
+
 #endif /*#CPWINDOW6VSPIO*/

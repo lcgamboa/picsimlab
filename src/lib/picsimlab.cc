@@ -436,7 +436,8 @@ void CPICSimLab::EndSimulation(int saveold, const char* newpath) {
 
     // write memory
     if (Instance) {
-        snprintf(fname, sizeof(fname), "%s/mdump_%s_%s_%i.hex", home, boards_list[lab_].name_, (const char*)proc_.c_str(), Instance);
+        snprintf(fname, sizeof(fname), "%s/mdump_%s_%s_%i.hex", home, boards_list[lab_].name_,
+                 (const char*)proc_.c_str(), Instance);
     } else {
         snprintf(fname, sizeof(fname), "%s/mdump_%s_%s.hex", home, boards_list[lab_].name_, (const char*)proc_.c_str());
     }
@@ -876,11 +877,13 @@ int CPICSimLab::SaveWorkspace(std::string fnpzw) {
         if (!pboard->GetPWProjectType().compare("PlatformIO IDE for VSCode")) {
             snprintf(fname, sizeof(fname), "%s/code/%s/.pio", home, code_dst);
             SystemCmd(PSC_REMOVEDIR, fname);
-            snprintf(fname, sizeof(fname), "%s/code/%s/.vscode", home, code_dst);
-            SystemCmd(PSC_REMOVEDIR, fname);
             snprintf(fname, sizeof(fname), "%s/code/%s/test/__pycache__", home, code_dst);
             SystemCmd(PSC_REMOVEDIR, fname);
 
+            snprintf(fname, sizeof(fname), "%s/code/%s/.vscode/c_cpp_properties.json", home, code_dst);
+            SystemCmd(PSC_REMOVEFILE, fname);
+            snprintf(fname, sizeof(fname), "%s/code/%s/.vscode/launch.json", home, code_dst);
+            SystemCmd(PSC_REMOVEFILE, fname);
             snprintf(fname, sizeof(fname), "%s/code/%s/sdkconfig.PICSimLab", home, code_dst);
             SystemCmd(PSC_REMOVEFILE, fname);
         } else if (!pboard->GetPWProjectType().compare("MPLAB X IDE")) {
@@ -1145,8 +1148,9 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
                 }
 
                 if (!strcmp(name, "picsimlab_debug")) {
-                    int debug_ = 0;
 #ifndef NO_DEBUG
+                    int debug_ = 0;
+
                     if (ParseIntPref(pvalue, debug_)) {
                         if (disable_debug) {
                             debug_ = 0;
@@ -1291,19 +1295,19 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
             RegisterError("PICSimLab:", std::string("File Not found \n\"") + lfile + "\"\n loading default.");
             if (Instance && !HOME.compare(home)) {
                 snprintf(fname, sizeof(fname), "%s/mdump_%s_%s_%i.hex", home, boards_list[lab].name_,
-                        (const char*)pboard->GetProcessorName().c_str(), Instance);
+                         (const char*)pboard->GetProcessorName().c_str(), Instance);
             } else {
                 snprintf(fname, sizeof(fname), "%s/mdump_%s_%s.hex", home, boards_list[lab].name_,
-                        (const char*)pboard->GetProcessorName().c_str());
+                         (const char*)pboard->GetProcessorName().c_str());
             }
         }
     } else {
         if (Instance && !HOME.compare(home)) {
             snprintf(fname, sizeof(fname), "%s/mdump_%s_%s_%i.hex", home, boards_list[lab].name_,
-                    (const char*)pboard->GetProcessorName().c_str(), Instance);
+                     (const char*)pboard->GetProcessorName().c_str(), Instance);
         } else {
             snprintf(fname, sizeof(fname), "%s/mdump_%s_%s.hex", home, boards_list[lab].name_,
-                    (const char*)pboard->GetProcessorName().c_str());
+                     (const char*)pboard->GetProcessorName().c_str());
         }
     }
 
@@ -1468,8 +1472,8 @@ int CPICSimLab::LoadHexFile(std::string fname, const int saveold) {
 
     if (GetNeedReboot()) {
         char cmd[4096];
-        snprintf(cmd, sizeof(cmd), " %s %s \"%s\"", boards_list[GetLab()].name_, (const char*)GetBoard()->GetProcessorName().c_str(),
-                (const char*)fname.c_str());
+        snprintf(cmd, sizeof(cmd), " %s %s \"%s\"", boards_list[GetLab()].name_,
+                 (const char*)GetBoard()->GetProcessorName().c_str(), (const char*)fname.c_str());
         EndSimulation(saveold, cmd);
     }
 

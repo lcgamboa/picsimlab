@@ -20,8 +20,7 @@ override CXXFLAGS+= -O2
 #override CXXFLAGS+= -gsource-map
 
 override CXXFLAGS+=  -DEXT_BROWSER -DNO_DEBUG -DNO_TOOLS \
-        -s USE_SDL=2 -s USE_SDL_IMAGE=2 -s USE_SDL_GFX=2\
-	-s SDL2_IMAGE_FORMATS='["png","bmp"]' -s USE_SDL_TTF=2 \
+        -s USE_SDL=3 -s USE_SDL_GFX=3 -s USE_SDL_TTF=3 \
 	-D_VERSION_=\"${VERSION}\" -Wall -D_SHARE_=\"/assets/share/\" -I../../LXRAD_SDL2/include/ \
 	-D_LIB_=\"../lib/picsimlab/\" \
 	-I../../picsim/include/ -I../../ucsim-0.6/picsimlab/ \
