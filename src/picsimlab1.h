@@ -210,6 +210,7 @@ private:
     int zerocount;
     int need_clkupdate;
     int force_resize;
+    double global_scale;
 
     std::string UserDataDir;
     std::string ExecutablePath;

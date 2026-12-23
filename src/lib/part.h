@@ -314,6 +314,11 @@ public:
     virtual void LoadPartImage(void);
 
     /**
+     * @brief  Free and reload part image using current orientation and scale
+     */
+    void ReloadPartImage(void);
+
+    /**
      * @brief  Return the orientation to draw
      */
     int GetOrientation(void);

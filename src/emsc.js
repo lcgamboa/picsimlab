@@ -18,6 +18,18 @@ var statusElement = document.getElementById('status');
 var progressElement = document.getElementById('progress');
 var spinnerElement = document.getElementById('spinner');
 
+function setupCanvasStyle() {
+    var canvas = get_id('canvas');
+    canvas.style.position = 'absolute';
+    canvas.style.top = '0px';
+    canvas.style.left = '0px';
+    canvas.style.margin = '0px';
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    canvas.style.overflow = 'hidden';
+    canvas.style.display = 'block';
+}
+
 var loaded = false;
 var Module = {
     preRun: [],
@@ -38,6 +50,7 @@ var Module = {
     },
     canvas: (function() {
         var canvas = get_id('canvas');
+        setupCanvasStyle();
         canvas.addEventListener("webglcontextlost", function(e) { alert('FIXME: WebGL context lost, please reload the page'); e.preventDefault(); }, false);
         return canvas;
     })(),
@@ -63,15 +76,7 @@ var Module = {
             if (!text)
             { 
              spinnerElement.style.display = 'none';
-             var canvas = get_id('canvas');
-             canvas.style.position= 'absolute';
-             canvas.style.top='0px';
-             canvas.style.left='0px';            
-	     canvas.style.margin='0px';            
-             canvas.style.width='100%';
-             canvas.style.height='100%';
-             canvas.style.overflow='hidden';
-             canvas.style.display= 'block';   
+             setupCanvasStyle();
             }
           }
           statusElement.innerHTML = text;
@@ -160,8 +165,8 @@ function load_file(files) {
                     FS.writeFile('/tmp/'+file.name , uint8Array); 
                     var res = Module.ccall('file_ready',  // C function name
                         null,
-                        ['string'],  // name
-                        [file.name]);
+                        ['string', 'string'],  // name, dir
+                        [file.name, '/tmp/']);
                     if (res == 0) {
                         console.warn('file_ready failed!');
                     } 

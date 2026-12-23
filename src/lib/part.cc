@@ -345,6 +345,20 @@ void part::LoadPartImage(void) {
     }
 }
 
+void part::ReloadPartImage(void) {
+    if (BitmapId < 0)
+        return;
+
+    SpareParts.CanvasCmd({.partn = id, .cmd = CC_FREEBITMAP, .FreeBitmap{BitmapId}});
+    BitmapId = -1;
+
+    LoadPartImage();
+
+    for (unsigned int i = 0; i < outputc; i++) {
+        output[i].update = 1;
+    }
+}
+
 int part::GetOrientation(void) {
     return Orientation;
 }
@@ -380,15 +394,7 @@ void part::SetScale(double scale) {
         return;
 
     Scale = scale;
-
-    SpareParts.CanvasCmd({.partn = id, .cmd = CC_FREEBITMAP, .FreeBitmap{BitmapId}});
-    BitmapId = -1;
-
-    LoadPartImage();
-
-    for (unsigned int i = 0; i < outputc; i++) {
-        output[i].update = 1;
-    }
+    ReloadPartImage();
 }
 
 unsigned int part::GetInputCount(void) {

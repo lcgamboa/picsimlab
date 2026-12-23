@@ -1,6 +1,6 @@
 include Makefile.Common
 
-CXX= g++
+CXX=ccache g++
 
 PKG_CONFIG= `pkg-config --cflags glib-2.0` 
 
@@ -16,11 +16,11 @@ execdir= ${prefix}/bin/
 
 #lxrad automatic generated block start, don't edit below!
 
-override CXXFLAGS+= -D_ARCH_=\"Linux64_SDL2\" -D_DATE_=\"${DATE}\"
+override CXXFLAGS+= -D_ARCH_=\"Linux64_SDL3\" -D_DATE_=\"${DATE}\"
 
 override CXXFLAGS += -DEXT_BROWSER  -D_VERSION_=\"${VERSION}\" -Wall -ggdb -O2 \
-                     -D_SHARE_=\"../share/picsimlab/\"  `sdl2-config --cflags` \
-                     -I/usr/include/lxrad_SDL2 -Wall  -D_REENTRANT -D_LX_SDL2 \
+                     -D_SHARE_=\"../share/picsimlab/\"  `pkg-config --cflags sdl3` \
+                     -I../../LXRAD_SDL3/include -Wall  -D_REENTRANT -D_LX_SDL3 \
 		     -D_LIB_=\"../lib/picsimlab/\" 
 
 #override CXXFLAGS+=-fsanitize=address
@@ -30,8 +30,8 @@ override CXXFLAGS += -DEXT_BROWSER  -D_VERSION_=\"${VERSION}\" -Wall -ggdb -O2 \
 override CXXFLAGS+= -D_CONSOLE_LOG_
 #override CXXFLAGS+= -D_NOTHREAD
 
-#LIBS = `lxrad_SDL2-config --libs` -lpicsim -lsimavr -lelf -lminizip $(ELIBS) -lucsim
-LIBS =  ../../LXRAD_SDL2/lib/liblxrad_SDL2_mt.a -lpthread -lSDL3_image -lSDL3_ttf -lSDL3 -lopenal \
+#LIBS = `lxrad_SDL3-config --libs` -lpicsim -lsimavr -lelf -lminizip $(ELIBS) -lucsim
+LIBS =  ../../LXRAD_SDL3/lib/liblxrad_SDL3_mt.a -lpthread -lSDL3_image -lSDL3_ttf -lSDL3 -lopenal \
   ../../picsim/src/libpicsim_dbg.a  ../../simavr/simavr/obj-x86_64-linux-gnu/libsimavr.a -lelf -lminizip $(ELIBS) \
   ../../lunasvg/build/liblunasvg.a -lucsim -ldl -lgpsim -lcurl 
 
@@ -40,7 +40,7 @@ LIBS =  ../../LXRAD_SDL2/lib/liblxrad_SDL2_mt.a -lpthread -lSDL3_image -lSDL3_tt
 
 all: $(OBJS)
 	@echo "Linking picsimlab"
-	@$(CXX) $(CXXFLAGS) $(OBJS) -opicsimlab_SDL2 $(LIBS) 
+	@$(CXX) $(CXXFLAGS) $(OBJS) -opicsimlab_SDL3 $(LIBS) 
 
 %.o: %.cc
 	@echo "Compiling $<"
@@ -69,4 +69,4 @@ run: all
 	./picsimlab
 
 clean:
-	$(RM) picsimlab_SDL2 *.o core */*.o 
+	$(RM) picsimlab_SDL3 *.o core */*.o 

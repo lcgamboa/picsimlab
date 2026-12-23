@@ -57,8 +57,12 @@ void CSpareParts::SetUpdateAll(const int update) {
     if (update) {
         for (unsigned int i = 0; i < partsc; i++) {
             parts[i]->SetUpdate(1);
-#if defined(_LX_SDL2) || defined(__EMSCRIPTEN__)
-            parts[i]->SetScale(parts[i]->GetScale() + 1e-3);
+#if defined(_LX_SDL3) || defined(__EMSCRIPTEN__)
+            if (parts[i]->GetScale() != GetScale()) {
+                parts[i]->SetScale(GetScale());
+            } else {
+                parts[i]->ReloadPartImage();
+            }
 #endif
         }
     }

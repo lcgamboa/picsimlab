@@ -19,7 +19,7 @@ override CXXFLAGS+= -D_ARCH_=\"Javascript_MT\" -D_DATE_=\"${DATE}\"
 override CXXFLAGS+= -pthread
 override CXXFLAGS+=  -DEXT_BROWSER -DNO_DEBUG -DNO_TOOLS  -O2 \
         -s USE_SDL=3 -s USE_SDL_GFX=3 -s USE_SDL_TTF=3 \
-	-D_VERSION_=\"${VERSION}\" -Wall -D_SHARE_=\"/assets/share/\" -I../../LXRAD_SDL2/include/ \
+	-D_VERSION_=\"${VERSION}\" -Wall -D_SHARE_=\"/assets/share/\" -I../../LXRAD_SDL3/include/ \
 	-D_LIB_=\"../lib/picsimlab/\" \
 	-I../../picsim/include/ -I../../ucsim-0.6/picsimlab/ \
 	-I../../simavr/simavr/ -DEXT_BROWSER_EXAMPLES \
@@ -36,20 +36,22 @@ LINK= -s DEMANGLE_SUPPORT=0 -s SAFE_HEAP=0 -s ASSERTIONS=0 -s TOTAL_MEMORY=128MB
 #CXXFLAGS+=--emrun
 #CXXFLAGS+= -D_NOTHREAD 
 
-LIBS= ../../LXRAD_SDL2/lib/liblxrad_SDL2_js_mt.a ../../picsim/src/libpicsim_js_mt.a ../../simavr/simavr/obj-wasm32-unknown-emscripten_mt/libsimavr.a
-LIBS+= ../../LXRAD_SDL2/teste/zlib-master/contrib/minizip/minizip_mt.a
+LIBS= ../../LXRAD_SDL3/lib/liblxrad_SDL3_js_mt.a ../../picsim/src/libpicsim_js_mt.a ../../simavr/simavr/obj-wasm32-unknown-emscripten_mt/libsimavr.a
+LIBS+= ../../LXRAD_SDL3/temp/zlib-master/contrib/minizip/minizip_mt.a
 LIBS+= ../teste/glib_js/target_mt/lib/libgpsim.a
 LIBS+= ../teste/glib_js/target_mt/lib/libglib-2.0.a
 LIBS+= ../../lunasvg/buildjsmt/liblunasvg.a
 LIBS+= ../../ucsim-0.6/picsimlab/libucsim.ajs
 
-#LIBS = `lxrad_SDL2-config --libs` -lpicsim -lsimavr -lelf
+#LIBS = `lxrad_SDL3-config --libs` -lpicsim -lsimavr -lelf
 
 #lxrad automatic generated block end, don't edit above!
 
 all: $(OBJS)
 	@echo "Linking picsimlab"
-	@$(CXX) $(CXXFLAGS) $(OBJS) -o picsimlab_mt.html $(LIBS) $(LINK) --shell-file template.html 
+	@$(CXX) $(CXXFLAGS) $(OBJS) -o picsimlab_mt.html $(LIBS) $(LINK) --shell-file template.html
+	@mv -f picsimlab_mt.data picsimlab.data
+	@sed -i 's/picsimlab_mt\.data/picsimlab.data/g' picsimlab_mt.js
 
 %.o: %.cc
 	@echo "Compiling $<"

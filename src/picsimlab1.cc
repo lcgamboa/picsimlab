@@ -159,6 +159,15 @@ void CPWindow1::timer1_EvOnTime(CControl* control) {
 CPWindow1::~CPWindow1(void) {}
 
 void CPWindow1::DrawBoard(void) {
+#if defined(_LX_SDL3) || defined(__EMSCRIPTEN__)
+    double gscale = Application->GetGlobalScale();
+    if (abs(gscale - global_scale) > 0.001) {
+        global_scale = gscale;
+        force_resize = 1;
+        PICSimLab.SetNeedResize(1);
+    }
+#endif
+
     if (PICSimLab.GetNeedResize()) {
         double scalex, scaley, scale_temp;
 
