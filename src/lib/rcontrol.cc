@@ -976,7 +976,7 @@ int rcontrol_loop(void) {
                                 sendtext(client_id,
                                          "  info                                - show actual setup info and objs\r\n");
                             ret += sendtext(client_id,
-                                            "  loadhex file                        - load hex/bin file (full path)(can "
+                                            "  loadhex file                        - load hex/bin file (full path)(may "
                                             "close the connenction)\r\n");
                             ret += sendtext(
                                 client_id,
@@ -1058,7 +1058,7 @@ int rcontrol_loop(void) {
                             for (i = 0; i < Board->GetInputCount(); i++) {
                                 Input = Board->GetInput(i);
                                 if ((Input->status != NULL)) {
-                                    snprintf(lstemp, 100, "    board.in[%02i]", i);
+                                    snprintf(lstemp, 100, "    board.in[%02i] ", i);
                                     ProcessInput(client_id, lstemp, Input, &ret);
                                 }
                             }
@@ -1074,14 +1074,16 @@ int rcontrol_loop(void) {
                             if (Board->GetUseSpareParts()) {
                                 for (i = 0; i < SpareParts.GetCount(); i++) {
                                     Part = SpareParts.GetPart(i);
-                                    snprintf(lstemp, 100, "  part[%02i]: %s\r\n", i,
-                                             (const char*)Part->GetName().c_str());
+                                    snprintf(lstemp, 100, "  part[%02i]: \"%s\" pos=%ix%i size=%ix%i orient=%i\r\n", i,
+                                             (const char*)Part->GetName().c_str(), Part->GetX(), Part->GetY(),
+                                             Part->GetWidth(), Part->GetHeight(), Part->GetOrientation());
+
                                     ret += sendtext(client_id, lstemp);
 
                                     for (j = 0; j < Part->GetInputCount(); j++) {
                                         Input = Part->GetInput(j);
                                         if (Input->status != NULL) {
-                                            snprintf(lstemp, 100, "    part[%02i].in[%02i]", i, j);
+                                            snprintf(lstemp, 100, "    part[%02i].in[%02i] ", i, j);
                                             ProcessInput(client_id, lstemp, Input, &ret);
                                         }
                                     }
