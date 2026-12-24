@@ -8,12 +8,15 @@ on:
 jobs:
   buildMacOS:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-26
     strategy:
+      fail-fast: false
       matrix:
-        os:
-          - macos-26
-          - macos-26-intel
+        include:
+          - name: macos-26
+            arch: arm64
+          - name: macos-26-intel
+            arch: x86_64
 
     steps:
       - name: Job info
@@ -27,16 +30,46 @@ jobs:
       - name: Set DESTDIR
         run: echo "DESTDIR=${{ github.workspace }}/staging" >> $GITHUB_ENV
 
+      - name: Prepare Rosetta 2 and x86_64 Homebrew
+        if: matrix.arch == 'x86_64'
+        run: |
+          set -euo pipefail
+          if ! arch -x86_64 /usr/bin/true 2>/dev/null; then
+            sudo softwareupdate --install-rosetta --agree-to-license
+          fi
+
+          if [ ! -x /usr/local/bin/brew ] || [ "$(env -u HOMEBREW_PREFIX -u HOMEBREW_CELLAR -u HOMEBREW_REPOSITORY arch -x86_64 /usr/local/bin/brew --prefix 2>/dev/null || true)" != "/usr/local" ]; then
+            sudo rm -rf /usr/local/Homebrew /usr/local/bin/brew /usr/local/sbin/brew
+            env -u HOMEBREW_PREFIX -u HOMEBREW_CELLAR -u HOMEBREW_REPOSITORY NONINTERACTIVE=1 \
+              arch -x86_64 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+          fi
+          env -u HOMEBREW_PREFIX -u HOMEBREW_CELLAR -u HOMEBREW_REPOSITORY \
+            arch -x86_64 /usr/local/bin/brew --version
+
       - name: Build and install
-        run: bscripts/build_all_and_install_macos.sh
+        run: |
+          if [ "${{ matrix.arch }}" = "x86_64" ]; then
+            eval "$(env -u HOMEBREW_PREFIX -u HOMEBREW_CELLAR -u HOMEBREW_REPOSITORY arch -x86_64 /usr/local/bin/brew shellenv)"
+            export HOMEBREW_NO_AUTO_UPDATE=1
+            arch -x86_64 bscripts/build_all_and_install_macos.sh
+          else
+            bscripts/build_all_and_install_macos.sh
+          fi
 
       - name: Build dmg
-        run: bscripts/make_macos_bundle_and_dmg.sh
+        run: |
+          if [ "${{ matrix.arch }}" = "x86_64" ]; then
+            eval "$(env -u HOMEBREW_PREFIX -u HOMEBREW_CELLAR -u HOMEBREW_REPOSITORY arch -x86_64 /usr/local/bin/brew shellenv)"
+            export HOMEBREW_NO_AUTO_UPDATE=1
+            arch -x86_64 /bin/zsh bscripts/make_macos_bundle_and_dmg.sh
+          else
+            bscripts/make_macos_bundle_and_dmg.sh
+          fi
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: picsimlab_pkg-${{ matrix.os }}
+          name: picsimlab_pkg-${{ matrix.name }}
           path: release*/*
 
       - name: Latest code build release

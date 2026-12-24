@@ -44,8 +44,17 @@ echo "Homebrew is installed correctly. Proceeding..."
 echo -e "\033[1;32m ---------------------- installing deps from homebrew ---------------------\033[0m"
 brew tap osx-cross/homebrew-avr
 brew trust osx-cross/avr
-brew install -y pkg-config wxwidgets openal-soft cmake avr-gcc libelf gpsim uv
+brew install -y pkg-config wxwidgets openal-soft cmake avr-gcc libelf gpsim
 echo -e "\033[1;32m ---------------------- installing python using uv--- ---------------------\033[0m"
+if [ "$(uname -m)" = "x86_64" ]; then
+    # Homebrew no longer provides x86_64 bottles for macOS 26. Installing uv
+    # through Homebrew would build z3, llvm and rust from source (several hours).
+    mkdir -p "$HOME/.local/bin"
+    curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$HOME/.local/bin" UV_NO_MODIFY_PATH=1 sh
+    export PATH="$HOME/.local/bin:$PATH"
+else
+    brew install -y uv
+fi
 uv python install
 echo -e "\033[1;32m ---------------------- configuring the build environment -----------------\033[0m"
 # Due to some macOS conflicts openal is not discovered automatically by pkg-config
