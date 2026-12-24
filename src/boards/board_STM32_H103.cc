@@ -572,7 +572,7 @@ void cboard_STM32_H103::Run_CPU_ns(uint64_t time) {
                                  // steps to
                                  // skip
             {
-                MSetPin(14, p_BUT);
+                MSetPin(14, !p_BUT);
             }
 
             // verify if a
