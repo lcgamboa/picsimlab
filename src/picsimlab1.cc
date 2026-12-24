@@ -365,10 +365,14 @@ void CPWindow1::timer2_EvOnTime(CControl* control) {
         case RC_EXIT:
             WDestroy();
             break;
-        case RC_LOAD: {
+        case RC_LOAD:
             PICSimLab.LoadHexFile(rcontrol_get_file_to_load(), 2);
             WDestroy();
-        } break;
+            break;
+        case RC_LOADPZW:
+            PICSimLab.SetToDestroy(0);
+            PICSimLab.LoadWorkspace(rcontrol_get_file_to_load(), 0, 2);
+            break;
         default:
             break;
     }
@@ -2797,8 +2801,9 @@ void CPWindow1::menu1_Help_Check_for_Update_EvMenuActive(CControl* control) {
     int HasUpdate = -1;
 #endif
 
-    snprintf(version, sizeof(version), "Installed version: \"%s %s %s %s\"\n\n %s remote version: %s\n", _VERSION_, _DATE_, _ARCH_, _PKG_,
-            (PICSimLab.GetCheckForDevelVersionUpdate() == 1) ? "Development" : "Stable", nversion);
+    snprintf(version, sizeof(version), "Installed version: \"%s %s %s %s\"\n\n %s remote version: %s\n", _VERSION_,
+             _DATE_, _ARCH_, _PKG_, (PICSimLab.GetCheckForDevelVersionUpdate() == 1) ? "Development" : "Stable",
+             nversion);
 
     if (HasUpdate == 1) {
         snprintf(msg, sizeof(msg), "%s \nNew version available!\n Open browser for download?", version);

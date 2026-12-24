@@ -186,5 +186,6 @@ enum PICSimLabWindows {
 
 #define RC_EXIT 1
 #define RC_LOAD 2
+#define RC_LOADPZW 3
 
 #endif  // TYPES_H

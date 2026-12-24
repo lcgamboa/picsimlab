@@ -541,17 +541,18 @@ void CPICSimLab::EndSimulation(int saveold, const char* newpath) {
 // legacy format support before 0.8.2
 static const char old_board_names[6][20] = {"Breadboard", "McLab1", "K16F", "McLab2", "PICGenios", "Arduino_Uno"};
 
-void CPICSimLab::LoadWorkspace(std::string fnpzw, const int show_readme) {
+int CPICSimLab::LoadWorkspace(std::string fnpzw, const int show_readme, const int save_old) {
     char home[1024];
     char fzip[1280];
 
     if (!SystemCmd(PSC_FILEEXISTS, fnpzw.c_str())) {
         RegisterError("PICSimLab", "File " + fnpzw + " not found!");
-        return;
+        return 1;
     }
+
     if (fnpzw.find(".pzw") == std::string::npos) {
         RegisterError("PICSimLab", "File " + fnpzw + " is not a .pzw file!");
-        return;
+        return 2;
     }
     // write options
 
@@ -574,7 +575,7 @@ void CPICSimLab::LoadWorkspace(std::string fnpzw, const int show_readme) {
 
     SystemCmd(PSC_UNZIPDIR, fnpzw.c_str(), fzip);
 
-    EndSimulation(0, fnpzw.c_str());
+    EndSimulation(save_old, fnpzw.c_str());
 
     SetWorkspaceFileName(fnpzw);
 
@@ -792,9 +793,10 @@ void CPICSimLab::LoadWorkspace(std::string fnpzw, const int show_readme) {
             }
         }
     }
+    return 0;
 }
 
-int CPICSimLab::SaveWorkspace(std::string fnpzw) {
+int CPICSimLab::SaveWorkspace(std::string fnpzw, const int override) {
     char tmpdir[1024];
     char home[1024];
     char fname[2048];
@@ -802,7 +804,7 @@ int CPICSimLab::SaveWorkspace(std::string fnpzw) {
     char code_src[512];
 
 #if !defined(__EMSCRIPTEN__)
-    if (SystemCmd(PSC_FILEEXISTS, fnpzw.c_str())) {
+    if (SystemCmd(PSC_FILEEXISTS, fnpzw.c_str()) && !override) {
         char bname[512];
         SystemCmd(PSC_BASENAME, fnpzw.c_str(), bname);
         if (!SystemCmd(PSC_SHOWDIALOG, (std::string("Overwriting file: ") + bname + "?").c_str())) {

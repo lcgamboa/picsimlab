@@ -236,8 +236,8 @@ public:
 
     int LoadHexFile(std::string fname, const int saveold = 0);
 
-    void LoadWorkspace(std::string fnpzw, const int show_readme = 1);
-    int SaveWorkspace(std::string fnpzw);
+    int LoadWorkspace(std::string fnpzw, const int show_readme = 1, const int save_old = 0);
+    int SaveWorkspace(std::string fnpzw, const int override = 0);
 
     void SetSimulationRun(int run);
     int GetSimulationRun(void);

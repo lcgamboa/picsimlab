@@ -975,8 +975,13 @@ int rcontrol_loop(void) {
                             ret +=
                                 sendtext(client_id,
                                          "  info                                - show actual setup info and objs\r\n");
+                            ret += sendtext(client_id,
+                                            "  loadhex file                        - load hex/bin file (full path)(can "
+                                            "close the connenction)\r\n");
                             ret += sendtext(
-                                client_id, "  loadhex file                        - load hex/bin file (full path)\r\n");
+                                client_id,
+                                "  loadworkspace \"file.pzw\"            - load PICSimLab workspace (close the "
+                                "connenction)\r\n");
                             ret += sendtext(
                                 client_id,
                                 "  oscmeasures ch                      - read osc channel 1 or 2 measures\r\n");
@@ -1014,7 +1019,8 @@ int rcontrol_loop(void) {
                             ret += sendtext(client_id,
                                             "  spdel pid/all                       - delete one spare part or all\r\n");
                             ret += sendtext(
-                                client_id, "  spcfgfmt pid                        - get spare part configuration format\r\n");
+                                client_id,
+                                "  spcfgfmt pid                        - get spare part configuration format\r\n");
                             ret += sendtext(
                                 client_id, "  sprdcfg pid                         - read spare part configuration\r\n");
                             ret += sendtext(
@@ -1116,6 +1122,23 @@ int rcontrol_loop(void) {
                                 } else {
                                     ret += sendtext(client_id, "Ok\r\n>");
                                 }
+                            }
+                        } else if (!strncmp(cmd, "loadworkspace ", 14)) {
+                            // Command loadworkspace
+                            // ========================================================
+
+                            char load_fname[1024] = {0};
+
+                            if (sscanf(cmd + 14, " \"%99[^\"]\" ", load_fname) != 1) {
+                                ret = sendtext(client_id, "ERROR\r\n>");
+                            } else if ((PICSimLab.SystemCmd(PSC_FILEEXISTS, load_fname)) &&
+                                       (strstr(load_fname, ".pzw"))) {
+                                rcontrol_set_file_to_load(load_fname);
+                                PICSimLab.SetToDestroy(RC_LOADPZW);
+                                ret += sendtext(client_id, "Ok\r\n>");
+                                ret = 1;
+                            } else {
+                                ret = sendtext(client_id, "ERROR\r\n>");
                             }
                         } else {
                             ret = sendtext(client_id, "ERROR\r\n>");
@@ -1327,11 +1350,11 @@ int rcontrol_loop(void) {
                         if (!strncmp(cmd, "saveworkspace ", 14)) {
                             // Command saveworkspace =====================================================
 
-                            char dir[512] = {0};
+                            char save_fname[1024] = {0};
 
-                            if (sscanf(cmd + 14, " \"%99[^\"]\" ", dir) != 1) {
+                            if (sscanf(cmd + 14, " \"%99[^\"]\" ", save_fname) != 1) {
                                 ret = sendtext(client_id, "ERROR\r\n>");
-                            } else if (!PICSimLab.SaveWorkspace(dir)) {
+                            } else if (!PICSimLab.SaveWorkspace(save_fname, 1)) {
                                 ret = sendtext(client_id, "Ok\r\n>");
                             } else {
                                 ret = sendtext(client_id, "ERROR\r\n>");
