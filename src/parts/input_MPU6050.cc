@@ -237,16 +237,22 @@ unsigned short cpart_MPU6050::GetOutputId(char* name) {
 std::string cpart_MPU6050::WritePreferences(void) {
     char prefs[256];
 
-    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu", mpu_pins[0], mpu_pins[1], mpu_pins[2], mpu_pins[3],
-             mpu_pins[4], mpu_pins[5]);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu", mpu_pins[0],
+             mpu_pins[1], mpu_pins[2], mpu_pins[3], mpu_pins[4], mpu_pins[5], getValues(0), getValues(1), getValues(2),
+             getValues(3), getValues(4), getValues(5));
 
     return prefs;
 }
 
 int cpart_MPU6050::ReadPreferences(std::string value) {
-    int ret = sscanf(value.c_str(), "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu", &mpu_pins[0], &mpu_pins[1], &mpu_pins[2],
-                     &mpu_pins[3], &mpu_pins[4], &mpu_pins[5]);
+    unsigned char regval[6] = {0};
+    int ret = sscanf(value.c_str(), "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu", &mpu_pins[0],
+                     &mpu_pins[1], &mpu_pins[2], &mpu_pins[3], &mpu_pins[4], &mpu_pins[5], &regval[0], &regval[1],
+                     &regval[2], &regval[3], &regval[4], &regval[5]);
 
+    for (int i = 0; i < 6; i++) {
+        setMpuReg(i, regval[i]);
+    }
     Reset();
     return ret;
 }
