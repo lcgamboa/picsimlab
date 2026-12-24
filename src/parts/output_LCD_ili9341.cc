@@ -292,18 +292,21 @@ unsigned short cpart_LCD_ili9341::GetOutputId(char* name) {
 };
 
 std::string cpart_LCD_ili9341::GetPreferencesStr(void) {
-    return "input_pin:CLK/WR, input_pin:DIN/RD, input_pin:/RST, input_pin:DC, input_pin:/CE, value_type, input_pin:DB0, input_pin:DB1, input_pin:DB2, input_pin:DB3, input_pin:DB4, input_pin:DB5, input_pin:DB6, input_pin:DB7, input_pin:TCLK, input_pin:TCS, input_pin:TDIN, output_pin:TDOUT, output_pin:TIRQ";
+    return "input_pin:CLK/WR, input_pin:DIN/RD, input_pin:/RST, input_pin:DC, input_pin:/CE, value_type(0:SPI; "
+           "1:8BITS; 2:SPI_TOUCH; 3:8BITS_TOUCH), input_pin:DB0, input_pin:DB1, input_pin:DB2, input_pin:DB3, "
+           "input_pin:DB4, input_pin:DB5, input_pin:DB6, input_pin:DB7, input_pin:TCLK, input_pin:TCS, input_pin:TDIN, "
+           "output_pin:TDOUT, output_pin:TIRQ";
 }
 
 std::string cpart_LCD_ili9341::WritePreferences(void) {
     char prefs[256];
 
     snprintf(prefs, sizeof(prefs),
-            "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%"
-            "hhu,%hhu,%hhu,%hhu,%hhu",
-            input_pins[0], input_pins[1], input_pins[2], input_pins[3], input_pins[4], type_com, input_pins[5],
-            input_pins[6], input_pins[7], input_pins[8], input_pins[9], input_pins[10], input_pins[11], input_pins[12],
-            touch_pins[0], touch_pins[1], touch_pins[2], touch_pins[3], touch_pins[4]);
+             "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%"
+             "hhu,%hhu,%hhu,%hhu,%hhu",
+             input_pins[0], input_pins[1], input_pins[2], input_pins[3], input_pins[4], type_com, input_pins[5],
+             input_pins[6], input_pins[7], input_pins[8], input_pins[9], input_pins[10], input_pins[11], input_pins[12],
+             touch_pins[0], touch_pins[1], touch_pins[2], touch_pins[3], touch_pins[4]);
     return prefs;
 }
 

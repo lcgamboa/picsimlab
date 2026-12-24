@@ -158,14 +158,14 @@ unsigned short cpart_LCD_ssd1306::GetOutputId(char* name) {
 };
 
 std::string cpart_LCD_ssd1306::GetPreferencesStr(void) {
-    return "input_pin:CLK, input_pin:DIN, input_pin:/RST, input_pin:DC, input_pin:/CE, value_type";
+    return "input_pin:CLK, input_pin:DIN, input_pin:/RST, input_pin:DC, input_pin:/CE, value_type(0:SPI; 1:I2C)";
 }
 
 std::string cpart_LCD_ssd1306::WritePreferences(void) {
     char prefs[256];
 
-    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu", input_pins[0], input_pins[1], input_pins[2], input_pins[3],
-            input_pins[4], type_com);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu", input_pins[0], input_pins[1], input_pins[2],
+             input_pins[3], input_pins[4], type_com);
     return prefs;
 }
 

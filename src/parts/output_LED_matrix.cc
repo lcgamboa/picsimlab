@@ -168,14 +168,14 @@ unsigned short cpart_led_matrix::GetOutputId(char* name) {
 };
 
 std::string cpart_led_matrix::GetPreferencesStr(void) {
-    return "input_pin:DIN, input_pin:CS, input_pin:CLK, output_pin:DOUT, value_angle, value_model";
+    return "input_pin:DIN, input_pin:CS, input_pin:CLK, output_pin:DOUT, value_angle, value_model(0:FC16; 1::Parola)";
 }
 
 std::string cpart_led_matrix::WritePreferences(void) {
     char prefs[256];
 
-    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%i,%i", input_pins[0], input_pins[1], input_pins[2], output_pins[0], angle,
-            lmode);
+    snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%i,%i", input_pins[0], input_pins[1], input_pins[2],
+             output_pins[0], angle, lmode);
 
     return prefs;
 }
