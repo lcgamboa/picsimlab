@@ -1022,7 +1022,15 @@ int rcontrol_loop(void) {
                                 client_id,
                                 "  spcfgfmt pid                        - get spare part configuration format\r\n");
                             ret += sendtext(
+                                client_id,
+                                "  spgetpos pid                        - get spare part position and orientation\r\n");
+                            ret += sendtext(
+                                client_id, "  spgetsize pid                       - get spare part size\r\n");
+                            ret += sendtext(
                                 client_id, "  sprdcfg pid                         - read spare part configuration\r\n");
+                            ret += sendtext(
+                                client_id,
+                                "  spsetpos pid x y [o]                - set spare part position and orientation\r\n");
                             ret += sendtext(
                                 client_id,
                                 "  spwrcfg pid \"cfg\"                   - write spare part configuration\r\n");
@@ -1556,6 +1564,52 @@ int rcontrol_loop(void) {
                                 ret += sendtext(client_id, "\"\r\nOk\r\n>");
                             } else {
                                 ret = sendtext(client_id, "ERROR\r\n>");
+                            }
+                        } else if (!strncmp(cmd, "spgetpos ", 9)) {
+                            int pid = -1;
+                            sscanf(cmd + 9, "%d", &pid);
+                            Part = SpareParts.GetPart(pid);
+                            if (Part) {
+                                snprintf(lstemp, 100, "pos=%ix%i orient=%i\r\nOk\r\n>", Part->GetX(), Part->GetY(),
+                                         Part->GetOrientation());
+                                ret = sendtext(client_id, lstemp);
+                            } else {
+                                ret = sendtext(client_id, "ERROR\r\n>");
+                            }
+                        } else if (!strncmp(cmd, "spgetsize ", 10)) {
+                            int pid = -1;
+                            sscanf(cmd + 10, "%d", &pid);
+                            Part = SpareParts.GetPart(pid);
+                            if (Part) {
+                                snprintf(lstemp, 100, "%ux%u\r\nOk\r\n>", Part->GetWidth(), Part->GetHeight());
+                                ret = sendtext(client_id, lstemp);
+                            } else {
+                                ret = sendtext(client_id, "ERROR\r\n>");
+                            }
+                        } else if (!strncmp(cmd, "spsetpos ", 9)) {
+                            int pid = -1;
+                            int xpos = 0;
+                            int ypos = 0;
+                            int orient = -1;
+                            int parsed = sscanf(cmd + 9, "%d %d %d %d", &pid, &xpos, &ypos, &orient);
+
+                            if (parsed < 3) {
+                                ret = sendtext(client_id, "ERROR\r\n>");
+                            } else if (parsed >= 4 && (orient < 0 || orient > 3)) {
+                                ret = sendtext(client_id, "ERROR\r\n>");
+                            } else {
+                                Part = SpareParts.GetPart(pid);
+                                if (Part) {
+                                    Part->SetX(xpos);
+                                    Part->SetY(ypos);
+                                    if (parsed >= 4) {
+                                        Part->SetOrientation(orient);
+                                    }
+                                    SpareParts.SetUpdateAll(1);
+                                    ret = sendtext(client_id, "Ok\r\n>");
+                                } else {
+                                    ret = sendtext(client_id, "ERROR\r\n>");
+                                }
                             }
                         } else if (!strncmp(cmd, "sprdcfg ", 8)) {
                             int pid = -1;
