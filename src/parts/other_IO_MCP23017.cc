@@ -292,6 +292,10 @@ unsigned short cpart_IO_MCP23017::GetOutputId(char* name) {
     return INVALID_ID;
 };
 
+std::string cpart_IO_MCP23017::GetPreferencesStr(void) {
+    return "input_pin:SCK, input_pin:SI, input_pin:A0, input_pin:A1, input_pin:A2, input_pin:/RST, output_pin:INTB, output_pin:INTA, output_pin:GPA0";
+}
+
 std::string cpart_IO_MCP23017::WritePreferences(void) {
     char prefs[256];
 

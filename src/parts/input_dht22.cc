@@ -253,6 +253,10 @@ unsigned short cpart_dht22::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_dht22::GetPreferencesStr(void) {
+    return "output_pin:DAT, value_temperature, value_humidity";
+}
+
 std::string cpart_dht22::WritePreferences(void) {
     char prefs[256];
 

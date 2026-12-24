@@ -324,6 +324,10 @@ unsigned short cpart_gamepad_an::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_gamepad_an::GetPreferencesStr(void) {
+    return "output_pin:Pin 1, value_active";
+}
+
 std::string cpart_gamepad_an::WritePreferences(void) {
     char prefs[256];
 

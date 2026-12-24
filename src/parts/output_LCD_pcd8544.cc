@@ -167,6 +167,10 @@ unsigned short cpart_LCD_pcd8544::GetOutputId(char* name) {
     return INVALID_ID;
 };
 
+std::string cpart_LCD_pcd8544::GetPreferencesStr(void) {
+    return "input_pin:/RST, input_pin:/CE, input_pin:DC, input_pin:DIN, input_pin:CLK";
+}
+
 std::string cpart_LCD_pcd8544::WritePreferences(void) {
     char prefs[256];
 

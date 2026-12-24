@@ -181,6 +181,10 @@ unsigned short cpart_LCD_pcf8833::GetOutputId(char* name) {
     return INVALID_ID;
 };
 
+std::string cpart_LCD_pcf8833::GetPreferencesStr(void) {
+    return "input_pin:/RST, input_pin:DAT, input_pin:CLK, input_pin:/CS";
+}
+
 std::string cpart_LCD_pcf8833::WritePreferences(void) {
     char prefs[256];
 

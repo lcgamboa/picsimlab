@@ -333,6 +333,10 @@ unsigned short cpart_ETH_w5500::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_ETH_w5500::GetPreferencesStr(void) {
+    return "input_pin:MOSI, input_pin:RST, input_pin:SCS, input_pin:SCLK, output_pin:MISO, output_pin:INT";
+}
+
 std::string cpart_ETH_w5500::WritePreferences(void) {
     char prefs[256];
 

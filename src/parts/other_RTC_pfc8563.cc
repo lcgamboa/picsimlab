@@ -139,6 +139,10 @@ unsigned short cpart_RTC_pfc8563::GetOutputId(char* name) {
     return INVALID_ID;
 };
 
+std::string cpart_RTC_pfc8563::GetPreferencesStr(void) {
+    return "input_pin:INT, input_pin:SDA, input_pin:SCL, input_pin:CLK";
+}
+
 std::string cpart_RTC_pfc8563::WritePreferences(void) {
     char prefs[256];
 

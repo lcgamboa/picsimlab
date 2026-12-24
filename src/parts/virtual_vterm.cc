@@ -352,6 +352,10 @@ unsigned short cpart_vterm::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_vterm::GetPreferencesStr(void) {
+    return "input_pin:RX, output_pin:TX, value_line_ending, value_speed, value_show, value_x, value_y, value_width, value_height, value_enable_log, value_log_file";
+}
+
 std::string cpart_vterm::WritePreferences(void) {
     char prefs[1024];
 

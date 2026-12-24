@@ -50,6 +50,7 @@ public:
                      unsigned int state) override;
     void KeyEvent(const char* controlname, unsigned int keysym, unsigned int ukeysym, unsigned int state) override;
     void Event(const char* controlname) override;
+    std::string GetPreferencesStr(void) override;
     std::string WritePreferences(void) override;
     int ReadPreferences(std::string value) override;
     void filedialog_EvOnClose(int retId) override;

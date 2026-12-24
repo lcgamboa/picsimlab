@@ -137,6 +137,10 @@ unsigned short cpart_RTC_ds1307::GetOutputId(char* name) {
     return INVALID_ID;
 };
 
+std::string cpart_RTC_ds1307::GetPreferencesStr(void) {
+    return "input_pin:SDA, input_pin:SCL, input_pin:SQW";
+}
+
 std::string cpart_RTC_ds1307::WritePreferences(void) {
     char prefs[256];
 

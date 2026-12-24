@@ -1014,6 +1014,8 @@ int rcontrol_loop(void) {
                             ret += sendtext(client_id,
                                             "  spdel pid/all                       - delete one spare part or all\r\n");
                             ret += sendtext(
+                                client_id, "  spcfgfmt pid                        - get spare part configuration format\r\n");
+                            ret += sendtext(
                                 client_id, "  sprdcfg pid                         - read spare part configuration\r\n");
                             ret += sendtext(
                                 client_id,
@@ -1518,6 +1520,17 @@ int rcontrol_loop(void) {
                                 } else {
                                     ret = sendtext(client_id, "ERROR\r\n>");
                                 }
+                            }
+                        } else if (!strncmp(cmd, "spcfgfmt ", 9)) {
+                            int pid = -1;
+                            sscanf(cmd + 9, "%d", &pid);
+                            Part = SpareParts.GetPart(pid);
+                            if (Part) {
+                                ret = sendtext(client_id, "\"");
+                                ret += sendtext(client_id, Part->GetPreferencesStr().c_str());
+                                ret += sendtext(client_id, "\"\r\nOk\r\n>");
+                            } else {
+                                ret = sendtext(client_id, "ERROR\r\n>");
                             }
                         } else if (!strncmp(cmd, "sprdcfg ", 8)) {
                             int pid = -1;

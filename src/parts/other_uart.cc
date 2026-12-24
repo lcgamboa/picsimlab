@@ -182,6 +182,10 @@ unsigned short cpart_UART::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_UART::GetPreferencesStr(void) {
+    return "input_pin:RX, output_pin:TX, value_speed, value_port";
+}
+
 std::string cpart_UART::WritePreferences(void) {
     char prefs[256];
 

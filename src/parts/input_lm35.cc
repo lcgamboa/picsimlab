@@ -181,6 +181,10 @@ unsigned short cpart_lm35::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_lm35::GetPreferencesStr(void) {
+    return "output_pin:OUT, value_temperature";
+}
+
 std::string cpart_lm35::WritePreferences(void) {
     char prefs[256];
 

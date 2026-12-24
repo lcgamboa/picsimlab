@@ -181,6 +181,10 @@ unsigned short cpart_fm50::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_fm50::GetPreferencesStr(void) {
+    return "output_pin:OUT, value_temperature";
+}
+
 std::string cpart_fm50::WritePreferences(void) {
     char prefs[256];
 

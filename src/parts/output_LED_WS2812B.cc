@@ -221,6 +221,10 @@ unsigned short cpart_led_ws2812b::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_led_ws2812b::GetPreferencesStr(void) {
+    return "input_pin:DIN, output_pin:DOUT, value_rows, value_cols, value_diffuser";
+}
+
 std::string cpart_led_ws2812b::WritePreferences(void) {
     char prefs[256];
 

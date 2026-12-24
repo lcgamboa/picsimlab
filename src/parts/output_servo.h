@@ -57,6 +57,7 @@ public:
     void ConfigurePropertiesWindow(void) override;
     void ReadPropertiesWindow(void) override;
     int PreferencesNumberFields(void) override { return 1; };
+    std::string GetPreferencesStr(void) override;
     std::string WritePreferences(void) override;
     int ReadPreferences(std::string value) override;
     void LoadPartImage(void) override;

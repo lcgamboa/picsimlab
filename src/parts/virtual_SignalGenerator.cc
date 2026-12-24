@@ -394,6 +394,10 @@ unsigned short cpart_SignalGenerator::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_SignalGenerator::GetPreferencesStr(void) {
+    return "output_pin:Out1, value_amplitude, value_frequency, value_wave_type, value_max_frequency, output_pin:Out2, value_offset";
+}
+
 std::string cpart_SignalGenerator::WritePreferences(void) {
     char prefs[256];
 

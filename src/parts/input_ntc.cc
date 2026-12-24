@@ -197,6 +197,10 @@ unsigned short cpart_ntc::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_ntc::GetPreferencesStr(void) {
+    return "output_pin:OUT, value_temperature, value_beta";
+}
+
 std::string cpart_ntc::WritePreferences(void) {
     char prefs[256];
 

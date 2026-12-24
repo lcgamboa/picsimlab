@@ -212,6 +212,10 @@ unsigned short cpart_VCD_Dump_Mem::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_VCD_Dump_Mem::GetPreferencesStr(void) {
+    return "value_address, value_size, value_record";
+}
+
 std::string cpart_VCD_Dump_Mem::WritePreferences(void) {
     char prefs[256];
     snprintf(prefs, sizeof(prefs), "%hu,%hhu,%hhu", mem_addr, mem_size, rec);

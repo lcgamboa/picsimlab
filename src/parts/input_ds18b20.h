@@ -50,6 +50,7 @@ public:
     void ConfigurePropertiesWindow(void) override;
     void ReadPropertiesWindow(void) override;
     int PreferencesNumberFields(void) override { return 3; };
+    std::string GetPreferencesStr(void) override;
     std::string WritePreferences(void) override;
     int ReadPreferences(std::string value) override;
     unsigned short GetInputId(char* name) override;

@@ -281,6 +281,10 @@ unsigned short cpart_pot_r::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_pot_r::GetPreferencesStr(void) {
+    return "output_pin:POT 1, output_pin:POT 2, output_pin:POT 3, output_pin:POT 4, value_pot_1, value_pot_2, value_pot_3, value_pot_4, value_size";
+}
+
 std::string cpart_pot_r::WritePreferences(void) {
     char prefs[256];
 

@@ -278,6 +278,10 @@ unsigned short cpart_dtfunc::GetOutputId(char* name) {
     return INVALID_ID;
 };
 
+std::string cpart_dtfunc::GetPreferencesStr(void) {
+    return "input_pin:Input, output_pin:Output, value_sample, value_in_gain, value_in_offset, value_out_gain, value_out_offset, value_num_order, value_den_order, value_num_0, value_num_1, value_num_2, value_num_3, value_den_0, value_den_1, value_den_2, value_den_3";
+}
+
 std::string cpart_dtfunc::WritePreferences(void) {
     char prefs[256];
 

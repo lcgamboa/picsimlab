@@ -217,6 +217,10 @@ unsigned short cpart_hcsr04::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_hcsr04::GetPreferencesStr(void) {
+    return "input_pin:TRIG, output_pin:ECHO, value_distance";
+}
+
 std::string cpart_hcsr04::WritePreferences(void) {
     char prefs[256];
 

@@ -178,6 +178,10 @@ unsigned short cpart_MI2C_24CXXX::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_MI2C_24CXXX::GetPreferencesStr(void) {
+    return "input_pin:A0, input_pin:A1, input_pin:A2, input_pin:SDA, input_pin:SCL, value_kbits, value_file";
+}
+
 std::string cpart_MI2C_24CXXX::WritePreferences(void) {
     char prefs[256];
 

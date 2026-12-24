@@ -213,6 +213,10 @@ unsigned short cpart_IO_PCF8574::GetOutputId(char* name) {
     return INVALID_ID;
 };
 
+std::string cpart_IO_PCF8574::GetPreferencesStr(void) {
+    return "input_pin:SCL, input_pin:SDA, input_pin:A0, input_pin:A1, input_pin:A2, output_pin:P0";
+}
+
 std::string cpart_IO_PCF8574::WritePreferences(void) {
     char prefs[256];
 

@@ -306,6 +306,10 @@ unsigned short cpart_VCD_Dump16::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_VCD_Dump16::GetPreferencesStr(void) {
+    return "input_pin:Pin 1, input_pin:Pin 2, input_pin:Pin 3, input_pin:Pin 4, input_pin:Pin 5, input_pin:Pin 6, input_pin:Pin 7, input_pin:Pin 8, input_pin:Pin 9, input_pin:Pin 10, input_pin:Pin 11, input_pin:Pin 12, input_pin:Pin 13, input_pin:Pin 14, input_pin:Pin 15, input_pin:Pin 16, value_record";
+}
+
 std::string cpart_VCD_Dump16::WritePreferences(void) {
     char prefs[256];
 

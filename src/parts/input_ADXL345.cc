@@ -190,6 +190,10 @@ unsigned short cpart_ADXL345::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_ADXL345::GetPreferencesStr(void) {
+    return "input_pin:CS, output_pin:INT1, output_pin:INT2, output_pin:SDO, input_pin:SDA, input_pin:SCL";
+}
+
 std::string cpart_ADXL345::WritePreferences(void) {
     char prefs[256];
 

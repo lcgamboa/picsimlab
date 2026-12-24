@@ -161,6 +161,10 @@ unsigned short cpart_ds1621::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_ds1621::GetPreferencesStr(void) {
+    return "input_pin:SDA, input_pin:SCL, input_pin:Tout, input_pin:A2, input_pin:A1, input_pin:A0, value_temperature";
+}
+
 std::string cpart_ds1621::WritePreferences(void) {
     char prefs[256];
 

@@ -272,6 +272,10 @@ unsigned short cpart_tempsys::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_tempsys::GetPreferencesStr(void) {
+    return "input_pin:Heater, input_pin:Cooler, input_pin:Temp, input_pin:Tach, value_ambient_temperature, value_temperature_offset";
+}
+
 std::string cpart_tempsys::WritePreferences(void) {
     char prefs[256];
 

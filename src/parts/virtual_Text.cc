@@ -165,6 +165,10 @@ unsigned short cpart_TEXT::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_TEXT::GetPreferencesStr(void) {
+    return "value_size, value_text_color, value_background_color, value_link, value_text";
+}
+
 std::string cpart_TEXT::WritePreferences(void) {
     char prefs[4096];
     std::string Text = "";

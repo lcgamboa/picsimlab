@@ -324,6 +324,10 @@ unsigned short cpart_dcmotor::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_dcmotor::GetPreferencesStr(void) {
+    return "output_pin:Out A, output_pin:Out B, input_pin:In A, input_pin:In B, input_pin:In PWM";
+}
+
 std::string cpart_dcmotor::WritePreferences(void) {
     char prefs[256];
 

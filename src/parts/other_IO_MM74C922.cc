@@ -253,6 +253,10 @@ unsigned short cpart_IO_MM74C922::GetOutputId(char* name) {
     return INVALID_ID;
 };
 
+std::string cpart_IO_MM74C922::GetPreferencesStr(void) {
+    return "output_pin:DA, output_pin:D, output_pin:C, output_pin:B, output_pin:A, input_pin:RY1";
+}
+
 std::string cpart_IO_MM74C922::WritePreferences(void) {
     char prefs[256];
 

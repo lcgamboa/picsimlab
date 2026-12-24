@@ -156,6 +156,10 @@ unsigned short cpart_servo::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_servo::GetPreferencesStr(void) {
+    return "input_pin:Pin 1";
+}
+
 std::string cpart_servo::WritePreferences(void) {
     char prefs[256];
 

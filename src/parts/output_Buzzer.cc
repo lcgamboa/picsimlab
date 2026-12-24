@@ -163,6 +163,10 @@ unsigned short cpart_Buzzer::GetOutputId(char* name) {
     return INVALID_ID;
 };
 
+std::string cpart_Buzzer::GetPreferencesStr(void) {
+    return "input_pin:Pin 1, value_type, value_active";
+}
+
 std::string cpart_Buzzer::WritePreferences(void) {
     char prefs[256];
 

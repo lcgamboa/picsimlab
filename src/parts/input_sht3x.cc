@@ -228,6 +228,10 @@ unsigned short cpart_sht3x::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_sht3x::GetPreferencesStr(void) {
+    return "output_pin:Pin 2, output_pin:Pin 3, value_temperature, value_humidity";
+}
+
 std::string cpart_sht3x::WritePreferences(void) {
     char prefs[256];
 

@@ -167,6 +167,10 @@ unsigned short cpart_led_matrix::GetOutputId(char* name) {
     return INVALID_ID;
 };
 
+std::string cpart_led_matrix::GetPreferencesStr(void) {
+    return "input_pin:DIN, input_pin:CS, input_pin:CLK, output_pin:DOUT, value_angle, value_model";
+}
+
 std::string cpart_led_matrix::WritePreferences(void) {
     char prefs[256];
 

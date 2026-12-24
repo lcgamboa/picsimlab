@@ -324,6 +324,10 @@ unsigned short cpart_encoder::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_encoder::GetPreferencesStr(void) {
+    return "output_pin:OA, output_pin:OB, output_pin:BTN, value_angle";
+}
+
 std::string cpart_encoder::WritePreferences(void) {
     char prefs[256];
 

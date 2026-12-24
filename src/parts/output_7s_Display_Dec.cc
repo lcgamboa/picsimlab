@@ -564,6 +564,10 @@ unsigned short cpart_7s_display_dec::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_7s_display_dec::GetPreferencesStr(void) {
+    return "input_pin:A, input_pin:B, input_pin:C, input_pin:D, input_pin:D1, input_pin:D2, input_pin:D3, input_pin:D4, value_type";
+}
+
 std::string cpart_7s_display_dec::WritePreferences(void) {
     char prefs[256];
 

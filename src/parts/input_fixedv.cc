@@ -141,6 +141,10 @@ unsigned short cpart_fixedv::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_fixedv::GetPreferencesStr(void) {
+    return "output_pin:OUT, value_voltage";
+}
+
 std::string cpart_fixedv::WritePreferences(void) {
     char prefs[256];
 

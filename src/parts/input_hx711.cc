@@ -136,6 +136,10 @@ unsigned short cpart_hx711::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_hx711::GetPreferencesStr(void) {
+    return "output_pin:DT, input_pin:SCK, value_weight";
+}
+
 std::string cpart_hx711::WritePreferences(void) {
     char prefs[256];
 

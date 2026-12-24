@@ -253,6 +253,10 @@ unsigned short cpart_dht11::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_dht11::GetPreferencesStr(void) {
+    return "output_pin:DAT, value_temperature, value_humidity";
+}
+
 std::string cpart_dht11::WritePreferences(void) {
     char prefs[256];
 

@@ -318,6 +318,10 @@ unsigned short cpart_Jumpers::GetOutputId(char* name) {
     return INVALID_ID;
 };
 
+std::string cpart_Jumpers::GetPreferencesStr(void) {
+    return "input_pin:I0, input_pin:I1, input_pin:I2, input_pin:I3, input_pin:I4, input_pin:I5, input_pin:I6, input_pin:I7, input_pin:I8, input_pin:I9, input_pin:IA, input_pin:IB, input_pin:IC, input_pin:ID, input_pin:IE, input_pin:IF, output_pin:O0, output_pin:O1, output_pin:O2, output_pin:O3, output_pin:O4, output_pin:O5, output_pin:O6, output_pin:O7, output_pin:O8, output_pin:O9, output_pin:OA, output_pin:OB, output_pin:OC, output_pin:OD, output_pin:OE, output_pin:OF, value_type, value_name";
+}
+
 std::string cpart_Jumpers::WritePreferences(void) {
     char prefs[256];
 

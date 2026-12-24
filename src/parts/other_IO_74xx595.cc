@@ -205,6 +205,10 @@ unsigned short cpart_IO_74xx595::GetOutputId(char* name) {
     return INVALID_ID;
 };
 
+std::string cpart_IO_74xx595::GetPreferencesStr(void) {
+    return "input_pin:/RST, input_pin:SCLK, input_pin:LCLK, input_pin:SER, output_pin:QA";
+}
+
 std::string cpart_IO_74xx595::WritePreferences(void) {
     char prefs[256];
 

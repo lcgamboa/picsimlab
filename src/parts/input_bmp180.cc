@@ -147,6 +147,10 @@ unsigned short cpart_bmp180::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_bmp180::GetPreferencesStr(void) {
+    return "input_pin:SCL, input_pin:SDA, value_pressure, value_temperature";
+}
+
 std::string cpart_bmp180::WritePreferences(void) {
     char prefs[256];
 

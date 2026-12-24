@@ -244,6 +244,10 @@ unsigned short cpart_VCD_Dump_an::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_VCD_Dump_an::GetPreferencesStr(void) {
+    return "input_pin:Pin 1, input_pin:Pin 2, input_pin:Pin 3, input_pin:Pin 4, input_pin:Pin 5, input_pin:Pin 6, input_pin:Pin 7, input_pin:Pin 8, value_record";
+}
+
 std::string cpart_VCD_Dump_an::WritePreferences(void) {
     char prefs[256];
 

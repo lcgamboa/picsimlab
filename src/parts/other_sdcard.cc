@@ -180,6 +180,10 @@ unsigned short cpart_SDCard::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_SDCard::GetPreferencesStr(void) {
+    return "output_pin:MISO, input_pin:MOSI, input_pin:SCK, input_pin:CS, value_file";
+}
+
 std::string cpart_SDCard::WritePreferences(void) {
     char prefs[256];
 

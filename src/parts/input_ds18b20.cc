@@ -206,6 +206,10 @@ unsigned short cpart_ds18b20::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_ds18b20::GetPreferencesStr(void) {
+    return "output_pin:DQ, value_temperature, value_address";
+}
+
 std::string cpart_ds18b20::WritePreferences(void) {
     char prefs[256];
 

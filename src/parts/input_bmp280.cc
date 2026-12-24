@@ -162,6 +162,10 @@ unsigned short cpart_bmp280::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_bmp280::GetPreferencesStr(void) {
+    return "input_pin:SCL, input_pin:SDA, input_pin:CSB, output_pin:SDO, value_pressure, value_temperature";
+}
+
 std::string cpart_bmp280::WritePreferences(void) {
     char prefs[256];
 

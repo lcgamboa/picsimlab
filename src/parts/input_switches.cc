@@ -369,6 +369,10 @@ unsigned short cpart_switches::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_switches::GetPreferencesStr(void) {
+    return "output_pin:Out 1, output_pin:Out 2, output_pin:Out 3, output_pin:Out 4, output_pin:Out 5, output_pin:Out 6, output_pin:Out 7, output_pin:Out 8, value_output_1, value_output_2, value_output_3, value_output_4, value_output_5, value_output_6, value_output_7, value_output_8, value_active, value_mode, value_size";
+}
+
 std::string cpart_switches::WritePreferences(void) {
     char prefs[256];
 

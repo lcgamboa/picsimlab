@@ -233,6 +233,10 @@ unsigned short cpart_IO_74xx573::GetOutputId(char* name) {
     return INVALID_ID;
 };
 
+std::string cpart_IO_74xx573::GetPreferencesStr(void) {
+    return "input_pin:D0, input_pin:D1, input_pin:D2, input_pin:D3, input_pin:D4, input_pin:D5, input_pin:D6, input_pin:D7, input_pin:LE, output_pin:O7";
+}
+
 std::string cpart_IO_74xx573::WritePreferences(void) {
     char prefs[256];
 

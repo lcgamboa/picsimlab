@@ -371,6 +371,10 @@ unsigned short cpart_pbuttons::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_pbuttons::GetPreferencesStr(void) {
+    return "output_pin:Out 1, output_pin:Out 2, output_pin:Out 3, output_pin:Out 4, output_pin:Out 5, output_pin:Out 6, output_pin:Out 7, output_pin:Out 8, value_active, value_mode, value_size";
+}
+
 std::string cpart_pbuttons::WritePreferences(void) {
     char prefs[256];
 

@@ -214,6 +214,10 @@ unsigned short cpart_leds::GetOutputId(char* name) {
     return INVALID_ID;
 };
 
+std::string cpart_leds::GetPreferencesStr(void) {
+    return "input_pin:D1, input_pin:D2, input_pin:D3, input_pin:D4, input_pin:D5, input_pin:D6, input_pin:D7, input_pin:D8, value_active, value_color_1, value_color_2, value_color_3, value_color_4, value_color_5, value_color_6, value_color_7, value_color_8, value_size";
+}
+
 std::string cpart_leds::WritePreferences(void) {
     char prefs[256];
 

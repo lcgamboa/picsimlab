@@ -157,6 +157,10 @@ unsigned short cpart_LCD_ssd1306::GetOutputId(char* name) {
     return INVALID_ID;
 };
 
+std::string cpart_LCD_ssd1306::GetPreferencesStr(void) {
+    return "input_pin:CLK, input_pin:DIN, input_pin:/RST, input_pin:DC, input_pin:/CE, value_type";
+}
+
 std::string cpart_LCD_ssd1306::WritePreferences(void) {
     char prefs[256];
 

@@ -399,6 +399,10 @@ unsigned short cpart_step::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_step::GetPreferencesStr(void) {
+    return "input_pin:Pin 1, input_pin:Pin 2, input_pin:Pin 3, input_pin:Pin 4, output_pin:Home";
+}
+
 std::string cpart_step::WritePreferences(void) {
     char prefs[256];
 

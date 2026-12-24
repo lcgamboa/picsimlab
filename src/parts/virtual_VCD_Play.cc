@@ -220,6 +220,10 @@ unsigned short cpart_VCD_Play::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_VCD_Play::GetPreferencesStr(void) {
+    return "output_pin:Pin 1, output_pin:Pin 2, output_pin:Pin 3, output_pin:Pin 4, output_pin:Pin 5, output_pin:Pin 6, output_pin:Pin 7, output_pin:Pin 8, value_play, value_vcd_file";
+}
+
 std::string cpart_VCD_Play::WritePreferences(void) {
     char prefs[256];
     snprintf(prefs, sizeof(prefs), "%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%hhu,%s", output_pins[0], output_pins[1], output_pins[2],

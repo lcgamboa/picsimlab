@@ -291,6 +291,10 @@ unsigned short cpart_LCD_ili9341::GetOutputId(char* name) {
     return INVALID_ID;
 };
 
+std::string cpart_LCD_ili9341::GetPreferencesStr(void) {
+    return "input_pin:CLK/WR, input_pin:DIN/RD, input_pin:/RST, input_pin:DC, input_pin:/CE, value_type, input_pin:DB0, input_pin:DB1, input_pin:DB2, input_pin:DB3, input_pin:DB4, input_pin:DB5, input_pin:DB6, input_pin:DB7, input_pin:TCLK, input_pin:TCS, input_pin:TDIN, output_pin:TDOUT, output_pin:TIRQ";
+}
+
 std::string cpart_LCD_ili9341::WritePreferences(void) {
     char prefs[256];
 

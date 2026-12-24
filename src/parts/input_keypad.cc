@@ -617,6 +617,10 @@ unsigned short cpart_keypad::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_keypad::GetPreferencesStr(void) {
+    return "output_pin:L1, output_pin:L2, output_pin:L3, output_pin:L4, output_pin:C1, output_pin:C2, output_pin:C3, output_pin:C4, value_pull, value_type";
+}
+
 std::string cpart_keypad::WritePreferences(void) {
     char prefs[256];
 

@@ -235,6 +235,10 @@ unsigned short cpart_LDR::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_LDR::GetPreferencesStr(void) {
+    return "output_pin:D0, output_pin:A0, value_lux, value_threshold";
+}
+
 std::string cpart_LDR::WritePreferences(void) {
     char prefs[256];
 

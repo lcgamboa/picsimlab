@@ -488,6 +488,10 @@ unsigned short cpart_lblock::GetOutputId(char* name) {
     return INVALID_ID;
 }
 
+std::string cpart_lblock::GetPreferencesStr(void) {
+    return "input_pin:In 1, input_pin:In 2, input_pin:In 3, input_pin:In 4, input_pin:In 5, input_pin:In 6, input_pin:In 7, input_pin:In 8, output_pin:Out, output_pin:LB0, value_type, value_size";
+}
+
 std::string cpart_lblock::WritePreferences(void) {
     char prefs[256];
 

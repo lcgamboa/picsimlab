@@ -192,6 +192,11 @@ public:
     virtual int PreferencesNumberFields(void) = 0;
 
     /**
+     * @brief  Return the names of the fields in preferences
+     */
+    virtual std::string GetPreferencesStr(void) = 0;
+
+    /**
      * @brief  return the input ids numbers of names used in input map
      */
     virtual unsigned short GetInputId(char* name) = 0;
