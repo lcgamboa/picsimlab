@@ -1004,6 +1004,12 @@ int rcontrol_loop(void) {
                                 sendtext(client_id,
                                          "  pwflist \"ide\"                       - list PrjWizard ide frameworks\r\n");
                             ret += sendtext(client_id,
+                                            "  pwgetact                            - get PrjWizard active project\r\n");
+                            ret += sendtext(client_id,
+                                            "  pwgettyp                            - get PrjWizard active project type\r\n");
+                            ret += sendtext(client_id,
+                                            "  pwopenact                           - open PrjWizard active project\r\n");
+                            ret += sendtext(client_id,
                                             "  pwtlist \"ide\" \"fw\"                  - list PrjWizard templates\r\n");
                             ret += sendtext(
                                 client_id, "  quit                                - quit remote control interface\r\n");
@@ -1314,6 +1320,23 @@ int rcontrol_loop(void) {
                                 ret = sendtext(client_id, "Project Wizard Supported Frameworks:\r\n");
                                 ret = sendtext(client_id, Window6.GetFrameworkList(ide));
                                 ret += sendtext(client_id, "\r\nOk\r\n>");
+                            } else {
+                                ret = sendtext(client_id, "ERROR\r\n>");
+                            }
+                        } else if (!strcmp(cmd, "pwgetact")) {
+                            // Command pwgetact =====================================================
+                            ret = sendtext(client_id, PICSimLab.GetBoard()->GetPWActiveProject().c_str());
+                            ret += sendtext(client_id, "\r\nOk\r\n>");
+                        } else if (!strcmp(cmd, "pwgettyp")) {
+                            // Command pwgettyp =====================================================
+                            ret = sendtext(client_id, PICSimLab.GetBoard()->GetPWProjectType().c_str());
+                            ret += sendtext(client_id, "\r\nOk\r\n>");
+                        } else if (!strcmp(cmd, "pwopenact")) {
+                            // Command pwopenact =====================================================
+                            int st = Window6.OpenProject(PICSimLab.GetBoard()->GetPWActiveProject(),
+                                                         PICSimLab.GetBoard()->GetPWProjectType());
+                            if (st == 0) {
+                                ret += sendtext(client_id, "Ok\r\n>");
                             } else {
                                 ret = sendtext(client_id, "ERROR\r\n>");
                             }
