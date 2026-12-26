@@ -340,6 +340,11 @@ void cpart_IO_MM74C922::ReadPropertiesWindow(void) {
     output_pins[8] = GetPWCComboSelectedPin("combo17");
 }
 
+void cpart_IO_MM74C922::Reset(void) {
+    io_MM74C922_rst(&kc);
+    _ret = 0xFFFF;
+}
+
 void cpart_IO_MM74C922::PreProcess(void) {
     memset(pins_alm, 0, 8 * sizeof(unsigned long));
 

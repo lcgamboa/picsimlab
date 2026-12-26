@@ -315,6 +315,11 @@ void cpart_IO_74xx573::ReadPropertiesWindow(void) {
     input_pins[8] = GetPWCComboSelectedPin("combo11");
 }
 
+void cpart_IO_74xx573::Reset(void) {
+    io_74xx573_rst(&lt8);
+    _ret = 0xFFFF;
+}
+
 void cpart_IO_74xx573::PreProcess(void) {
     memset(output_pins_alm, 0, 8 * sizeof(unsigned long));
 

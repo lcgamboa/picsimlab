@@ -203,6 +203,10 @@ void cpart_LCD_pcd8544::ReadPropertiesWindow(void) {
     input_pins[4] = GetPWCComboSelectedPin("combo5");
 }
 
+void cpart_LCD_pcd8544::Reset(void) {
+    lcd_pcd8544_rst(&lcd);
+}
+
 void cpart_LCD_pcd8544::Process(void) {
     const picpin* ppins = SpareParts.GetPinsValues();
 

@@ -28,7 +28,6 @@
 
 #include "../devices/lcd_hd44780.h"
 #include "../devices/mi2c_24CXXX.h"
-#include "../devices/rtc_ds1307.h"
 #include "../devices/swbounce.h"
 #include "../sim_backend/bsim_picsim.h"
 

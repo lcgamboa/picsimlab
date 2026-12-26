@@ -79,8 +79,9 @@ void bitbang_pwm_init(bitbang_pwm_t* pwm, board* pboard, const unsigned char cha
 void bitbang_pwm_end(bitbang_pwm_t* pwm) {
     dprintf("bitbang_pwm end\n");
     for (int i = 0; i < pwm->channels_count; i++) {
-        if (pwm->channels[i].pin) {
+        if (pwm->channels[i].TimerID > 0) {
             pwm->pboard->TimerUnregister(pwm->channels[i].TimerID);
+            pwm->channels[i].TimerID = 0;
         }
     }
 }

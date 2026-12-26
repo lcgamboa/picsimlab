@@ -42,20 +42,21 @@ void mpu6050_rst(mpu6050_t* mpu) {
     bitbang_i2c_rst(&mpu->bb_i2c);
     mpu->addr = 0;
 
-    for (int i = 0; i < 0x76; i++) {
-        mpu->regs[i] = 0;
-    }
-
     mpu->update = 1;
-
-    mpu->regs[PWR_MGMT_1] = 0x40;
-    mpu->regs[WHO_AM_I] = 0x68;
 
     dprintf("mpu6050 rst\n");
 }
 
 void mpu6050_init(mpu6050_t* mpu) {
     dprintf("mpu6050 init\n");
+
+    for (int i = 0; i < 0x76; i++) {
+        mpu->regs[i] = 0;
+    }
+
+    mpu->regs[PWR_MGMT_1] = 0x40;
+    mpu->regs[WHO_AM_I] = 0x68;
+
     bitbang_i2c_init(&mpu->bb_i2c, 0x68);
     mpu6050_rst(mpu);
 }

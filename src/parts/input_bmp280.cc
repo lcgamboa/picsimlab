@@ -196,6 +196,10 @@ void cpart_bmp280::ReadPropertiesWindow(void) {
     output_pins[0] = GetPWCComboSelectedPin("combo6");
 }
 
+void cpart_bmp280::Reset(void) {
+    sen_bmp280_rst(&bmp280);
+}
+
 void cpart_bmp280::PreProcess(void) {
     const picpin* ppins = SpareParts.GetPinsValues();
     sen_bmp280_setPressTemp(&bmp280, (4.0 * (200 - values[0]) + 300), (0.625 * (200 - values[1]) - 40));

@@ -40,6 +40,7 @@ public:
     void DrawOutput(const unsigned int index) override;
     void Process(void) override;
     void PostProcess(void) override;
+    void Reset(void) override;
     void ConfigurePropertiesWindow(void) override;
     void ReadPropertiesWindow(void) override;
     int PreferencesNumberFields(void) override { return 6; };

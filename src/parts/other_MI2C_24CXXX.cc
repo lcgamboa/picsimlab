@@ -257,6 +257,10 @@ void cpart_MI2C_24CXXX::ReadPropertiesWindow(void) {
     }
 }
 
+void cpart_MI2C_24CXXX::Reset(void) {
+    mi2c_rst(&mi2c);
+}
+
 void cpart_MI2C_24CXXX::PreProcess(void) {
     const picpin* ppins = SpareParts.GetPinsValues();
     unsigned char addr = 0x50;

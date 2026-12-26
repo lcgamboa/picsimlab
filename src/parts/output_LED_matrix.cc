@@ -225,6 +225,10 @@ void cpart_led_matrix::ReadPropertiesWindow(void) {
     lmode = !(strcmp(buff, "FC16") == 0);
 }
 
+void cpart_led_matrix::Reset(void) {
+    ldd_max72xx_rst(&ldd);
+}
+
 void cpart_led_matrix::Process(void) {
     const picpin* ppins = SpareParts.GetPinsValues();
 

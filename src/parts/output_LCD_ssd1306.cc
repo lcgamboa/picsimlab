@@ -208,6 +208,10 @@ void cpart_LCD_ssd1306::ReadPropertiesWindow(void) {
     }
 }
 
+void cpart_LCD_ssd1306::Reset(void) {
+    lcd_ssd1306_rst(&lcd);
+}
+
 void cpart_LCD_ssd1306::PreProcess(void) {
     if ((type_com) && (input_pins[1] > 0)) {
         SpareParts.ResetPullupBus(input_pins[1] - 1);

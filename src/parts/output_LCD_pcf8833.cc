@@ -214,6 +214,10 @@ void cpart_LCD_pcf8833::ReadPropertiesWindow(void) {
     input_pins[3] = GetPWCComboSelectedPin("combo5");
 }
 
+void cpart_LCD_pcf8833::Reset(void) {
+    lcd_pcf8833_rst(&lcd);
+}
+
 void cpart_LCD_pcf8833::Process(void) {
     const picpin* ppins = SpareParts.GetPinsValues();
 

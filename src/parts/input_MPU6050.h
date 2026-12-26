@@ -42,6 +42,7 @@ public:
     void PreProcess(void) override;
     void Process(void) override;
     void PostProcess(void) override;
+    void Reset(void) override;
     void OnMouseButtonPress(unsigned int inputId, unsigned int button, unsigned int x, unsigned int y,
                             unsigned int state) override;
     void OnMouseButtonRelease(unsigned int inputId, unsigned int button, unsigned int x, unsigned int y,

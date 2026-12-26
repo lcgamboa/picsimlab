@@ -199,6 +199,10 @@ void cpart_ds1621::ReadPropertiesWindow(void) {
     input_pins[5] = GetPWCComboSelectedPin("combo7");
 }
 
+void cpart_ds1621::Reset(void) {
+    sen_ds1621_rst(&ds1621);
+}
+
 void cpart_ds1621::PreProcess(void) {
     const picpin* ppins = SpareParts.GetPinsValues();
     unsigned char addr = 0x48;

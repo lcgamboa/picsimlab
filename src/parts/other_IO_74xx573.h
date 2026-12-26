@@ -41,6 +41,7 @@ public:
     void PreProcess(void) override;
     void Process(void) override;
     void PostProcess(void) override;
+    void Reset(void) override;
     std::string GetPictureFileName(void) override { return "../Common/IC20.svg"; };
     std::string GetMapFile(void) override { return "../Common/IC20.map"; };
     void ConfigurePropertiesWindow(void) override;

@@ -175,6 +175,10 @@ void cpart_bmp180::ReadPropertiesWindow(void) {
     input_pins[1] = GetPWCComboSelectedPin("combo2");
 }
 
+void cpart_bmp180::Reset(void) {
+    sen_bmp180_rst(&bmp180);
+}
+
 void cpart_bmp180::PreProcess(void) {
     if ((input_pins[0] > 0) && (input_pins[1] > 0)) {
         sen_bmp180_setPressTemp(&bmp180, (4.0 * (200 - values[0]) + 300), (0.625 * (200 - values[1]) - 40));

@@ -235,7 +235,8 @@ unsigned short cpart_MPU6050::GetOutputId(char* name) {
 }
 
 std::string cpart_MPU6050::GetPreferencesStr(void) {
-    return "input_pin:SCL, input_pin:SDA, input_pin:XDA, input_pin:XCL, input_pin:AD0, output_pin:INT, value_accel_x, value_accel_y, value_accel_z, value_gyro_x, value_gyro_y, value_gyro_z";
+    return "input_pin:SCL, input_pin:SDA, input_pin:XDA, input_pin:XCL, input_pin:AD0, output_pin:INT, value_accel_x, "
+           "value_accel_y, value_accel_z, value_gyro_x, value_gyro_y, value_gyro_z";
 }
 
 std::string cpart_MPU6050::WritePreferences(void) {
@@ -277,6 +278,10 @@ void cpart_MPU6050::ReadPropertiesWindow(void) {
     mpu_pins[3] = GetPWCComboSelectedPin("combo6");
     mpu_pins[4] = GetPWCComboSelectedPin("combo7");
     mpu_pins[5] = GetPWCComboSelectedPin("combo8");
+}
+
+void cpart_MPU6050::Reset(void) {
+    mpu6050_rst(&mpu);
 }
 
 void cpart_MPU6050::PreProcess(void) {

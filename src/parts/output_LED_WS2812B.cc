@@ -314,6 +314,10 @@ void cpart_led_ws2812b::ReadPropertiesWindow(void) {
     ChangeType(rows, cols, diffuser);
 }
 
+void cpart_led_ws2812b::Reset(void) {
+    led_ws2812b_rst(&led);
+}
+
 void cpart_led_ws2812b::PreProcess(void) {
     led_ws2812b_prepare(&led, pboard->MGetInstClockFreq());
 }

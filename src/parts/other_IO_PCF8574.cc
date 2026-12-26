@@ -100,6 +100,8 @@ cpart_IO_PCF8574::~cpart_IO_PCF8574(void) {
     for (int i = 0; i < 9; i++)
         SpareParts.UnregisterIOpin(output_pins[i]);
 
+    io_PCF8574_end(&ioe8);
+
     SpareParts.CanvasCmd({.partn = id, .cmd = CC_FREEBITMAP, .FreeBitmap{BitmapId}});
     SpareParts.CanvasCmd({.partn = id, .cmd = CC_DESTROY});
 }
@@ -285,6 +287,11 @@ void cpart_IO_PCF8574::ReadPropertiesWindow(void) {
     input_pins[2] = GetPWCComboSelectedPin("combo1");
     input_pins[3] = GetPWCComboSelectedPin("combo2");
     input_pins[4] = GetPWCComboSelectedPin("combo3");
+}
+
+void cpart_IO_PCF8574::Reset(void) {
+    io_PCF8574_rst(&ioe8);
+    _ret = 255;
 }
 
 void cpart_IO_PCF8574::PreProcess(void) {

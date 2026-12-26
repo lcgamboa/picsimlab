@@ -279,6 +279,7 @@ cboard_Blue_Pill::~cboard_Blue_Pill(void) {
     PICSimLab.UpdateGUI(MIPS, GT_COMBO, GA_DEL, NULL);
     PICSimLab.WindowCmd(wconfigId, NULL, PWA_WINDOWDESTROY, NULL);
     bitbang_pwm_end(&pwm_out);
+    bitbang_out_end(&rmt_out);
 }
 
 // Reset board status
