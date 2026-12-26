@@ -38,11 +38,28 @@ jobs:
             sudo softwareupdate --install-rosetta --agree-to-license
           fi
 
+          # The official installer refuses x86_64 on macOS now, although Homebrew
+          # still supports /usr/local under Rosetta. Bootstrap the Intel layout
+          # directly in /usr/local/Homebrew.
           if [ ! -x /usr/local/bin/brew ] || [ "$(env -u HOMEBREW_PREFIX -u HOMEBREW_CELLAR -u HOMEBREW_REPOSITORY arch -x86_64 /usr/local/bin/brew --prefix 2>/dev/null || true)" != "/usr/local" ]; then
             sudo rm -rf /usr/local/Homebrew /usr/local/bin/brew /usr/local/sbin/brew
-            env -u HOMEBREW_PREFIX -u HOMEBREW_CELLAR -u HOMEBREW_REPOSITORY NONINTERACTIVE=1 \
-              arch -x86_64 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+            sudo mkdir -p /usr/local/Homebrew
+            sudo chown -R "$(id -un):$(id -gn)" /usr/local/Homebrew
+            git clone --depth=1 https://github.com/Homebrew/brew /usr/local/Homebrew
+
+            for d in bin sbin etc include lib libexec opt share var Frameworks Cellar Caskroom; do
+              sudo mkdir -p "/usr/local/$d"
+            done
+            sudo mkdir -p /usr/local/lib/pkgconfig /usr/local/share/aclocal \
+              /usr/local/share/doc /usr/local/share/info /usr/local/share/locale \
+              /usr/local/share/man /usr/local/var/homebrew/linked
+            sudo chown -R "$(id -un):$(id -gn)" \
+              /usr/local/Cellar /usr/local/Caskroom /usr/local/opt /usr/local/Frameworks \
+              /usr/local/etc /usr/local/include /usr/local/lib /usr/local/libexec \
+              /usr/local/share /usr/local/var /usr/local/bin /usr/local/sbin
+            ln -sfn ../Homebrew/bin/brew /usr/local/bin/brew
           fi
+
           env -u HOMEBREW_PREFIX -u HOMEBREW_CELLAR -u HOMEBREW_REPOSITORY \
             arch -x86_64 /usr/local/bin/brew --version
 
