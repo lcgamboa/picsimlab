@@ -172,6 +172,10 @@ void cpart_RTC_pfc8563::ReadPropertiesWindow(void) {
     input_pins[3] = GetPWCComboSelectedPin("combo7");
 }
 
+void cpart_RTC_pfc8563::Reset(void) {
+    rtc_pfc8563_rst(&rtc);
+}
+
 void cpart_RTC_pfc8563::PreProcess(void) {
     if (input_pins[1] > 0) {
         SpareParts.ResetPullupBus(input_pins[1] - 1);

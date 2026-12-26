@@ -40,6 +40,7 @@ public:
     void DrawOutput(const unsigned int index) override;
     void PreProcess(void) override;
     void Process(void) override;
+    void Reset(void) override;
     std::string GetPictureFileName(void) override { return "../Common/IC8.svg"; };
     std::string GetMapFile(void) override { return "../Common/IC8.map"; };
     void ConfigurePropertiesWindow(void) override;

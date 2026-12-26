@@ -96,7 +96,6 @@ void rtc_ds1307_rst(rtc_ds1307_t* rtc) {
     rtc->addr = 0;
     rtc->ucont = 0;
     rtc->alarm = 0;
-    rtc->backup_mday = 0;
     dprintf("rtc rst\n");
 }
 
@@ -322,7 +321,8 @@ void rtc_ds1307_setUtime(rtc_ds1307_t* rtc, time_t utime) {
 }
 
 time_t rtc_ds1307_getUtime(rtc_ds1307_t* rtc) {
-    return mktime(&rtc->dtime);
+    struct tm tmp = rtc->dtime;
+    return mktime(&tmp);
 }
 
 void rtc_ds1307_end(rtc_ds1307_t* rtc) {
@@ -346,10 +346,12 @@ unsigned char rtc_ds1307_I2C_io(rtc_ds1307_t* rtc, unsigned char scl, unsigned c
 
                 switch (rtc->addr) {
                     case DS_SECONDS:
-                        rtc->dtime.tm_sec = (((rtc->bb_i2c.datar & 0xF0) >> 4) * 10) + (rtc->bb_i2c.datar & 0x0F);
+                        rtc->dtime.tm_sec =
+                            ((((rtc->bb_i2c.datar & 0x70) >> 4) * 10) + (rtc->bb_i2c.datar & 0x0F));
                         break;
                     case DS_MINUTES:
-                        rtc->dtime.tm_min = (((rtc->bb_i2c.datar & 0xF0) >> 4) * 10) + (rtc->bb_i2c.datar & 0x0F);
+                        rtc->dtime.tm_min =
+                            ((((rtc->bb_i2c.datar & 0x70) >> 4) * 10) + (rtc->bb_i2c.datar & 0x0F));
                         break;
                     case DS_HOURS:
                         if (rtc->bb_i2c.datar & 0x40) {      // 12h mode
@@ -371,23 +373,19 @@ unsigned char rtc_ds1307_I2C_io(rtc_ds1307_t* rtc, unsigned char scl, unsigned c
                         }
                         break;
                     case DS_DATE:
-                        rtc->dtime.tm_mday = (((rtc->bb_i2c.datar & 0xF0) >> 4) * 10) + (rtc->bb_i2c.datar & 0x0F);
-                        rtc->backup_mday = rtc->dtime.tm_mday;
+                        rtc->dtime.tm_mday =
+                            ((((rtc->bb_i2c.datar & 0x30) >> 4) * 10) + (rtc->bb_i2c.datar & 0x0F));
                         break;
                     case DS_DAY: {
-                        int wday = rtc->bb_i2c.datar;
+                        int wday = (((rtc->bb_i2c.datar & 0x70) >> 4) * 10) + (rtc->bb_i2c.datar & 0x0F);
                         if (wday == 7)
                             wday = 0;
-                        rtc->dtime.tm_wday = (((wday & 0xF0) >> 4) * 10) + (wday & 0x0F);
+                        rtc->dtime.tm_wday = wday;
                     } break;
-                    case DS_MONTH:
-                        rtc->dtime.tm_mon =
-                            ((((rtc->bb_i2c.datar - 1) & 0xF0) >> 4) * 10) + ((rtc->bb_i2c.datar - 1) & 0x0F);
-                        if (rtc->backup_mday) {
-                            rtc->dtime.tm_mday = rtc->backup_mday;
-                            rtc->backup_mday = 0;
-                        }
-                        break;
+                    case DS_MONTH: {
+                        int month = (((rtc->bb_i2c.datar & 0x10) >> 4) * 10) + (rtc->bb_i2c.datar & 0x0F);
+                        rtc->dtime.tm_mon = month - 1;
+                    } break;
                     case DS_YEAR:
                         rtc->dtime.tm_year = (rtc->dtime.tm_year - (rtc->dtime.tm_year % 100)) +
                                              ((((rtc->bb_i2c.datar & 0xF0) >> 4) * 10) + (rtc->bb_i2c.datar & 0x0F));
@@ -395,6 +393,7 @@ unsigned char rtc_ds1307_I2C_io(rtc_ds1307_t* rtc, unsigned char scl, unsigned c
                     default:
                         break;
                 }
+                rtc->dtime.tm_isdst = -1;
                 dprintf("====>new %s", rtc_asctime(&rtc->dtime));
                 rtc->addr++;
                 if (rtc->addr > 63) {

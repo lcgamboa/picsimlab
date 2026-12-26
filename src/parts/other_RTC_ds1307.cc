@@ -167,6 +167,10 @@ void cpart_RTC_ds1307::ReadPropertiesWindow(void) {
     input_pins[2] = GetPWCComboSelectedPin("combo7");
 }
 
+void cpart_RTC_ds1307::Reset(void) {
+    rtc_ds1307_rst(&rtc2);
+}
+
 void cpart_RTC_ds1307::PreProcess(void) {
     if (input_pins[0] > 0) {
         SpareParts.ResetPullupBus(input_pins[0] - 1);
