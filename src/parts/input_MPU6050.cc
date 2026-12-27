@@ -26,6 +26,7 @@
 // FIXME remove lxrad
 
 #include "input_MPU6050.h"
+#include <cmath>
 #include "../lib/oscilloscope.h"
 #include "../lib/picsimlab.h"
 #include "../lib/spareparts.h"
@@ -255,7 +256,7 @@ int cpart_MPU6050::ReadPreferences(std::string value) {
                      &mpu_pins[1], &mpu_pins[2], &mpu_pins[3], &mpu_pins[4], &mpu_pins[5], &regval[0], &regval[1],
                      &regval[2], &regval[3], &regval[4], &regval[5]);
 
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 6 && ret > (i + 6); i++) {
         setMpuReg(i, regval[i]);
     }
     Reset();
@@ -335,27 +336,27 @@ void cpart_MPU6050::setMpuReg(unsigned char addr, unsigned char val) {
     switch (addr) {
         case 0:
             reg = ACCEL_XOUT_H;
-            sv = (val - 100) * asens;
+            sv = std::lround((val - 100) * asens);
             break;
         case 1:
             reg = ACCEL_YOUT_H;
-            sv = (val - 100) * asens;
+            sv = std::lround((val - 100) * asens);
             break;
         case 2:
             reg = ACCEL_ZOUT_H;
-            sv = (val - 100) * asens;
+            sv = std::lround((val - 100) * asens);
             break;
         case 3:
             reg = GYRO_XOUT_H;
-            sv = (val - 100) * gsens;
+            sv = std::lround((val - 100) * gsens);
             break;
         case 4:
             reg = GYRO_YOUT_H;
-            sv = (val - 100) * gsens;
+            sv = std::lround((val - 100) * gsens);
             break;
         case 5:
             reg = GYRO_ZOUT_H;
-            sv = (val - 100) * gsens;
+            sv = std::lround((val - 100) * gsens);
             break;
     }
 
@@ -370,27 +371,27 @@ unsigned char cpart_MPU6050::getValues(unsigned char addr) {
     switch (addr) {
         case 0:
             temp = ((mpu.regs[ACCEL_XOUT_H] << 8) + mpu.regs[ACCEL_XOUT_L]);
-            value = (temp / asens) + 100;
+            value = std::lround(temp / asens) + 100;
             break;
         case 1:
             temp = ((mpu.regs[ACCEL_YOUT_H] << 8) + mpu.regs[ACCEL_YOUT_L]);
-            value = (temp / asens) + 100;
+            value = std::lround(temp / asens) + 100;
             break;
         case 2:
             temp = ((mpu.regs[ACCEL_ZOUT_H] << 8) + mpu.regs[ACCEL_ZOUT_L]);
-            value = (temp / asens) + 100;
+            value = std::lround(temp / asens) + 100;
             break;
         case 3:
             temp = ((mpu.regs[GYRO_XOUT_H] << 8) + mpu.regs[GYRO_XOUT_L]);
-            value = (temp / gsens) + 100;
+            value = std::lround(temp / gsens) + 100;
             break;
         case 4:
             temp = ((mpu.regs[GYRO_YOUT_H] << 8) + mpu.regs[GYRO_YOUT_L]);
-            value = (temp / gsens) + 100;
+            value = std::lround(temp / gsens) + 100;
             break;
         case 5:
             temp = ((mpu.regs[GYRO_ZOUT_H] << 8) + mpu.regs[GYRO_ZOUT_L]);
-            value = (temp / gsens) + 100;
+            value = std::lround(temp / gsens) + 100;
             break;
     }
 
