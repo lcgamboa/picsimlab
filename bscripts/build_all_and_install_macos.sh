@@ -42,9 +42,7 @@ fi
 echo "Homebrew is installed correctly. Proceeding..."
 
 echo -e "\033[1;32m ---------------------- installing deps from homebrew ---------------------\033[0m"
-brew tap osx-cross/homebrew-avr
-brew trust osx-cross/avr
-brew install -y pkg-config wxwidgets openal-soft cmake avr-gcc libelf gpsim
+brew install -y pkg-config wxwidgets openal-soft cmake libelf gpsim
 echo -e "\033[1;32m ---------------------- installing python using uv--- ---------------------\033[0m"
 if [ "$(uname -m)" = "x86_64" ]; then
     # Homebrew no longer provides x86_64 bottles for macOS 26. Installing uv
@@ -87,6 +85,11 @@ cd ..
 echo -e "\033[1;32m ---------------------- build and install simavr ------------------------- \033[0m"
 cd simavr
 git pull --no-rebase
+# simavr's Makefile requires an avr-gcc Cellar directory on macOS even for
+# build-simavr, but avr-gcc is only used by its examples/tests targets.
+if [ "$(uname)" = "Darwin" ]; then
+    mkdir -p "$(brew --prefix)/Cellar/avr-gcc-not-installed"
+fi
 cl make clean
 cl make build-simavr -j$(getconf _NPROCESSORS_ONLN)
 cl make install-simavr

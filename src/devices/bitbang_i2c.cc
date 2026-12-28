@@ -49,9 +49,10 @@ void bitbang_i2c_rst(bitbang_i2c_t* i2c) {
     i2c->bit = 0xFF;
     i2c->byte = 0xFF;
     i2c->datab = 0;
-    i2c->ret = 0;
+    i2c->ret = 1;
     i2c->status = 0;
     i2c->data_reading = 0;
+    i2c->ack = 1;
     i2c->ctrl_on = 0;
     dprintf("bitbang_i2c %2x rst\n", i2c->addr >> 1);
 }
@@ -65,115 +66,122 @@ void bitbang_i2c_init(bitbang_i2c_t* i2c, const unsigned char addr, const unsign
 
 unsigned char bitbang_i2c_io(bitbang_i2c_t* i2c, const unsigned char scl, const unsigned char sda) {
     if ((i2c->sdao == sda) && (i2c->sclo == scl)) {
-        // No edge, return the last value
-        // dprintf ("bitbang_i2c %2x nret = %i\n", i2c->addr >> 1, i2c->ret);
         return i2c->ret;
     }
 
-    if ((i2c->sdao == 1) && (sda == 0) && (scl == 1) && (i2c->sclo == 1)) {
+    const unsigned char sda_fall = (i2c->sdao == 1) && (sda == 0);
+    const unsigned char sda_rise = (i2c->sdao == 0) && (sda == 1);
+    const unsigned char scl_fall = (i2c->sclo == 1) && (scl == 0);
+    const unsigned char scl_rise = (i2c->sclo == 0) && (scl == 1);
+
+    if (sda_fall && scl && i2c->sclo) {
         // start
         i2c->bit = 0;
         i2c->byte = 0;
         i2c->datab = 0;
-        i2c->ret = 0;
+        i2c->ret = 1;
         i2c->data_reading = 0;
+        i2c->ack = 1;
         dprintf("---->i2c start %02x!\n", i2c->addr >> 1);
         i2c->status = I2C_START;
-    }
-
-    if ((i2c->sdao == 0) && (sda == 1) && (scl == 1) && (i2c->sclo == 1)) {
+    } else if (sda_rise && scl && i2c->sclo) {
         // stop
         i2c->bit = 0xFF;
         i2c->byte = 0xFF;
-        i2c->ret = 0;
+        i2c->datab = 0;
+        i2c->ret = 1;
         i2c->data_reading = 0;
         dprintf("---> i2c stop %02x!\n", i2c->addr >> 1);
         i2c->status = I2C_STOP;
-    }
-
-    if ((i2c->bit < 9) && (i2c->sclo == 0) && (scl == 1)) {
-        // data in
+    } else if (scl_rise) {
+        // sample data on rising edge of scl
         if (i2c->bit < 8) {
-            i2c->datab |= (sda << (7 - i2c->bit));
-        }
-        // dprintf ("recv %02x %i %i (%02X)\n", i2c->addr >> 1, i2c->bit, i2c->ret, i2c->datab);
-        i2c->bit++;
-    }
-
-    if ((i2c->bit < 9) && (i2c->sclo == 1) && (scl == 0) && i2c->data_reading) {
-        // data out
-        if (i2c->bit < 8) {
-            i2c->ret = ((i2c->datas & (1 << (7 - i2c->bit))) > 0);
-            // dprintf ("send %02x %i %i (%02X)\n", i2c->addr >> 1, i2c->bit, i2c->ret, i2c->datas);
-        } else {
-            i2c->ret = ACK;
-        }
-    }
-
-    if (i2c->bit == 8) {
-        if (i2c->byte == 0)  // ADDR
-        {
-            if ((i2c->datab & i2c->addr_mask) == i2c->addr) {
-                // valid address
-                i2c->ret = ACK;
-            } else {
-                // invalid address
-                i2c->ret = NACK;
+            if (!i2c->data_reading) {
+                i2c->datab |= (sda << (7 - i2c->bit));
             }
-        } else if (!i2c->data_reading) {
-            // data
-            i2c->ret = ACK;
+        } else if ((i2c->bit == 8) && i2c->data_reading) {
+            // ack/nack from master after a read byte
+            i2c->ack = sda;
         }
-    }
 
-    if (i2c->bit == 9) {
-        dprintf("bitbang_i2c %02x data %02X\n", i2c->addr >> 1, i2c->datab);
+        if (i2c->bit < 9) {
+            i2c->bit++;
+        }
 
-        if (i2c->byte == 0)  // ADDR
-        {
-            if ((i2c->datab & i2c->addr_mask) == i2c->addr)  // valid address
+        if (i2c->bit == 9) {
+            dprintf("bitbang_i2c %02x data %02X\n", i2c->addr >> 1, i2c->datab);
+
+            if (i2c->byte == 0)  // ADDR
             {
-                dprintf("bitbang_i2c %2x addr OK %02X\n", i2c->addr >> 1, (i2c->datab & i2c->addr_mask) >> 1);
+                if ((i2c->datab & i2c->addr_mask) == i2c->addr)  // valid address
+                {
+                    dprintf("bitbang_i2c %2x addr OK %02X\n", i2c->addr >> 1, (i2c->datab & i2c->addr_mask) >> 1);
 
-                if (i2c->datab & 0x01) {
-                    i2c->data_reading = 1;
-                    dprintf("bitbang_i2c %02x READ \n", i2c->addr >> 1);
-                    i2c->status = I2C_DATAR;
-                } else {
-                    i2c->status = I2C_ADDR;
+                    if (i2c->datab & 0x01) {
+                        i2c->data_reading = 1;
+                        dprintf("bitbang_i2c %02x READ \n", i2c->addr >> 1);
+                        i2c->status = I2C_DATAR;
+                    } else {
+                        i2c->data_reading = 0;
+                        i2c->status = I2C_ADDR;
+                    }
+                    i2c->datar = i2c->datab;
+                    i2c->bit = 0;
+                    i2c->datab = 0;
+                    i2c->byte++;
+                } else  // invalid address
+                {
+                    dprintf("bitbang_i2c %2x addr NOK %02X\n", i2c->addr >> 1, (i2c->datab & 0xFE) >> 1);
+                    i2c->bit = 0xFF;
+                    i2c->byte = 0xFF;
                 }
+            } else if (!i2c->data_reading)  // data
+            {
+                dprintf("bitbang_i2c %2x received OK %02X\n", i2c->addr >> 1, i2c->datab);
                 i2c->datar = i2c->datab;
                 i2c->bit = 0;
                 i2c->datab = 0;
                 i2c->byte++;
-                // i2c->ret = 0;
-            } else  // invalid address
-            {
-                dprintf("bitbang_i2c %2x addr NOK %02X\n", i2c->addr >> 1, (i2c->datab & 0xFE) >> 1);
-                i2c->bit = 0xFF;
-                i2c->byte = 0xFF;
+                i2c->status = I2C_DATAW;
+            } else if (i2c->data_reading) {
+                i2c->datar = i2c->datab;
+                i2c->bit = 0;
+                i2c->datab = 0;
+                i2c->byte++;
+                if (i2c->ack == ACK) {
+                    i2c->status = I2C_DATAR;
+                    dprintf("bitbang_i2c %2x need data to send\n", i2c->addr >> 1);
+                } else {
+                    // master nack: release SDA and stop reading
+                    i2c->data_reading = 0;
+                    i2c->ret = 1;
+                }
             }
-        } else if (!i2c->data_reading)  // data
-        {
-            dprintf("bitbang_i2c %2x received OK %02X\n", i2c->addr >> 1, i2c->datab);
-            i2c->datar = i2c->datab;
-            i2c->bit = 0;
-            i2c->datab = 0;
-            i2c->byte++;
-            i2c->status = I2C_DATAW;
-        } else if (i2c->data_reading) {
-            i2c->datar = i2c->datab;
-            i2c->bit = 0;
-            i2c->datab = 0;
-            i2c->byte++;
-            i2c->status = I2C_DATAR;
-            dprintf("bitbang_i2c %2x need data to send\n", i2c->addr >> 1);
+        }
+    } else if (scl_fall) {
+        // change data output on falling edge of scl
+        if (i2c->data_reading) {
+            if (i2c->bit < 8) {
+                i2c->ret = ((i2c->datas & (1 << (7 - i2c->bit))) > 0);
+            } else {
+                // release SDA for master ack/nack
+                i2c->ret = 1;
+            }
+        } else if ((i2c->bit == 8) && (i2c->byte != 0xFF)) {
+            // ack/nack address or data byte
+            if (i2c->byte == 0) {
+                i2c->ret = ((i2c->datab & i2c->addr_mask) == i2c->addr) ? ACK : NACK;
+            } else {
+                i2c->ret = ACK;
+            }
+        } else {
+            // release SDA while receiving or after ack
+            i2c->ret = 1;
         }
     }
 
     i2c->sdao = sda;
     i2c->sclo = scl;
-    // dprintf ("bitbang_i2c %2x ret = %i\n", i2c->addr >> 1, i2c->ret);
     return i2c->ret;
 }
 
