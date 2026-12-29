@@ -78,7 +78,7 @@ MSYS2_PACKAGES=(
 	mingw-w64-i686-zstd-1.6.0-1-any.pkg.tar.zst
 )
 
-for cmd in wget tar unzip zip cmake git patch perl python3 sha256sum \
+for cmd in wget tar unzip zip cmake git patch perl python3 sha256sum bzip2 ninja \
 		i686-w64-mingw32-g++ i686-w64-mingw32-gcc \
 		i686-w64-mingw32-g++-posix i686-w64-mingw32-gcc-posix \
 		i686-w64-mingw32-objdump; do
@@ -378,7 +378,14 @@ qemu_checkout() {
 # slirp.pc declares glib-2.0 as a public requirement, which makes meson also
 # pick the static glib archive and duplicate symbols with QEMU's shared glib.
 # QEMU links glib explicitly, so remove that transitive requirement.
-sed -i '/^Requires: glib-2.0/d' "$MSYS2_ROOT/mingw32/lib/pkgconfig/slirp.pc"
+slirp_pc="$MSYS2_ROOT/mingw32/lib/pkgconfig/slirp.pc"
+sed -i '/^Requires: glib-2.0/d; /^Cflags.private:/d' "$slirp_pc"
+# The MSYS2 static libslirp.a references CRT symbols (e.g. stat64) that are
+# not provided by Ubuntu 24.04's MinGW CRT, and Meson older than 1.9 ignores
+# Cflags.private. Link against libslirp's DLL import library instead; the
+# runtime DLL dependency copy below includes libslirp-0.dll automatically.
+cp -f "$MSYS2_ROOT/mingw32/lib/libslirp.dll.a" \
+	"$MSYS2_ROOT/mingw32/lib/libslirp.a"
 
 # MSYS2's i686 libslirp 4.9.1 header defines slirp_ssize_t as SSIZE_T (long),
 # while QEMU 9.2 uses ssize_t (int). Both are 32-bit on i686; use ssize_t to
@@ -395,12 +402,27 @@ qemu_configure_flags() {
 make_qemu_dll() {
 	local base="$1"
 	local lib="$2"
-	rm -f "${base}.exe"
+	local link_rsp="${base}.dll.rsp"
+	rm -f "${base}.exe" "${base}.exe.rsp" "$link_rsp"
 	cl ninja -d keeprsp
-	sed -i "s/${base}\.exe\.p\/system_main\.c\.obj//g" "${base}.exe.rsp"
-	sed -i "s/-o ${base}\.exe/-shared -o $lib/g" "${base}.exe.rsp"
-	sed -i '$ s/$/ -Wl,--export-all-symbols/' "${base}.exe.rsp"
-	cl i686-w64-mingw32-gcc -m32 -ggdb "@${base}.exe.rsp" \
+	if [ -f "${base}.exe.rsp" ]; then
+		cp "${base}.exe.rsp" "$link_rsp"
+	else
+		# Older Meson (e.g. 1.5.0 used by QEMU on Ubuntu 24.04) does not
+		# use response files for linking. Take the full link command from
+		# ninja and convert it to a response file ourselves.
+		local cmd
+		cmd="$(ninja -t commands "${base}.exe" | tail -n 1)"
+		if [[ "$cmd" == *"@${base}.exe.rsp"* ]]; then
+			echo "Could not obtain QEMU link command for ${base}.exe" >&2
+			exit 1
+		fi
+		printf '%s\n' "${cmd#* }" > "$link_rsp"
+	fi
+	sed -i "s/${base}\.exe\.p\/system_main\.c\.obj//g" "$link_rsp"
+	sed -i "s/-o ${base}\.exe/-shared -o $lib/g" "$link_rsp"
+	sed -i '$ s/$/ -Wl,--export-all-symbols/' "$link_rsp"
+	cl i686-w64-mingw32-gcc -m32 -ggdb "@${link_rsp}" \
 		-static-libgcc -static-libstdc++
 }
 

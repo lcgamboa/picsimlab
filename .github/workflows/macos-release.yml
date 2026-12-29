@@ -58,15 +58,6 @@ jobs:
               /usr/local/etc /usr/local/include /usr/local/lib /usr/local/libexec \
               /usr/local/share /usr/local/var /usr/local/bin /usr/local/sbin
 
-            # Remove runner Python.framework symlinks that conflict with
-            # Homebrew's python@3.15 link step.
-            for f in /usr/local/bin/*; do
-              [ -L "$f" ] || continue
-              case "$(readlink "$f")" in
-                /Library/Frameworks/Python.framework/*) sudo rm -f "$f" ;;
-              esac
-            done
-
             ln -sfn ../Homebrew/bin/brew /usr/local/bin/brew
           fi
 
