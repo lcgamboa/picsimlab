@@ -147,7 +147,7 @@ void CPWindow1::draw1_EvMouseButtonPress(CControl *control, const uint button,
         } else {
           temp.Printf("set pin[%02i] 0", i + 1);
         }
-        send_cmd(temp);
+        send_cmd((const char*)temp.c_str());
         // printf(buff);
         return;
       } else if (pins[i].type == 'A') {
@@ -175,7 +175,7 @@ void CPWindow1::draw1_EvMouseButtonPress(CControl *control, const uint button,
         if (val > 5.0)
           val = 5.0;
         temp.Printf("set apin[%02i] %f", i + 1, val);
-        send_cmd(temp);
+        send_cmd((const char*)temp.c_str());
         // printf(buff);
         return;
       }
@@ -185,10 +185,10 @@ void CPWindow1::draw1_EvMouseButtonPress(CControl *control, const uint button,
     if (PointInside(i, (int)(fx - offsetx), (int)(fy - offsety)) == 2) {
       if ((pins[i].type == 'D') && (pins[i].dir == 'I')) {
         temp.Printf("set apin[%02i] 2.500", i + 1);
-        send_cmd(temp);
+        send_cmd((const char*)temp.c_str());
       } else if (pins[i].type == 'A') {
         temp.Printf("set pin[%02i] 0", i + 1);
-        send_cmd(temp);
+        send_cmd((const char*)temp.c_str());
       }
     }
   }

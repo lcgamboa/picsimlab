@@ -1,0 +1,557 @@
+#!/bin/bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR/.."
+
+. VERSION
+
+VERSION="${VERSION}_${DATE}"
+
+BUILD_EXPERIMENTAL=""
+TARGET=all
+if [ "$#" -ne 0 ]; then
+	BUILD_EXPERIMENTAL=1
+	TARGET=exp
+fi
+
+# show errors in color red
+set -o pipefail
+cl()("$@" 2>&1>&3 | sed $'s,.*,\e[31m&\e[m,'>&2)3>&1
+
+log() {
+	echo -e "\033[1;32m$*\033[0m"
+}
+
+MIRROR="${MSYS2_MIRROR:-https://mirror.msys2.org/mingw/mingw64}"
+BASE_DIR="$(pwd)"
+BUILD_DIR="$BASE_DIR/build_all/w64_msys2"
+CACHE_DIR="$BUILD_DIR/cache"
+MSYS2_ROOT="$BUILD_DIR/msys2_root"
+DEV_DIR="$BASE_DIR/dev_w64"
+RUNTIME_DIR="$BASE_DIR/picsimlab_win64"
+PATCH_DIR="$BASE_DIR/bscripts/patches"
+
+# Packages used from the MSYS2 MINGW64 repository.
+# Versions are pinned to keep the build reproducible; update them from
+# https://mirror.msys2.org/mingw/mingw64/ when needed.
+MSYS2_PACKAGES=(
+	mingw-w64-x86_64-brotli-1.2.1-2-any.pkg.tar.zst
+	mingw-w64-x86_64-bzip2-1.0.8-4-any.pkg.tar.zst
+	mingw-w64-x86_64-cc-libs-16.2.0-9-any.pkg.tar.zst
+	mingw-w64-x86_64-curl-winssl-8.24.0-1-any.pkg.tar.zst
+	mingw-w64-x86_64-expat-2.11.0-1-any.pkg.tar.zst
+	mingw-w64-x86_64-gettext-runtime-1.0-2-any.pkg.tar.zst
+	mingw-w64-x86_64-giflib-6.1.3-2-any.pkg.tar.zst
+	mingw-w64-x86_64-glib2-2.90.3-2-any.pkg.tar.zst
+	mingw-w64-x86_64-jbigkit-2.2-1-any.pkg.tar.zst
+	mingw-w64-x86_64-lerc-4.3.1-1-any.pkg.tar.zst
+	mingw-w64-x86_64-libdeflate-1.27-1-any.pkg.tar.zst
+	mingw-w64-x86_64-libffi-3.8.3-1-any.pkg.tar.zst
+	mingw-w64-x86_64-libgcc-16.2.0-9-any.pkg.tar.zst
+	mingw-w64-x86_64-libgcrypt-1.12.5-1-any.pkg.tar.zst
+	mingw-w64-x86_64-libgpg-error-1.62-1-any.pkg.tar.zst
+	mingw-w64-x86_64-libiconv-1.19.1-1-any.pkg.tar.zst
+	mingw-w64-x86_64-libidn2-2.3.8-5-any.pkg.tar.zst
+	mingw-w64-x86_64-libjpeg-turbo-3.2.2-1-any.pkg.tar.zst
+	mingw-w64-x86_64-libmysofa-1.3.5-1-any.pkg.tar.zst
+	mingw-w64-x86_64-libpng-1.6.59-2-any.pkg.tar.zst
+	mingw-w64-x86_64-libpsl-0.23.3-1-any.pkg.tar.zst
+	mingw-w64-x86_64-libslirp-4.9.3-1-any.pkg.tar.zst
+	mingw-w64-x86_64-libssh2-wincng-1.11.1-4-any.pkg.tar.zst
+	mingw-w64-x86_64-libstdc++-16.2.0-9-any.pkg.tar.zst
+	mingw-w64-x86_64-libtiff-4.7.2-3-any.pkg.tar.zst
+	mingw-w64-x86_64-libunistring-1.5-1-any.pkg.tar.zst
+	mingw-w64-x86_64-libwebp-1.6.0-1-any.pkg.tar.zst
+	mingw-w64-x86_64-libwinpthread-14.0.0.r861.g1ab7bf398-1-any.pkg.tar.zst
+	mingw-w64-x86_64-openal-1.25.2-1-any.pkg.tar.zst
+	mingw-w64-x86_64-pcre2-10.50-2-any.pkg.tar.zst
+	mingw-w64-x86_64-pixman-0.46.4-3-any.pkg.tar.zst
+	mingw-w64-x86_64-tzdata-2026f-1-any.pkg.tar.zst
+	mingw-w64-x86_64-wineditline-2.208-1-any.pkg.tar.zst
+	mingw-w64-x86_64-winpthreads-14.0.0.r861.g1ab7bf398-1-any.pkg.tar.zst
+	mingw-w64-x86_64-wxwidgets3.2-common-3.2.11-1-any.pkg.tar.zst
+	mingw-w64-x86_64-wxwidgets3.2-common-libs-3.2.11-1-any.pkg.tar.zst
+	mingw-w64-x86_64-wxwidgets3.2-msw-3.2.11-1-any.pkg.tar.zst
+	mingw-w64-x86_64-wxwidgets3.2-msw-libs-3.2.11-1-any.pkg.tar.zst
+	mingw-w64-x86_64-xz-5.8.5-1-any.pkg.tar.zst
+	mingw-w64-x86_64-zlib-1.4-4-any.pkg.tar.zst
+	mingw-w64-x86_64-zstd-1.6.0-1-any.pkg.tar.zst
+)
+
+for cmd in wget tar unzip zip cmake git patch perl python3 sha256sum \
+		x86_64-w64-mingw32-g++ x86_64-w64-mingw32-gcc \
+		x86_64-w64-mingw32-g++-posix x86_64-w64-mingw32-gcc-posix \
+		x86_64-w64-mingw32-objdump; do
+	if ! command -v "$cmd" >/dev/null 2>&1; then
+		echo "Required command not found: $cmd" >&2
+		exit 1
+	fi
+done
+
+if command -v unzstd >/dev/null 2>&1; then
+	ZSTD_PROG="unzstd"
+elif command -v zstd >/dev/null 2>&1; then
+	ZSTD_PROG="zstd -d"
+else
+	echo "Required command not found: unzstd (install zstd)" >&2
+	exit 1
+fi
+
+download() {
+	local url="$1"
+	local dest="$2"
+	if [ ! -s "$dest" ]; then
+		mkdir -p "$(dirname "$dest")"
+		rm -f "$dest.part"
+		log "Downloading $(basename "$dest")"
+		cl wget -q -O "$dest.part" "$url"
+		mv "$dest.part" "$dest"
+	fi
+}
+
+prepare_git_source() {
+	local url="$1"
+	local dir="$2"
+	local branch="${3:-}"
+	if [ ! -d "$dir/.git" ]; then
+		if [ -n "$branch" ]; then
+			cl git clone --depth 1 --branch "$branch" "$url" "$dir"
+		else
+			cl git clone --depth 1 "$url" "$dir"
+		fi
+	fi
+	git -C "$dir" reset --hard -q
+	git -C "$dir" clean -fdxq
+}
+
+mkdir -p "$BUILD_DIR" "$CACHE_DIR/msys2" "$BUILD_DIR/bin"
+
+log "-------------------------- MSYS2 packages --------------------------"
+rm -rf "$MSYS2_ROOT"
+mkdir -p "$MSYS2_ROOT"
+for pkg in "${MSYS2_PACKAGES[@]}"; do
+	download "$MIRROR/$pkg" "$CACHE_DIR/msys2/$pkg"
+	cl tar --use-compress-program="$ZSTD_PROG" --no-same-owner \
+		-xf "$CACHE_DIR/msys2/$pkg" -C "$MSYS2_ROOT"
+done
+
+log "------------------------- prepare dev_w64 --------------------------"
+rm -rf "$DEV_DIR"
+mkdir -p "$DEV_DIR/include" "$DEV_DIR/lib"
+
+cp -a "$MSYS2_ROOT/mingw64/include/." "$DEV_DIR/include/"
+cp -a "$MSYS2_ROOT"/mingw64/lib/*.dll.a "$DEV_DIR/lib/"
+cp -a "$MSYS2_ROOT/mingw64/lib/glib-2.0" "$DEV_DIR/lib/"
+cp -a "$MSYS2_ROOT/mingw64/lib/wx" "$DEV_DIR/lib/"
+
+# Paths/names expected by the existing Makefile.cross.
+ln -sfn msw-unicode-3.2 "$DEV_DIR/lib/wx/include/x86_64-w64-mingw32-msw-unicode-3.2"
+ln -sfn libwx_mswu_core-3.2.dll.a "$DEV_DIR/lib/libwx_mswu_core-3.2-x86_64-w64-mingw32.dll.a"
+ln -sfn libwx_baseu-3.2.dll.a "$DEV_DIR/lib/libwx_baseu-3.2-x86_64-w64-mingw32.dll.a"
+ln -sfn libopenal.dll.a "$DEV_DIR/lib/libOpenAL32.dll.a"
+
+# pkg-config wrapper used by gpsim and qemu.
+PKGCONFIG_WRAP="$BUILD_DIR/bin/x86_64-w64-mingw32-pkg-config"
+cat > "$PKGCONFIG_WRAP" <<EOF
+#!/bin/bash
+export PKG_CONFIG_LIBDIR="$MSYS2_ROOT/mingw64/lib/pkgconfig"
+export PKG_CONFIG_SYSROOT_DIR="$MSYS2_ROOT"
+exec pkg-config "\$@"
+EOF
+chmod +x "$PKGCONFIG_WRAP"
+
+# Use the POSIX-thread MinGW toolchain to match MSYS2's C/C++ runtime ABI,
+# and link C++ code dynamically against the MSYS2 libstdc++/libgcc DLLs.
+POSIX_CXX="$(command -v x86_64-w64-mingw32-g++-posix)"
+POSIX_CC="$(command -v x86_64-w64-mingw32-gcc-posix)"
+cat > "$BUILD_DIR/bin/x86_64-w64-mingw32-g++" <<EOF
+#!/bin/bash
+args=()
+for a in "\$@"; do
+	case "\$a" in
+		-static-libgcc|-static-libstdc++) ;;
+		*) args+=("\$a") ;;
+	esac
+done
+exec "$POSIX_CXX" "\${args[@]}"
+EOF
+cat > "$BUILD_DIR/bin/x86_64-w64-mingw32-gcc" <<EOF
+#!/bin/bash
+exec "$POSIX_CC" "\$@"
+EOF
+chmod +x "$BUILD_DIR/bin/x86_64-w64-mingw32-g++" "$BUILD_DIR/bin/x86_64-w64-mingw32-gcc"
+
+export PATH="$BUILD_DIR/bin:$PATH"
+export PKG_CONFIG_LIBDIR="$MSYS2_ROOT/mingw64/lib/pkgconfig"
+export PKG_CONFIG_SYSROOT_DIR="$MSYS2_ROOT"
+
+log "------------------------- prepare runtime --------------------------"
+rm -rf "$RUNTIME_DIR"
+mkdir -p "$RUNTIME_DIR"
+cp -a "$BASE_DIR/share" "$RUNTIME_DIR/"
+cp "$BASE_DIR/AUTHORS" "$BASE_DIR/COPYING" "$BASE_DIR/THANKS" "$RUNTIME_DIR/"
+
+log "------------------- build lxrad against MSYS2 wx -------------------"
+# The wxWidgets package from MSYS2 is built with wxUSE_STL=1, so lxrad
+# must be built with the same wxWidgets configuration.
+LX_SRC="$BUILD_DIR/lxrad"
+LUNA_SRC="$BUILD_DIR/lunasvg"
+prepare_git_source "https://github.com/lcgamboa/lxrad.git" "$LX_SRC"
+prepare_git_source "https://github.com/sammycage/lunasvg.git" "$LUNA_SRC" "v2.4.1"
+
+cl cmake -S "$LUNA_SRC" -B "$LUNA_SRC/buildw64" \
+	-DCMAKE_SYSTEM_NAME=Windows \
+	-DCMAKE_C_COMPILER=x86_64-w64-mingw32-gcc \
+	-DCMAKE_CXX_COMPILER=x86_64-w64-mingw32-g++ \
+	-DCMAKE_RC_COMPILER=x86_64-w64-mingw32-windres \
+	-DCMAKE_BUILD_TYPE=Release \
+	-DBUILD_SHARED_LIBS=OFF \
+	-DBUILD_STATIC_LIBS=ON
+cl cmake --build "$LUNA_SRC/buildw64" --parallel "$(nproc)"
+
+WX_VERSION=$(awk '
+	/^#define wxMAJOR_VERSION/ {a=$3}
+	/^#define wxMINOR_VERSION/ {b=$3}
+	/^#define wxRELEASE_NUMBER/ {c=$3}
+	END {print a "." b "." c}
+' "$DEV_DIR/include/wx-3.2/wx/version.h")
+
+WXCONFIG="$BUILD_DIR/bin/x86_64-w64-mingw32-msw-unicode-3.2"
+cat > "$WXCONFIG" <<EOF
+#!/bin/bash
+SYS="$DEV_DIR"
+case "\$1" in
+	--version) echo "$WX_VERSION" ;;
+	--cflags|--cxxflags)
+		echo "-I\$SYS/include/wx-3.2 -I\$SYS/lib/wx/include/msw-unicode-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXMSW__"
+		;;
+	--libs)
+		echo "-L\$SYS/lib -lwx_mswu_core-3.2 -lwx_baseu-3.2"
+		;;
+	*) echo "" ;;
+esac
+EOF
+chmod +x "$WXCONFIG"
+
+(
+	cd "$LX_SRC"
+	export CC=x86_64-w64-mingw32-gcc
+	export CXX=x86_64-w64-mingw32-g++
+	export RANLIB=x86_64-w64-mingw32-ranlib
+	export DLLTOOL=x86_64-w64-mingw32-dlltool
+	export LD=x86_64-w64-mingw32-ld
+	export NM=x86_64-w64-mingw32-nm
+	export OPENAL_CFLAGS="-I$DEV_DIR/include"
+	export OPENAL_LIBS="-L$DEV_DIR/lib -lopenal"
+
+	cl ./configure --host=x86_64-w64-mingw32 \
+		--with-wx-config=x86_64-w64-mingw32-msw-unicode-3.2 \
+		--prefix="$DEV_DIR" \
+		CFLAGS="-D_USE_MATH_DEFINES -DLUNASVG_BUILD_STATIC"
+	cp lib/Makefile.cross lib/Makefile
+	cl make -C lib -j"$(nproc)"
+)
+
+cp "$LX_SRC/lib/lxrad.dll.a" "$DEV_DIR/lib/lxrad.dll.a"
+mkdir -p "$DEV_DIR/include/lxrad"
+cp "$LX_SRC"/include/*.h "$DEV_DIR/include/lxrad/"
+cp "$LX_SRC/lib/lxrad.dll" "$RUNTIME_DIR/lxrad.dll"
+
+log "----------------------------- build picsim -------------------------"
+PICSIM_SRC="$BUILD_DIR/picsim"
+prepare_git_source "https://github.com/lcgamboa/picsim.git" "$PICSIM_SRC"
+cl make -C "$PICSIM_SRC/src" -f Makefile.cross -j"$(nproc)"
+
+mkdir -p "$DEV_DIR/include/picsim"
+cp "$PICSIM_SRC"/include/*.h "$DEV_DIR/include/picsim/"
+cp "$PICSIM_SRC/src/picsim.dll.a" "$DEV_DIR/lib/"
+cp "$PICSIM_SRC/src/picsim.dll" "$RUNTIME_DIR/"
+
+log "----------------------------- build simavr -------------------------"
+SIMAVR_SRC="$BUILD_DIR/simavr"
+prepare_git_source "https://github.com/lcgamboa/simavr.git" "$SIMAVR_SRC"
+(
+	cd "$SIMAVR_SRC"
+	cl patch -p1 < "$PATCH_DIR/simavr-win.patch"
+	export CC=x86_64-w64-mingw32-gcc
+	export AR=x86_64-w64-mingw32-ar
+	export RANLIB=x86_64-w64-mingw32-ranlib
+	cl make -C simavr config
+	cl make -C simavr -j"$(nproc)" obj-x86_64-w64-mingw32/libsimavr.a
+	cl x86_64-w64-mingw32-gcc -shared \
+		-Wl,--out-implib,simavr/obj-x86_64-w64-mingw32/simavr.dll.a \
+		-Wl,--no-undefined -Wl,--enable-runtime-pseudo-reloc \
+		-o simavr/obj-x86_64-w64-mingw32/simavr.dll \
+		-Wl,--whole-archive simavr/obj-x86_64-w64-mingw32/libsimavr.a \
+		-Wl,--no-whole-archive -lws2_32
+)
+
+mkdir -p "$DEV_DIR/include/simavr/avr" "$DEV_DIR/include/simavr/parts"
+cp "$SIMAVR_SRC"/simavr/sim/*.h "$DEV_DIR/include/simavr/"
+cp "$SIMAVR_SRC"/simavr/sim_core_*.h "$DEV_DIR/include/simavr/"
+cp "$SIMAVR_SRC"/simavr/sim/avr/*.h "$DEV_DIR/include/simavr/avr/"
+cp "$SIMAVR_SRC"/examples/parts/*.h "$DEV_DIR/include/simavr/parts/"
+cp "$SIMAVR_SRC/simavr/obj-x86_64-w64-mingw32/simavr.dll.a" "$DEV_DIR/lib/"
+cp "$SIMAVR_SRC/simavr/obj-x86_64-w64-mingw32/simavr.dll" "$RUNTIME_DIR/"
+
+log "----------------------------- build gpsim --------------------------"
+GPSIM_SRC="$BUILD_DIR/gpsim"
+GPSIM_TAR="$CACHE_DIR/gpsim-0.32.1.tar.gz"
+download "https://sourceforge.net/projects/gpsim/files/gpsim/0.32.0/gpsim-0.32.1.tar.gz/download" "$GPSIM_TAR"
+echo "c704d923ae771fabb7f63775a564dfefd7018a79c914671c4477854420b32e69 $GPSIM_TAR" | sha256sum -c - >/dev/null
+rm -rf "$GPSIM_SRC"
+mkdir -p "$GPSIM_SRC"
+cl tar -xzf "$GPSIM_TAR" -C "$GPSIM_SRC" --strip-components=1
+(
+	cd "$GPSIM_SRC"
+	cl patch -p1 < "$PATCH_DIR/gpsim-0.32.1-win.patch"
+	sed -i 's/as_fn_error \$? "popt not installed: cannot find popt.h" "\$LINENO" 5/:/' configure
+	sed -i 's/as_fn_error \$? "Cannot find readline library" "\$LINENO" 5/:/' configure
+
+	export CC=x86_64-w64-mingw32-gcc
+	export CXX=x86_64-w64-mingw32-g++
+	export RANLIB=x86_64-w64-mingw32-ranlib
+	export DLLTOOL=x86_64-w64-mingw32-dlltool
+	export LD=x86_64-w64-mingw32-ld
+	export NM=x86_64-w64-mingw32-nm
+	export AR=x86_64-w64-mingw32-ar
+	export STRIP=x86_64-w64-mingw32-strip
+
+	cl ./configure --host=x86_64-w64-mingw32 --disable-gui \
+		--prefix="$BUILD_DIR/gpsim_install"
+	cl make -C src -j"$(nproc)"
+	cd src
+	cl x86_64-w64-mingw32-g++ -shared \
+		-Wl,--out-implib,libgpsim.dll.a -Wl,--no-undefined \
+		-Wl,--enable-runtime-pseudo-reloc -o libgpsim.dll \
+		.libs/*.o -L"$DEV_DIR/lib" -lglib-2.0 -lpthread \
+		-static-libgcc -static-libstdc++ \
+		-Wl,--exclude-libs,libgcc.a:libgcc_eh.a:libstdc++.a
+)
+
+mkdir -p "$DEV_DIR/include/gpsim"
+cp "$GPSIM_SRC"/src/*.h "$DEV_DIR/include/gpsim/"
+cp "$GPSIM_SRC/src/libgpsim.dll.a" "$DEV_DIR/lib/"
+cp "$GPSIM_SRC/src/libgpsim.dll" "$RUNTIME_DIR/"
+
+log "----------------------------- build ucsim --------------------------"
+UCSIM_SRC="$BUILD_DIR/uCsim_picsimlab"
+prepare_git_source "https://github.com/lcgamboa/uCsim_picsimlab.git" "$UCSIM_SRC" "picsimlab"
+(
+	cd "$UCSIM_SRC"
+	export CC=x86_64-w64-mingw32-gcc
+	export CXX=x86_64-w64-mingw32-g++
+	export RANLIB=x86_64-w64-mingw32-ranlib
+	export DLLTOOL=x86_64-w64-mingw32-dlltool
+	export LD=x86_64-w64-mingw32-ld
+	export NM=x86_64-w64-mingw32-nm
+	export AR=x86_64-w64-mingw32-ar
+	export STRIP=x86_64-w64-mingw32-strip
+
+	cl bash ./config_w64.sh
+	cl make -j"$(nproc)"
+	cl make -C picsimlab -f Makefile.cross -j"$(nproc)"
+)
+
+mkdir -p "$DEV_DIR/include/ucsim"
+cp "$UCSIM_SRC/picsimlab/ucsimlib.h" "$DEV_DIR/include/ucsim/"
+cp "$UCSIM_SRC/picsimlab/ucsim.dll.a" "$DEV_DIR/lib/"
+cp "$UCSIM_SRC/picsimlab/ucsim.dll" "$RUNTIME_DIR/"
+
+log "------------------------------ build qemu --------------------------"
+QEMU_SRC="$BUILD_DIR/qemu"
+if [ ! -d "$QEMU_SRC/.git" ]; then
+	cl git clone --depth 1 --no-single-branch https://github.com/lcgamboa/qemu.git "$QEMU_SRC"
+fi
+
+qemu_checkout() {
+	local branch="$1"
+	if ! git -C "$QEMU_SRC" show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+		cl git -C "$QEMU_SRC" fetch --depth 1 origin "$branch:refs/remotes/origin/$branch"
+	fi
+	cl git -C "$QEMU_SRC" checkout -f -B "$branch" "origin/$branch"
+	git -C "$QEMU_SRC" clean -fdxq
+}
+
+# QEMU links slirp statically (dependency(..., static: true)). The MSYS2
+# slirp.pc declares glib-2.0 as a public requirement, which makes meson also
+# pick the static glib archive and duplicate symbols with QEMU's shared glib.
+# QEMU links glib explicitly, so remove that transitive requirement.
+sed -i '/^Requires: glib-2.0/d' "$MSYS2_ROOT/mingw64/lib/pkgconfig/slirp.pc"
+
+qemu_configure_flags() {
+	(cd "$QEMU_SRC" && ./configure --help | \
+		perl -ne 'print if s/^  ([a-z][\w-]*) .*/\1/' | \
+		tail -n +2 | awk '{print "--disable-"$1}' ORS=' ')
+}
+
+make_qemu_dll() {
+	local base="$1"
+	local lib="$2"
+	rm -f "${base}.exe"
+	cl ninja -d keeprsp
+	sed -i "s/${base}\.exe\.p\/system_main\.c\.obj//g" "${base}.exe.rsp"
+	sed -i "s/-o ${base}\.exe/-shared -o $lib/g" "${base}.exe.rsp"
+	sed -i '$ s/$/ -Wl,--export-all-symbols/' "${base}.exe.rsp"
+	cl x86_64-w64-mingw32-gcc -m64 -mcx16 -ggdb "@${base}.exe.rsp" \
+		-static-libgcc -static-libstdc++
+}
+
+qemu_checkout "picsimlab-stm32"
+(
+	cd "$QEMU_SRC"
+	flags="$(qemu_configure_flags)"
+	cl ./configure --target-list=arm-softmmu --extra-cflags=-fPIC --disable-slirp \
+		$flags --enable-tcg --enable-system --disable-werror --disable-alsa \
+		--enable-debug --enable-debug-info \
+		--cross-prefix=x86_64-w64-mingw32- --disable-dsound
+	cl make -j"$(nproc)"
+	cd build
+	make_qemu_dll "qemu-system-arm" "libqemu-stm32.dll"
+	mkdir -p "$RUNTIME_DIR/lib/qemu/fw"
+	cp libqemu-stm32.dll "$RUNTIME_DIR/lib/qemu/"
+)
+
+qemu_checkout "picsimlab-esp32"
+(
+	cd "$QEMU_SRC"
+	flags="$(qemu_configure_flags)"
+	cl ./configure --target-list=xtensa-softmmu,riscv32-softmmu \
+		--extra-cflags=-fPIC $flags --enable-tcg --enable-system \
+		--disable-werror --disable-alsa --enable-debug --enable-debug-info \
+		--enable-gcrypt --enable-slirp \
+		--cross-prefix=x86_64-w64-mingw32- --disable-dsound
+	cl make -j"$(nproc)"
+	cd build
+	make_qemu_dll "qemu-system-xtensa" "libqemu-xtensa.dll"
+	make_qemu_dll "qemu-system-riscv32" "libqemu-riscv32.dll"
+	mkdir -p "$RUNTIME_DIR/lib/qemu/fw"
+	cp libqemu-xtensa.dll libqemu-riscv32.dll "$RUNTIME_DIR/lib/qemu/"
+	cp "$QEMU_SRC"/pc-bios/esp32-v3-rom*.bin "$QEMU_SRC"/pc-bios/esp32c3-rom.bin \
+		"$RUNTIME_DIR/lib/qemu/fw/"
+)
+
+log "---------------------------- build picsimlab -----------------------"
+make clean
+CXX_BUILD="x86_64-w64-mingw32-g++"
+if command -v ccache >/dev/null 2>&1; then
+	CXX_BUILD="ccache x86_64-w64-mingw32-g++"
+fi
+cl make CXX="$CXX_BUILD" FILE=Makefile.cross -j"$(nproc)" PKG=\"DIST\" ${TARGET}
+
+log "---------------------- copy runtime libraries ----------------------"
+# Copy the MSYS2 runtime DLL dependency closure into picsimlab_win64.
+python3 - "$RUNTIME_DIR" "$MSYS2_ROOT/mingw64/bin" <<'PY'
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+runtime, msysbin = sys.argv[1], sys.argv[2]
+
+candidates = {}
+for name in os.listdir(msysbin):
+    if name.lower().endswith(".dll"):
+        candidates[name.lower()] = os.path.join(msysbin, name)
+
+def imported_dlls(path):
+    try:
+        out = subprocess.check_output(
+            ["x86_64-w64-mingw32-objdump", "-p", path],
+            text=True, stderr=subprocess.DEVNULL,
+        )
+    except Exception:
+        return []
+    return re.findall(r"DLL Name: (\S+)", out)
+
+todo = []
+for root, _dirs, files in os.walk(runtime):
+    for name in files:
+        if name.lower().endswith((".exe", ".dll")):
+            todo.append(os.path.join(root, name))
+
+seen = set()
+processed = set()
+missing = set()
+
+while todo:
+    path = todo.pop()
+    if path in processed:
+        continue
+    processed.add(path)
+    for dll in imported_dlls(path):
+        key = dll.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+
+        existing = os.path.join(runtime, dll)
+        if os.path.isfile(existing):
+            todo.append(existing)
+            continue
+
+        src = candidates.get(key)
+        if src is not None:
+            dst = os.path.join(runtime, os.path.basename(src))
+            if not os.path.exists(dst):
+                shutil.copy2(src, dst)
+            todo.append(dst)
+        elif key.startswith(("lib", "wx")):
+            missing.add(dll)
+
+if missing:
+    print("Missing runtime DLLs: " + ", ".join(sorted(missing)), file=sys.stderr)
+    sys.exit(1)
+PY
+
+rm -rf "$MSYS2_ROOT"
+
+log "---------------------- create installer and zip --------------------"
+sed -i "5s/.*/#define MyAppVersion \"${VERSION}\"/" package/picsimlab64.iss
+
+# Refresh share/docs from git master, like build_dist.sh.
+ARCHIVE_DIR="$BUILD_DIR/archive"
+ARCHIVE_TAR="$BUILD_DIR/picsimlab.tar"
+rm -rf "$ARCHIVE_DIR"
+rm -f "$ARCHIVE_TAR"
+git archive --format=tar HEAD > "$ARCHIVE_TAR"
+mkdir -p "$ARCHIVE_DIR"
+tar -xf "$ARCHIVE_TAR" -C "$ARCHIVE_DIR"
+rm -rf "$RUNTIME_DIR/share"
+cp -a "$ARCHIVE_DIR/share" "$RUNTIME_DIR/"
+cp -a "$ARCHIVE_DIR/docs" "$RUNTIME_DIR/share/"
+rm -rf "$RUNTIME_DIR/share/docs"
+rm -f "$RUNTIME_DIR/picsimlab_w64.debug"
+
+ISCC="${ISCC:-/home/win/Program Files (x86)/Inno Setup 7/ISCC.exe}"
+if [ ! -f "$ISCC" ]; then
+	echo "Inno Setup ISCC not found: $ISCC" >&2
+	exit 1
+fi
+if ! command -v wine >/dev/null 2>&1; then
+	echo "wine not found (required to run Inno Setup ISCC)" >&2
+	exit 1
+fi
+cl wine "$ISCC" package/picsimlab64.iss
+
+if [ -n "$BUILD_EXPERIMENTAL" ]; then
+	mv "picsimlab_${VERSION}_win64_setup.exe" "PICSimLab_${VERSION}_win64_experimental_setup.exe"
+else
+	mv "picsimlab_${VERSION}_win64_setup.exe" "PICSimLab_${VERSION}_win64_setup.exe"
+	cp -v "$BASE_DIR/src/picsimlab_w64.debug" "$RUNTIME_DIR/"
+	rm -f "PICSimLab_${VERSION}_w64-dev.zip"
+	cl zip -qr "PICSimLab_${VERSION}_w64-dev.zip" picsimlab_win64/ dev_w64/
+fi
+
+mkdir -p "release_${VERSION}"
+if [ -n "$BUILD_EXPERIMENTAL" ]; then
+	mv "PICSimLab_${VERSION}_win64_experimental_setup.exe" "release_${VERSION}/"
+else
+	mv "PICSimLab_${VERSION}_win64_setup.exe" \
+		"PICSimLab_${VERSION}_w64-dev.zip" "release_${VERSION}/"
+fi
+
+log "Done: $RUNTIME_DIR"
+log "Release files: release_${VERSION}/"

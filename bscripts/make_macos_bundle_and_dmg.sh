@@ -36,8 +36,12 @@ fi
 echo "Homebrew is installed correctly. Proceeding..."
 HOMEBREW_PREFIX=$(brew --prefix)
 
-# Install imagemagick to convert svg to png
-brew install -y imagemagick create-dmg
+# ImageMagick has no x86_64 bottle for macOS 26; avoid building it from source.
+if [ "$(uname -m)" = "x86_64" ]; then
+    brew install -y create-dmg
+else
+    brew install -y imagemagick create-dmg
+fi
 
 # The path to this script
 SCRIPTDIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
@@ -122,7 +126,22 @@ done
 # Create an iconset
 rm -rf MyIcon.iconset
 mkdir MyIcon.iconset
-magick ${DESTDIR}/share/picsimlab/logo.svg logo.png
+if [ "$(uname -m)" = "x86_64" ]; then
+    # Render SVG with macOS Quick Look instead of ImageMagick; fall back to
+    # the bundled PNG if Quick Look cannot generate a thumbnail.
+    rm -rf ql_logo
+    mkdir ql_logo
+    if qlmanage -t -s 1024 -o ql_logo "${DESTDIR}/share/picsimlab/logo.svg" >/dev/null 2>&1 && [ -f ql_logo/logo.svg.png ]; then
+        cp ql_logo/logo.svg.png logo.png
+    else
+        cp "${DESTDIR}/share/picsimlab/picsimlab.png" logo.png
+    fi
+    rm -rf ql_logo
+    sips -z 1024 1024 logo.png --out logo_resized.png >/dev/null
+    mv logo_resized.png logo.png
+else
+    magick ${DESTDIR}/share/picsimlab/logo.svg logo.png
+fi
 sips -z 16 16     logo.png --out MyIcon.iconset/icon_16x16.png
 sips -z 32 32     logo.png --out MyIcon.iconset/icon_16x16@2x.png
 sips -z 32 32     logo.png --out MyIcon.iconset/icon_32x32.png

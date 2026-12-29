@@ -57,6 +57,16 @@ jobs:
               /usr/local/Cellar /usr/local/Caskroom /usr/local/opt /usr/local/Frameworks \
               /usr/local/etc /usr/local/include /usr/local/lib /usr/local/libexec \
               /usr/local/share /usr/local/var /usr/local/bin /usr/local/sbin
+
+            # Remove runner Python.framework symlinks that conflict with
+            # Homebrew's python@3.15 link step.
+            for f in /usr/local/bin/*; do
+              [ -L "$f" ] || continue
+              case "$(readlink "$f")" in
+                /Library/Frameworks/Python.framework/*) sudo rm -f "$f" ;;
+              esac
+            done
+
             ln -sfn ../Homebrew/bin/brew /usr/local/bin/brew
           fi
 
@@ -67,6 +77,7 @@ jobs:
         run: |
           if [ "${{ matrix.arch }}" = "x86_64" ]; then
             eval "$(env -u HOMEBREW_PREFIX -u HOMEBREW_CELLAR -u HOMEBREW_REPOSITORY arch -x86_64 /usr/local/bin/brew shellenv)"
+            export PATH="$PATH:/Library/Frameworks/Python.framework/Versions/Current/bin"
             export HOMEBREW_NO_AUTO_UPDATE=1
             arch -x86_64 bscripts/build_all_and_install_macos.sh
           else
@@ -77,6 +88,7 @@ jobs:
         run: |
           if [ "${{ matrix.arch }}" = "x86_64" ]; then
             eval "$(env -u HOMEBREW_PREFIX -u HOMEBREW_CELLAR -u HOMEBREW_REPOSITORY arch -x86_64 /usr/local/bin/brew shellenv)"
+            export PATH="$PATH:/Library/Frameworks/Python.framework/Versions/Current/bin"
             export HOMEBREW_NO_AUTO_UPDATE=1
             arch -x86_64 /bin/zsh bscripts/make_macos_bundle_and_dmg.sh
           else

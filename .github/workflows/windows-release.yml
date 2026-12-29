@@ -18,21 +18,46 @@ jobs:
         echo "Event: ${{ github.event }}"
     
     - name: checkout sources
-      uses: actions/checkout@v2
-
-        #- name: Install sudo package
-        #run:  apt update && apt install sudo
+      uses: actions/checkout@v4
 
     - name: install_deps
-      run: bscripts/install_deps.sh    
+      run: bscripts/install_deps.sh
 
-    - name: build_all_static
+    - name: Install Wine and Inno Setup
       run: |
-        bscripts/build_w64.sh
-        bscripts/build_w32.sh
+        sudo dpkg --add-architecture i386
+        sudo apt-get update
+        sudo apt-get install -y wine wine64 wine32:i386 xvfb xauth
 
-    - name: package artifacts
-      run: bscripts/build_windows_zip.sh
+        export WINEPREFIX="$HOME/.wine"
+        export WINEDEBUG=-all
+        export WINEDLLOVERRIDES="mscoree,mshtml="
+
+        xvfb-run -a wineboot --init
+
+        curl -fsSL -o /tmp/innosetup.exe \
+          https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x86.exe
+        xvfb-run -a wine /tmp/innosetup.exe /VERYSILENT /SUPPRESSMSGBOXES \
+          /NORESTART /SP- '/DIR=C:\InnoSetup7' /NOICONS
+
+        test -f "$WINEPREFIX/drive_c/InnoSetup7/ISCC.exe"
+
+        # The .iss scripts reference files using the Y:\projetos\picsimlab path.
+        WIN_MAP="$RUNNER_TEMP/wine-map"
+        mkdir -p "$WIN_MAP/projetos"
+        ln -sfn "$GITHUB_WORKSPACE" "$WIN_MAP/projetos/picsimlab"
+        rm -f "$WINEPREFIX/dosdevices/y:"
+        ln -sfn "$WIN_MAP" "$WINEPREFIX/dosdevices/y:"
+
+        echo "WINEPREFIX=$WINEPREFIX" >> "$GITHUB_ENV"
+        echo "WINEDEBUG=-all" >> "$GITHUB_ENV"
+        echo "WINEDLLOVERRIDES=mscoree,mshtml=" >> "$GITHUB_ENV"
+        echo "ISCC=$WINEPREFIX/drive_c/InnoSetup7/ISCC.exe" >> "$GITHUB_ENV"
+
+    - name: build Windows packages
+      run: |
+        xvfb-run -a bscripts/build_w64_msys2.sh
+        xvfb-run -a bscripts/build_w32_msys2.sh
 
     - uses: actions/upload-artifact@v4
       if: github.ref == 'refs/heads/master' 

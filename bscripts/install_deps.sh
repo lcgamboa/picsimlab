@@ -8,7 +8,7 @@ cl sudo apt-get update
 cl sudo apt-get -y upgrade
 
 #common
-cl sudo apt-get -y install git gcc g++ make libncurses-dev sed wget unzip ccache
+cl sudo apt-get -y install git gcc g++ make libncurses-dev sed wget unzip zip ccache zstd python3 patch perl
 
 #lxrad
 cl sudo apt-get -y install libwxgtk3.*-dev  libopenal-dev cmake doxygen
@@ -42,7 +42,7 @@ cl sudo apt-get -y install flatpak flatpak-builder bzip2
 sudo apt-get -y install devscripts debmake debhelper 
 
 #cross w32
-cl sudo apt-get -y install mingw-w64-common mingw-w64-i686-dev gcc-mingw-w64-i686 g++-mingw-w64-i686 
+cl sudo apt-get -y install mingw-w64-common mingw-w64-i686-dev gcc-mingw-w64-i686 g++-mingw-w64-i686 gcc-mingw-w64-i686-posix g++-mingw-w64-i686-posix
 
 #cross w64
-cl sudo apt-get -y install mingw-w64-common mingw-w64-x86-64-dev gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 
+cl sudo apt-get -y install mingw-w64-common mingw-w64-x86-64-dev gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 gcc-mingw-w64-x86-64-posix g++-mingw-w64-x86-64-posix

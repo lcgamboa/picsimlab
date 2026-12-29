@@ -55,8 +55,12 @@ else
 fi
 uv python install
 echo -e "\033[1;32m ---------------------- configuring the build environment -----------------\033[0m"
-# Due to some macOS conflicts openal is not discovered automatically by pkg-config
-export PKG_CONFIG_PATH="$(brew --prefix openal-soft)/lib/pkgconfig:${PKG_CONFIG_PATH-}"
+# Due to some macOS conflicts openal is not discovered automatically
+OPENAL_PREFIX="$(brew --prefix openal-soft)"
+export PKG_CONFIG_PATH="${OPENAL_PREFIX}/lib/pkgconfig:${PKG_CONFIG_PATH-}"
+export CPPFLAGS="-I${OPENAL_PREFIX}/include ${CPPFLAGS-}"
+export LDFLAGS="-L${OPENAL_PREFIX}/lib ${LDFLAGS-}"
+export CMAKE_PREFIX_PATH="${OPENAL_PREFIX}${CMAKE_PREFIX_PATH:+:${CMAKE_PREFIX_PATH}}"
 rm -rf build_all
 cl mkdir -p build_all
 cd build_all

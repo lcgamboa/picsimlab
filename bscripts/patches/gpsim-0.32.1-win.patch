@@ -1,0 +1,225 @@
+diff --git a/Makefile.in b/Makefile.in
+index b9b57e9..c9a275b 100644
+--- a/Makefile.in
++++ b/Makefile.in
+@@ -190,7 +190,8 @@ DIST_SUBDIRS = $(SUBDIRS)
+ am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/config.h.in \
+ 	$(srcdir)/gpsim.pc.in $(srcdir)/gpsim.spec.in AUTHORS COPYING \
+ 	COPYING.LESSER ChangeLog INSTALL NEWS README TODO compile \
+-	config.guess config.sub install-sh ltmain.sh missing ylwrap
++	config.guess config.sub depcomp install-sh ltmain.sh missing \
++	ylwrap
+ DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
+ distdir = $(PACKAGE)-$(VERSION)
+ top_distdir = $(distdir)
+diff --git a/cli/input.cc b/cli/input.cc
+index b20009a..646601b 100644
+--- a/cli/input.cc
++++ b/cli/input.cc
+@@ -32,7 +32,7 @@ Boston, MA 02111-1307, USA.  */
+ 
+ #ifdef _WIN32
+ #include <direct.h>
+-#include "fd2raw.h"
++#include "../plat/win32/fd2raw.h"
+ #include "../src/processor.h"
+ #define GETCWD _getcwd
+ 
+@@ -847,11 +847,7 @@ void have_line(char *s)
+ 
+   add_string_to_input_buffer("\n");
+   start_parse();
+-#if defined (_WIN32) || defined (HAS_RL_FREE)
+-  rl_free(s);
+-#else
+   free(s);
+-#endif
+ }
+ 
+ 
+diff --git a/src/14bit-registers.cc b/src/14bit-registers.cc
+index d672cb5..7a25ad0 100644
+--- a/src/14bit-registers.cc
++++ b/src/14bit-registers.cc
+@@ -208,10 +208,19 @@ void  IOCxF::put(unsigned int new_value)
+ // The fact that base_freq is not 0. indicates the RC oscillator is being used
+ // and thus an adjustment should be made.
+ //
++// An assumption is made that any processor with a OSCCAL register has a calibration value
++// in the last program memory location. If this location is not a retlw type instruction 
++// a call to this function will write such an instruction into the program memory.
++//
+ // This will work for any number of adjustment bits in byte but must be left justified
+ // and 1000000 centre frequency and 11111111 highest frequency
+ void  OSCCAL::put(unsigned int new_value)
+ {
++    unsigned int cal_val = pCpu->get_program_memory_at_address(pCpu->program_memory_size()-1);
++    if ((cal_val & 0xFF00) != 0x3400)
++    {
++	pCpu->init_program_memory(pCpu->program_memory_size()-1, 0x3400 | (0xFF & new_value));
++    }
+     int   adj = new_value & mValidBits;
+     trace.raw(write_trace.get() | value.get());
+     value.put(adj);
+diff --git a/src/14bit-registers.h b/src/14bit-registers.h
+index 9bcd1ae..c2846a5 100644
+--- a/src/14bit-registers.h
++++ b/src/14bit-registers.h
+@@ -780,11 +780,14 @@ public:
+     void set_freq(float base_freq);
+     float base_freq = 0.0;
+ 
+-    OSCCAL(Processor *pCpu, const char *pName, const char *pDesc, unsigned int bitMask)
+-        : sfr_register(pCpu, pName, pDesc)
++    OSCCAL(Processor *_pCpu, const char *pName, const char *pDesc, unsigned int bitMask)
++        : sfr_register(_pCpu, pName, pDesc)
+     {
+         mValidBits = bitMask; // Can't use initialiser for parent class members
++	pCpu = _pCpu;
+     }
++private:
++    Processor *pCpu;
+ };
+ 
+ 
+diff --git a/src/fopen-path.cc b/src/fopen-path.cc
+index a595b13..a183860 100644
+--- a/src/fopen-path.cc
++++ b/src/fopen-path.cc
+@@ -149,7 +149,7 @@ FILE *fopen_path(const char *filename, const char *perms)
+   long maxpath;
+ 
+ #if defined(_WIN32)
+-  maxpath = MAX_PATH;
++  maxpath = MAXPATHLEN;
+ #else
+   if ((maxpath = pathconf(filename, _PC_PATH_MAX)) < 0)
+     return nullptr;
+diff --git a/src/icd.cc b/src/icd.cc
+index 8d4a4ec..ca48fce 100644
+--- a/src/icd.cc
++++ b/src/icd.cc
+@@ -41,10 +41,11 @@ Boston, MA 02111-1307, USA.  */
+ #include <ctime>
+ #include <iostream>
+ #include <string>
+-
++#ifndef _WIN32
+ #include <sys/ioctl.h>
+-#include <fcntl.h>
+ #include <termios.h>
++#endif
++#include <fcntl.h>
+ 
+ #include "14bit-registers.h"
+ #include "errors.h"
+@@ -249,6 +250,7 @@ static void udelay(unsigned usec)
+ 
+ static void dtr_set()
+ {
++#ifndef _WIN32	
+   int flag = TIOCM_DTR;
+ 
+   if (icd_fd < 0) {
+@@ -259,11 +261,13 @@ static void dtr_set()
+     perror("ioctl");
+     throw FatalError("ioctl");
+   }
++#endif  
+ }
+ 
+ 
+ static void dtr_clear()
+ {
++#ifndef _WIN32	
+   int flag  = TIOCM_DTR;
+ 
+   if (icd_fd < 0) {
+@@ -274,11 +278,13 @@ static void dtr_clear()
+     perror("ioctl");
+     throw FatalError("ioctl");
+   }
++#endif
+ }
+ 
+ 
+ static void rts_set()
+ {
++#ifndef _WIN32	
+   int flag = TIOCM_RTS;
+ 
+   if (icd_fd < 0) {
+@@ -289,11 +295,13 @@ static void rts_set()
+     perror("ioctl");
+     throw FatalError("ioctl");
+   }
++#endif
+ }
+ 
+ 
+ static void rts_clear()
+ {
++#ifndef _WIN32	
+   int flag  = TIOCM_RTS;
+ 
+   if (icd_fd < 0) {
+@@ -304,6 +312,7 @@ static void rts_clear()
+     perror("ioctl");
+     throw FatalError("ioctl");
+   }
++#endif
+ }
+ 
+ 
+@@ -498,7 +507,9 @@ const char *icd_target()
+ }
+ 
+ 
++#ifndef _WIN32	
+ struct termios oldtio, newtio;
++#endif
+ 
+ void put_dumb_register(Register **frp, int address)
+ {
+@@ -583,6 +594,7 @@ static void create_dumb_register_file(void)
+ 
+ int icd_connect(const char *port)
+ {
++#ifndef _WIN32	
+   pic_processor *pic = dynamic_cast<pic_processor *>(active_cpu);
+ 
+   if (!pic) {
+@@ -634,6 +646,7 @@ int icd_connect(const char *port)
+   }
+ 
+   icd_reset();
++#endif
+   return 1;
+ }
+ 
+diff --git a/src/pic-processor.cc b/src/pic-processor.cc
+index 769f955..e16391d 100644
+--- a/src/pic-processor.cc
++++ b/src/pic-processor.cc
+@@ -20,7 +20,7 @@ License along with this library; if not, see
+ 
+ #include <stdio.h>
+ #ifdef _WIN32
+-#include "uxtime.h"
++//#include "uxtime.h"
+ #include "unistd.h"
+ #else
+ #include <unistd.h>
+diff --git a/src/processor.cc b/src/processor.cc
+index 0646877..ebc0585 100644
+--- a/src/processor.cc
++++ b/src/processor.cc
+@@ -27,7 +27,7 @@ License along with this library; if not, see
+ */
+ 
+ #ifdef _WIN32
+-#include "uxtime.h"
++//#include "uxtime.h"
+ #endif
+ 
+ #include <string.h>
