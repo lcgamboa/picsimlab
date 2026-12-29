@@ -174,11 +174,11 @@ for a in "\$@"; do
 		*) args+=("\$a") ;;
 	esac
 done
-exec "$POSIX_CXX" "\${args[@]}"
+exec "$POSIX_CXX" -L"$MSYS2_ROOT/mingw64/lib" "\${args[@]}"
 EOF
 cat > "$BUILD_DIR/bin/x86_64-w64-mingw32-gcc" <<EOF
 #!/bin/bash
-exec "$POSIX_CC" "\$@"
+exec "$POSIX_CC" -L"$MSYS2_ROOT/mingw64/lib" "\$@"
 EOF
 chmod +x "$BUILD_DIR/bin/x86_64-w64-mingw32-g++" "$BUILD_DIR/bin/x86_64-w64-mingw32-gcc"
 
