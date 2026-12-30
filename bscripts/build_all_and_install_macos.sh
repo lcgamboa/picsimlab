@@ -45,15 +45,24 @@ echo -e "\033[1;32m ---------------------- installing deps from homebrew -------
 brew install -y --overwrite pkg-config wxwidgets openal-soft cmake libelf gpsim
 echo -e "\033[1;32m ---------------------- installing python using uv--- ---------------------\033[0m"
 if [ "$(uname -m)" = "x86_64" ]; then
-    # Homebrew no longer provides x86_64 bottles for macOS 26. Installing uv
-    # through Homebrew would build z3, llvm and rust from source (several hours).
+    # The uv install script detects the physical ARM hardware under Rosetta
+    # and would download the aarch64 uv/Python. Install the x86_64 uv binary
+    # explicitly so QEMU's Python/Meson environment is also x86_64.
     mkdir -p "$HOME/.local/bin"
-    curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$HOME/.local/bin" UV_NO_MODIFY_PATH=1 sh
+    curl -LsSf https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-apple-darwin.tar.gz \
+        | tar -xz -C "$HOME/.local"
+    ln -sf "$HOME/.local/uv-x86_64-apple-darwin/uv" "$HOME/.local/bin/uv"
+    ln -sf "$HOME/.local/uv-x86_64-apple-darwin/uvx" "$HOME/.local/bin/uvx"
     export PATH="$HOME/.local/bin:$PATH"
 else
     brew install -y uv
 fi
-uv python install
+if [ "$(uname -m)" = "x86_64" ]; then
+    uv python install 3.15
+    export UV_PYTHON="$(uv python find --managed-python 3.15)"
+else
+    uv python install
+fi
 echo -e "\033[1;32m ---------------------- configuring the build environment -----------------\033[0m"
 # Due to some macOS conflicts openal is not discovered automatically
 OPENAL_PREFIX="$(brew --prefix openal-soft)"
