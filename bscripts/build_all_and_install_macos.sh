@@ -41,8 +41,16 @@ if [[ ":$PATH:" != *":$(brew --prefix)/bin:"* ]]; then
 fi
 echo "Homebrew is installed correctly. Proceeding..."
 
+if [ "$(uname -m)" = "x86_64" ]; then
+    # Keep the x86_64 Homebrew prefix ahead of the arm64 runner Homebrew.
+    export PATH="/usr/local/bin:/usr/local/sbin:$HOME/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/opt/homebrew/sbin"
+fi
+
 echo -e "\033[1;32m ---------------------- installing deps from homebrew ---------------------\033[0m"
 brew install -y --overwrite pkg-config wxwidgets openal-soft cmake libelf gpsim
+if [ "$(uname -m)" = "x86_64" ]; then
+    brew install -y --overwrite libgcrypt libslirp
+fi
 echo -e "\033[1;32m ---------------------- installing python using uv--- ---------------------\033[0m"
 if [ "$(uname -m)" = "x86_64" ]; then
     # The uv install script detects the physical ARM hardware under Rosetta
@@ -68,7 +76,12 @@ fi
 echo -e "\033[1;32m ---------------------- configuring the build environment -----------------\033[0m"
 # Due to some macOS conflicts openal is not discovered automatically
 OPENAL_PREFIX="$(brew --prefix openal-soft)"
-export PKG_CONFIG_PATH="${OPENAL_PREFIX}/lib/pkgconfig:${PKG_CONFIG_PATH-}"
+if [ "$(uname -m)" = "x86_64" ]; then
+    unset PKG_CONFIG_LIBDIR
+    export PKG_CONFIG_PATH="${OPENAL_PREFIX}/lib/pkgconfig:/usr/local/lib/pkgconfig:/usr/local/share/pkgconfig"
+else
+    export PKG_CONFIG_PATH="${OPENAL_PREFIX}/lib/pkgconfig:${PKG_CONFIG_PATH-}"
+fi
 export CPPFLAGS="-I${OPENAL_PREFIX}/include ${CPPFLAGS-}"
 export LDFLAGS="-L${OPENAL_PREFIX}/lib ${LDFLAGS-}"
 export CMAKE_PREFIX_PATH="${OPENAL_PREFIX}${CMAKE_PREFIX_PATH:+:${CMAKE_PREFIX_PATH}}"
