@@ -160,20 +160,16 @@ exec pkg-config "\$@"
 EOF
 chmod +x "$PKGCONFIG_WRAP"
 
-# Use the POSIX-thread MinGW toolchain to match MSYS2's C/C++ runtime ABI,
-# and link C++ code dynamically against the MSYS2 libstdc++/libgcc DLLs.
+# Use the POSIX-thread MinGW toolchain to match MSYS2's C/C++ runtime ABI.
+# Link the C++ runtime (libstdc++/libgcc) statically: Ubuntu 24.04's GCC 13
+# headers reference _ZSt21ios_base_library_initv, which is missing from the
+# MSYS2 GCC 16 libstdc++-6.dll shipped in the runtime. MSYS2 DLLs (wxWidgets,
+# etc.) still use the shipped dynamic libstdc++/libgcc DLLs.
 POSIX_CXX="$(command -v i686-w64-mingw32-g++-posix)"
 POSIX_CC="$(command -v i686-w64-mingw32-gcc-posix)"
 cat > "$BUILD_DIR/bin/i686-w64-mingw32-g++" <<EOF
 #!/bin/bash
-args=()
-for a in "\$@"; do
-	case "\$a" in
-		-static-libgcc|-static-libstdc++) ;;
-		*) args+=("\$a") ;;
-	esac
-done
-exec "$POSIX_CXX" -L"$MSYS2_ROOT/mingw32/lib" "\${args[@]}"
+exec "$POSIX_CXX" -L"$MSYS2_ROOT/mingw32/lib" "\$@" -static-libgcc -static-libstdc++
 EOF
 cat > "$BUILD_DIR/bin/i686-w64-mingw32-gcc" <<EOF
 #!/bin/bash

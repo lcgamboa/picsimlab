@@ -45,7 +45,17 @@ jobs:
             sudo rm -rf /usr/local/Homebrew /usr/local/bin/brew /usr/local/sbin/brew
             sudo mkdir -p /usr/local/Homebrew
             sudo chown -R "$(id -un):$(id -gn)" /usr/local/Homebrew
-            git clone --depth=1 https://github.com/Homebrew/brew /usr/local/Homebrew
+            # Use a Homebrew/homebrew-core snapshot from before Intel bottles
+            # were discontinued, so all dependencies are installed from prebuilt
+            # x86_64 bottles instead of being compiled from source under Rosetta.
+            git clone --depth=1 --branch 6.0.18 https://github.com/Homebrew/brew /usr/local/Homebrew
+            CORE_COMMIT=fbb6990e8a9d2d0409e14eb9d0c6d728ddf4b1ab
+            CORE_TAP=/usr/local/Homebrew/Library/Taps/homebrew/homebrew-core
+            mkdir -p "$CORE_TAP"
+            git -C "$CORE_TAP" init --quiet
+            git -C "$CORE_TAP" remote add origin https://github.com/Homebrew/homebrew-core
+            git -C "$CORE_TAP" fetch --depth=1 origin "$CORE_COMMIT"
+            git -C "$CORE_TAP" checkout --quiet -B main FETCH_HEAD
 
             for d in bin sbin etc include lib libexec opt share var Frameworks Cellar Caskroom; do
               sudo mkdir -p "/usr/local/$d"
@@ -70,6 +80,7 @@ jobs:
             eval "$(env -u HOMEBREW_PREFIX -u HOMEBREW_CELLAR -u HOMEBREW_REPOSITORY arch -x86_64 /usr/local/bin/brew shellenv)"
             export PATH="$PATH:/Library/Frameworks/Python.framework/Versions/Current/bin"
             export HOMEBREW_NO_AUTO_UPDATE=1
+            export HOMEBREW_NO_INSTALL_FROM_API=1
             arch -x86_64 bscripts/build_all_and_install_macos.sh
           else
             bscripts/build_all_and_install_macos.sh
@@ -81,6 +92,7 @@ jobs:
             eval "$(env -u HOMEBREW_PREFIX -u HOMEBREW_CELLAR -u HOMEBREW_REPOSITORY arch -x86_64 /usr/local/bin/brew shellenv)"
             export PATH="$PATH:/Library/Frameworks/Python.framework/Versions/Current/bin"
             export HOMEBREW_NO_AUTO_UPDATE=1
+            export HOMEBREW_NO_INSTALL_FROM_API=1
             arch -x86_64 /bin/zsh bscripts/make_macos_bundle_and_dmg.sh
           else
             bscripts/make_macos_bundle_and_dmg.sh

@@ -42,10 +42,7 @@ fi
 echo "Homebrew is installed correctly. Proceeding..."
 
 echo -e "\033[1;32m ---------------------- installing deps from homebrew ---------------------\033[0m"
-if ! brew install -y --overwrite pkg-config wxwidgets openal-soft cmake libelf gpsim; then
-    echo "Retrying Homebrew link for python@3.15..."
-    brew link --overwrite python@3.15
-fi
+brew install -y --overwrite pkg-config wxwidgets openal-soft cmake libelf gpsim
 echo -e "\033[1;32m ---------------------- installing python using uv--- ---------------------\033[0m"
 if [ "$(uname -m)" = "x86_64" ]; then
     # Homebrew no longer provides x86_64 bottles for macOS 26. Installing uv
