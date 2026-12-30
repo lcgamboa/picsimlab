@@ -59,7 +59,9 @@ else
 fi
 if [ "$(uname -m)" = "x86_64" ]; then
     uv python install 3.15
-    export UV_PYTHON="$(uv python find --managed-python 3.15)"
+    X86_PYTHON="$(uv python find --managed-python 3.15)"
+    ln -sf "$X86_PYTHON" "$HOME/.local/bin/python3"
+    ln -sf "$X86_PYTHON" "$HOME/.local/bin/python"
 else
     uv python install
 fi
