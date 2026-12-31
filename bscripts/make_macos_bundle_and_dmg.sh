@@ -70,21 +70,29 @@ cp -rP ${DESTDIR}/lib/picsimlab lib/
 cp -rP ${DESTDIR}/share ./
 
 # Fix library paths and IDs
-typeset -A UNPROCESSED
-for p in MacOS/*; do
-    [[ -e "$p" ]] && UNPROCESSED[$p]=1
+typeset -a QUEUE
+typeset -A QUEUED
+typeset -A ORIGDIR
+enqueue() {
+    local p="$1"
+    if [[ -e "$p" && -z "${QUEUED[$p]-}" ]]; then
+        QUEUED[$p]=1
+        QUEUE+=("$p")
+        ORIGDIR[$p]=${p%/*}
+    fi
+}
+for p in MacOS/*(N); do
+    [[ -f "$p" ]] && enqueue "$p"
 done
-for p in lib/*(.-.); do
-    UNPROCESSED[$p]=1
+for p in lib/*.dylib*(N) lib/picsimlab/qemu/*.dylib(N); do
+    [[ -f "$p" ]] && enqueue "$p"
 done
-for p in lib/picsimlab/qemu/*(.-.); do
-    UNPROCESSED[$p]=1
-done
-while (( ${#UNPROCESSED[@]} > 0 )); do
-    # Pick any key from the associative array
-    exec_path=${${(k)UNPROCESSED}[1]}
+typeset -i qi=1
+while (( qi <= ${#QUEUE[@]} )); do
+    exec_path=${QUEUE[$qi]}
+    qi+=1
     exec_name=${exec_path##*/}
-    exec_path_original=${UNPROCESSED[$exec_path]}
+    exec_path_original=${ORIGDIR[$exec_path]}
 
     echo "Processing: $exec_path"
     typeset -a LIBS
@@ -96,7 +104,8 @@ while (( ${#UNPROCESSED[@]} > 0 )); do
             lib_install_path="lib/$lib_name"
             if [[ ! -e "$lib_install_path" ]]; then
                 cp "$lib_resolved_path" "$lib_install_path"
-                UNPROCESSED[$lib_install_path]=${lib_path%/*}
+                enqueue "$lib_install_path"
+                ORIGDIR[$lib_install_path]=${lib_resolved_path%/*}
             fi
             install_name_tool -change "$lib_path" "@rpath/$lib_name" "$exec_path"
         elif [[ "$lib_path" == @rpath/* ]]; then
@@ -108,7 +117,8 @@ while (( ${#UNPROCESSED[@]} > 0 )); do
             lib_install_path="lib/$lib_name"
             if [[ ! -e $lib_install_path ]]; then
                 cp "$lib_resolved_path" "$lib_install_path"
-                UNPROCESSED[$lib_install_path]=${exec_path_original}
+                enqueue "$lib_install_path"
+                ORIGDIR[$lib_install_path]=${lib_resolved_path%/*}
             fi
             install_name_tool -change "$lib_path" "@rpath/$lib_name" "$exec_path"
         fi
@@ -120,7 +130,15 @@ while (( ${#UNPROCESSED[@]} > 0 )); do
         done
     fi
     codesign --force -s - "$exec_path"
-    unset "UNPROCESSED[$exec_path]"
+done
+
+# Make sure every Mach-O file is signed, including tools that were not in
+# the processing queue above.
+for f in MacOS/*(N) lib/*(N) lib/**/*(N); do
+    [[ -f "$f" ]] || continue
+    if file "$f" | grep -q "Mach-O"; then
+        codesign --force -s - "$f"
+    fi
 done
 
 # Create an iconset

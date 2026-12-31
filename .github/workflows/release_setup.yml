@@ -45,16 +45,48 @@ jobs:
           range="HEAD"
           header="## Commits"
         fi
-        commits="$(git log --reverse --no-merges --format="- %s ([%h](https://github.com/${REPOSITORY}/commit/%H))" "$range")"
+        declare -A sections=(
+          [New]=""
+          [Changes]=""
+          [Fix]=""
+          [Other]=""
+        )
+        while IFS=$'\x1f' read -r short full subject; do
+          [ -n "$subject" ] || continue
+          category="Other"
+          message="$subject"
+          if [[ "$subject" == *:* ]]; then
+            prefix="${subject%%:*}"
+            case "${prefix,,}" in
+              new) category="New" ;;
+              chg) category="Changes" ;;
+              fix) category="Fix" ;;
+            esac
+            if [ "$category" != "Other" ]; then
+              message="${subject#*:}"
+              message="${message#"${message%%[![:space:]]*}"}"
+            fi
+          fi
+          sections[$category]+="- ${message} ([${short}](https://github.com/${REPOSITORY}/commit/${full}))"$'\n'
+        done < <(git log --no-merges --format='%h%x1f%H%x1f%s' "$range")
+
         {
           echo "$header"
-          echo
-          if [ -n "$commits" ]; then
-            echo "$commits"
-          elif [ -n "$last_tag" ]; then
-            echo "No commits since $last_tag."
-          else
-            echo "No commits."
+          for category in New Changes Fix Other; do
+            if [ -n "${sections[$category]}" ]; then
+              echo
+              echo "### $category"
+              echo
+              printf '%s' "${sections[$category]}"
+            fi
+          done
+          if [ -z "${sections[New]}${sections[Changes]}${sections[Fix]}${sections[Other]}" ]; then
+            echo
+            if [ -n "$last_tag" ]; then
+              echo "No commits since $last_tag."
+            else
+              echo "No commits."
+            fi
           fi
         } > latestbuild-notes.md
         cat latestbuild-notes.md

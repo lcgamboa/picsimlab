@@ -37,7 +37,7 @@ The Windows packages bundle open-source runtime dependencies built from MSYS2 pa
 
 ## Project templates and bundled data
 
-- `share/prj_wizard/mplabx_freertos.zip` contains FreeRTOS source files, Copyright (C) Amazon.com, Inc. or its affiliates, licensed under the MIT License (https://www.freertos.org/).
+- `share/prj_wizard/mplabx_freertos.zip` contains FreeRTOS Kernel V10.4.4 source files, Copyright (C) Amazon.com, Inc. or its affiliates, licensed under the MIT License (https://www.freertos.org/). The full license text is included in the archive as `LICENSE`.
 - `share/bootloaders/arduino_atmega2560.hex` and `share/bootloaders/arduino_atmega328p.hex` are Arduino bootloader binaries from the Arduino AVR core project (https://github.com/arduino/ArduinoCore-avr), distributed under its open-source license.
 - Other files under `share/prj_wizard/` are PICSimLab project templates.
 
