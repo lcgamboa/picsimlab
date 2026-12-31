@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=psterm
+Comment="PICSimLab Serial Term"
+Exec=psterm
+Icon=/usr/share/picsimlab/psterm.png
+Terminal=false
+Type=Application
+Categories=Development;Engineering;Electronics;

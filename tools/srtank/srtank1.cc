@@ -33,10 +33,12 @@ CPWindow1 Window1;
 
 //Implementation
 
-#include"serial.h"
+#include"../../src/lib/serial_port.h"
 #include"srtank2.h"
 
 int conectado = 0;
+serialfd_t serialfd = INVALID_SERIAL;
+char SERIALDEVICE[100];
 char idig[8];
 char odig[8];
 short iana[4];
@@ -75,7 +77,7 @@ void
 CPWindow1::_EvOnCreate (CControl * control)
 {
 
- char * resp = slist ();
+ char * resp = serial_port_list ();
 
  if (resp)
   {
@@ -123,7 +125,7 @@ CPWindow1::button1_EvMouseButtonClick (CControl * control, uint button, uint x, 
  if (conectado)
   {
    conectado = 0;
-   sclose ();
+   serial_port_close (&serialfd);
    combo1.SetEnable (1);
    button1.SetText (lxT ("Connect"));
 
@@ -152,9 +154,9 @@ CPWindow1::button1_EvMouseButtonClick (CControl * control, uint button, uint x, 
   {
    strcpy (SERIALDEVICE, (char *) combo1.GetText ().char_str ());
 
-   if (!sopen (SERIALDEVICE))
+   if (serial_port_open (&serialfd, SERIALDEVICE))
     {
-     scfg ();
+     serial_port_cfg (serialfd, 19200);
      conectado = 1;
      combo1.SetEnable (0);
      button1.SetText (lxT ("Disconnect"));
@@ -384,7 +386,7 @@ CPWindow1::timer1_EvOnTime (CControl * control)
 
  if (conectado)
   {
-   if (srec (&dado))
+   if (serial_port_rec (serialfd, &dado))
     {
      buff[bc] = dado;
      bc++;
@@ -411,7 +413,7 @@ CPWindow1::timer1_EvOnTime (CControl * control)
      case 0x10:
       if (bc >= 1)
        {
-        ssend (odig[buff[0]&0x07]);
+        serial_port_send (serialfd, odig[buff[0]&0x07]);
         str.Printf (lxT ("<%02x "), odig[buff[0]&0x07]);
         line += str;
         str.Printf (lxT ("  Digital Read %d = %d \n"), buff[0]&0x07, odig[buff[0]&0x07]);
@@ -435,10 +437,10 @@ CPWindow1::timer1_EvOnTime (CControl * control)
      case 0x30:
       if (bc >= 1)
        {
-        ssend (((oana[buff[0]&0x03]&0xFF00) >> 8));
+        serial_port_send (serialfd, ((oana[buff[0]&0x03]&0xFF00) >> 8));
         str.Printf (lxT ("<%02x "), ((oana[buff[0]&0x03]&0xFF00) >> 8));
         line += str;
-        ssend ((oana[buff[0]&0x03]&0x00FF));
+        serial_port_send (serialfd, (oana[buff[0]&0x03]&0x00FF));
         str.Printf (lxT ("<%02x "), (oana[buff[0]&0x03]&0x00FF));
         line += str;
         str.Printf (lxT ("  Analog Read %d = %d \n"), buff[0]&0x03, oana[buff[0]&0x03]);

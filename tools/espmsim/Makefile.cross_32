@@ -5,7 +5,7 @@ WINDRES = i686-w64-mingw32-windres
 
 #lxrad automatic generated block start, don't edit below!
 
-FLAGS = -D_VERSION_=\"$(VERSION)\" -D_SHARE_=\"share/\" -Wall -O2 -D_WIN_ -I../../dev_w32/include
+FLAGS = -I../../src/lib -D_VERSION_=\"$(VERSION)\" -D_SHARE_=\"share/\" -Wall -O2 -D_WIN_ -I../../dev_w32/include
 FLAGS+= -DEXT_BROWSER -std=c++14
 FLAGS+= -I../../dev_w32/lib/wx/include/i686-w64-mingw32-msw-unicode-3.2 -I../../dev_w32/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXMSW__ -mthreads  -I../../dev_w32/include/lxrad
 #FLAGS +=`i686-w64-mingw32-msw-unicode-3.2  --cxxflags` 
@@ -14,9 +14,11 @@ LIBS = -llxrad  -lws2_32  -L../../dev_w32/lib
 LIBS+= -Wl,--subsystem,windows -mwindows -lwx_mswu_core-3.2-i686-w64-mingw32 -lwx_baseu-3.2-i686-w64-mingw32 
 #LIBS+=`i686-w64-mingw32-msw-unicode-3.2 --libs` 
 
-OBJS = pespmsim.o espmsim1.o espmsim2.o serial.o tcp.o 
+OBJS = pespmsim.o espmsim1.o espmsim2.o serial_port.o tcp.o 
 
 #lxrad automatic generated block end, don't edit above!
+
+VPATH = ../../src/lib
 
 exp: all
 

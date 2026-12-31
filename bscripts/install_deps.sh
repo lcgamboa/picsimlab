@@ -14,7 +14,7 @@ cl sudo apt-get -y install git gcc g++ make libncurses-dev sed wget unzip zip cc
 cl sudo apt-get -y install libwxgtk3.*-dev  libopenal-dev cmake doxygen
 
 #picsimlab
-cl sudo apt-get -y install  cutecom gtkwave gedit pulseview libcurl4-openssl-dev 
+cl sudo apt-get -y install gtkwave gedit pulseview libcurl4-openssl-dev 
 
 #simavr
 cl sudo apt-get -y install libelf-dev freeglut3-dev gcc-avr avr-libc

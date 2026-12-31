@@ -34,7 +34,6 @@
 CPWindow1::CPWindow1(void){};
 #endif
 
-#include"serial.h"
 #include"espmsim2.h"
 
 
@@ -55,13 +54,7 @@ CPWindow1::togglebutton1_EvOnToggleButton(CControl * control)
    {
     
 
-     sfd=serial_open(combo1.GetText ().char_str ());
-     
-#ifdef LINUX 
-     if(sfd < 0)
-#else
-    if(sfd == INVALID_HANDLE_VALUE)
-#endif     
+     if (!serial_port_open (&sfd, combo1.GetText ().char_str ()))
       {
         togglebutton1.SetCheck (0);
         combo1.SetEnable(1);
@@ -71,7 +64,7 @@ CPWindow1::togglebutton1_EvOnToggleButton(CControl * control)
      
      togglebutton1.SetText(lxT("Disconnect"));
      text1.Clear ();     
-     serial_cfg(sfd,115200);
+     serial_port_cfg (sfd, 115200);
      bptr=buff;
      blen=0;
      timer1.SetRunState (1);
@@ -80,7 +73,7 @@ CPWindow1::togglebutton1_EvOnToggleButton(CControl * control)
    {
      timer1.SetRunState (0);  
      togglebutton1.SetText(lxT("Connect"));
-     serial_close(sfd);
+     serial_port_close (&sfd);
    }
 
 };
@@ -89,7 +82,7 @@ CPWindow1::togglebutton1_EvOnToggleButton(CControl * control)
 void
 CPWindow1::_EvOnCreate(CControl * control)
 {
-  char * resp = serial_list ();
+  char * resp = serial_port_list ();
 
  if (resp)
   {
@@ -176,7 +169,7 @@ CPWindow1::execute_cmd(char * cmd)
     if(!strcmp(cmd,"AT+RST"))
     {
         strcpy(resp,"\r\n\r\nOK\r\n");    
-        serial_send(sfd,(unsigned char *) resp,strlen(resp));
+        serial_port_send_buff (sfd, (const unsigned char *) resp, strlen (resp));
   
 	//close sockets
 	for(int i=0;i<4;i++)
@@ -467,11 +460,11 @@ AT+CIUPDATE
         if(SCLI[link] > 0)
           {
         
-           serial_send(sfd,(const unsigned char *)"\r\n\r\nOK\r\n>",9);
+           serial_port_send_buff (sfd, (const unsigned char *) "\r\n\r\nOK\r\n>", 9);
        
            int r=0;
            do{
-              r+=serial_rec (sfd,(unsigned char *)SBUFF+r,size-r);
+              r+=serial_port_rec_buff (sfd, (unsigned char *) SBUFF + r, size - r);
            }while(r < size);
           
            if(CIPMUX)
@@ -496,7 +489,7 @@ AT+CIUPDATE
 
            char str[100];
            snprintf(str, sizeof(str),"\r\nRecv %i bytes\r\n",r);
-           serial_send(sfd,(const unsigned char *) str, strlen(str)); 
+           serial_port_send_buff (sfd, (const unsigned char *) str, strlen (str)); 
     
 	   printf("DATA=[%s]\n",SBUFF);
         
@@ -555,7 +548,7 @@ OK
 */ 
 
     
-    serial_send(sfd,(unsigned char *) resp,strlen(resp)); 
+    serial_port_send_buff (sfd, (const unsigned char *) resp, strlen (resp)); 
 }
 
 
@@ -564,13 +557,13 @@ CPWindow1::timer1_EvOnTime(CControl * control)
 {
   long r;
   
-    r=serial_rec(sfd,(unsigned char *) bptr,500-blen);
+    r=serial_port_rec_buff (sfd, (unsigned char *) bptr, 500 - blen);
 
     if(r > 0)
     {
       
        //echo 
-      serial_send(sfd,(unsigned char *) bptr,r);   
+      serial_port_send_buff (sfd, (const unsigned char *) bptr, r);   
         
       blen+=r;   
       if((r=search_cmd(buff,blen)))
@@ -612,7 +605,7 @@ CPWindow1::timer1_EvOnTime(CControl * control)
                     {
                        char cmd[100]; 
                        snprintf(cmd, sizeof(cmd),"%i,CONNECT\r\n\r\n",i);
-                       serial_send(sfd,(unsigned char *) cmd, strlen(cmd)); 
+                       serial_port_send_buff (sfd, (const unsigned char *) cmd, strlen (cmd)); 
                     }
                   }
                 
@@ -625,9 +618,9 @@ CPWindow1::timer1_EvOnTime(CControl * control)
                        char cmd[100];
                        
                        snprintf(cmd, sizeof(cmd),"+IPD,%i,%i:",i,size);
-                       serial_send(sfd,(unsigned char *) cmd, strlen(cmd)); 
-                       serial_send(sfd,(unsigned char *) RBUFF, size); 
-                       serial_send(sfd,(unsigned char *) "\r\n", 2); 
+                       serial_port_send_buff (sfd, (const unsigned char *) cmd, strlen (cmd)); 
+                       serial_port_send_buff (sfd, (const unsigned char *) RBUFF, size); 
+                       serial_port_send_buff (sfd, (const unsigned char *) "\r\n", 2); 
                       }
                     else if (size == 0)//close socket
                       {
@@ -637,7 +630,7 @@ CPWindow1::timer1_EvOnTime(CControl * control)
                          SCLI[i]=-1;
                          //TODO verficar no esp8266 
                          //sprintf(cmd,"%i,CLOSED\r\n",i);
-                         //serial_send(sfd,(unsigned char *) cmd, strlen(cmd)); 
+                         //serial_port_send_buff (sfd, (const unsigned char *) cmd, strlen (cmd)); 
                              // printf ("read error %i: %s \n",size, strerror (errno)); 
                       }
                   }

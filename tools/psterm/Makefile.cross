@@ -1,0 +1,37 @@
+include ../../VERSION
+
+CC =  x86_64-w64-mingw32-g++
+WINDRES =  x86_64-w64-mingw32-windres  
+
+FLAGS = -D_VERSION_=\"$(VERSION)\" -D_SHARE_=\"share/\" -Wall -O2 -D_WIN_ -I../../dev_w64/include -I../../src/lib
+FLAGS+= -DEXT_BROWSER -std=c++14
+FLAGS+= -I../../dev_w64/lib/wx/include/x86_64-w64-mingw32-msw-unicode-3.2 -I../../dev_w64/include/wx-3.2 -D_FILE_OFFSET_BITS=64 -DWXUSINGDLL -D__WXMSW__ -I../../dev_w64/include/lxrad/
+#FLAGS+=`x86_64-w64-mingw32-msw-unicode-3.2  --cxxflags ` 
+
+LIBS = -llxrad -L../../dev_w64/lib 
+LIBS+= -Wl,--subsystem,windows -mwindows -lwx_mswu_core-3.2-x86_64-w64-mingw32 -lwx_baseu-3.2-x86_64-w64-mingw32 
+#LIBS+=`x86_64-w64-mingw32-msw-unicode-3.2 --libs` 
+
+VPATH = ../../src/lib
+OBJS = ppsterm.o psterm1.o  
+OBJS += serial_port.o
+
+exp: all
+
+all: $(OBJS)
+	@echo "Linking psterm"
+	@$(WINDRES) psterm_res.rc  -O coff -o psterm_res.o
+	@$(CC) $(FLAGS) $(OBJS) psterm_res.o  -opsterm.exe $(LIBS) -static-libgcc -static-libstdc++
+	@mv *.exe ../../picsimlab_win64/
+
+%.o: %.cc
+	@echo "Compiling $<"
+	@$(CC) -c $(FLAGS) $< -o $@
+
+run: all
+	wine2 psterm.exe
+
+install: all
+
+clean:
+	rm -f psterm.exe *.o core 

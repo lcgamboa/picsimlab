@@ -8,7 +8,7 @@ Homepage: https://github.com/lcgamboa/picsimlab
 
 Package: picsimlab
 Architecture: any
-Depends: gtkwave, cutecom, gedit, pulseview, ${shlibs:Depends}, ${misc:Depends}
+Depends: gtkwave, gedit, pulseview, ${shlibs:Depends}, ${misc:Depends}
 Description:PICSimLab - PIC Simulator Laboratory 
  PICSimLab is a realtime emulator of development boards with 
  integrated MPLABX/avr-gdb debugger. PICSimLab supports picsim

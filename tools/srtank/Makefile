@@ -24,14 +24,16 @@ endif
 
 #lxrad automatic generated block start, don't edit below!
 
-FLAGS =  -D_VERSION_=\"$(VERSION)\" -D_SHARE_=\"${sharedir}\"  -Wall -g -O2 `lxrad-config --cxxflags`
+FLAGS = -I../../src/lib -D_VERSION_=\"$(VERSION)\" -D_SHARE_=\"${sharedir}\"  -Wall -g -O2 `lxrad-config --cxxflags`
 FLAGS+= -DEXT_BROWSER 
 
 LIBS = `lxrad-config --libs`  
 
-OBJS = psrtank.o srtank1.o srtank2.o  serial.o
+OBJS = psrtank.o srtank1.o srtank2.o  serial_port.o
 
 #lxrad automatic generated block end, don't edit above!
+
+VPATH = ../../src/lib
 
 exp: all
 

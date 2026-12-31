@@ -24,10 +24,12 @@
    ######################################################################## */
 
 // serial stuff
+#include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
@@ -38,16 +40,34 @@
 #include <windows.h>
 #else
 #include <glob.h>
+#include <sys/file.h>
 #include <sys/ioctl.h>
 #include <termios.h>
 #endif
 
 #include "serial_port.h"
 
+static char serial_error_msg[256] = "";
+
+#ifndef _WIN_
+static struct termios serial_old_tio;
+static int serial_old_tio_valid = 0;
+static serialfd_t serial_old_tio_fd = INVALID_SERIAL;
+#endif
+
+const char* serial_port_error(void) {
+    return serial_error_msg;
+}
+
+static void serial_clear_error(void) {
+    serial_error_msg[0] = 0;
+}
+
 // uart support ============================================================
 
 int serial_port_open(serialfd_t* serialfd, const char* SERIALDEVICE) {
-    if (SERIALDEVICE[0] == 0) {
+    if ((SERIALDEVICE == NULL) || (SERIALDEVICE[0] == 0)) {
+        snprintf(serial_error_msg, sizeof(serial_error_msg), "Serial device not specified");
         return 0;
     }
 
@@ -61,20 +81,44 @@ int serial_port_open(serialfd_t* serialfd, const char* SERIALDEVICE) {
                            0,      // no overlapped I/O
                            NULL);  // null template
     if (*serialfd == INVALID_SERIAL) {
-        printf("PICSimLab: Error on Port Open %s: 0x%lX !\n", wserial, GetLastError());
+        DWORD err = GetLastError();
+        printf("PICSimLab: Error on Port Open %s: 0x%lX !\n", wserial, (unsigned long)err);
+        snprintf(serial_error_msg, sizeof(serial_error_msg), "Error 0x%lX", (unsigned long)err);
         return 0;
     }
 #else
     *serialfd = open(SERIALDEVICE, O_RDWR | O_NOCTTY | O_NONBLOCK);
 
     if (*serialfd == INVALID_SERIAL) {
+        int err = errno;
         printf("PICSimLab: Error on Port Open %s! \n", SERIALDEVICE);
         fflush(stdout);
         perror(SERIALDEVICE);
+        snprintf(serial_error_msg, sizeof(serial_error_msg), "%s", strerror(err));
+        return 0;
+    }
+
+    /* Prevent another program/instance from opening the same port. */
+    if (flock(*serialfd, LOCK_EX | LOCK_NB) != 0) {
+        int err = errno;
+        close(*serialfd);
+        *serialfd = INVALID_SERIAL;
+        snprintf(serial_error_msg, sizeof(serial_error_msg), "%s",
+                 strerror((err == EWOULDBLOCK) ? EBUSY : err));
+        return 0;
+    }
+
+    /* Set tty exclusive mode so open() from other processes fails with EBUSY. */
+    if (ioctl(*serialfd, TIOCEXCL) != 0) {
+        int err = errno;
+        close(*serialfd);
+        *serialfd = INVALID_SERIAL;
+        snprintf(serial_error_msg, sizeof(serial_error_msg), "%s", strerror(err));
         return 0;
     }
     //  printf("Port Open:%s!\n",SERIALDEVICE);
 #endif
+    serial_clear_error();
     return 1;
 }
 
@@ -83,6 +127,12 @@ int serial_port_close(serialfd_t* serialfd) {
 #ifdef _WIN_
         CloseHandle(*serialfd);
 #else
+        if (serial_old_tio_valid && (serial_old_tio_fd == *serialfd)) {
+            tcsetattr(*serialfd, TCSANOW, &serial_old_tio);
+            serial_old_tio_valid = 0;
+            serial_old_tio_fd = INVALID_SERIAL;
+        }
+        ioctl(*serialfd, TIOCNXCL);
         close(*serialfd);
 #endif
         *serialfd = INVALID_SERIAL;
@@ -91,102 +141,57 @@ int serial_port_close(serialfd_t* serialfd) {
 }
 
 int serial_port_cfg(serialfd_t serialfd, float serialexbaud) {
+#ifdef _WIN_
     unsigned int BAUDRATE;
+#else
+    speed_t BAUDRATE;
+#endif
+    static const int baud_values[10] = {300, 600, 1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200};
+#ifndef _WIN_
+    static const speed_t baud_consts[10] = {B300, B600, B1200, B2400, B4800, B9600, B19200, B38400, B57600, B115200};
+#else
+    static const unsigned int baud_consts[10] = {300, 600, 1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200};
+#endif
+    int idx = (int)((serialexbaud / 300.0) + 0.5);
+    int sel = 9;
     int serialbaud;
 
-    switch (((int)((serialexbaud / 300.0) + 0.5))) {
-        case 0 ... 1:
-            serialbaud = 300;
-#ifndef _WIN_
-            BAUDRATE = B300;
-#else
-            BAUDRATE = 300;
-#endif
-            break;
-        case 2 ... 3:
-            serialbaud = 600;
-#ifndef _WIN_
-            BAUDRATE = B600;
-#else
-            BAUDRATE = 600;
-#endif
-            break;
-        case 4 ... 6:
-            serialbaud = 1200;
-#ifndef _WIN_
-            BAUDRATE = B1200;
-#else
-            BAUDRATE = 1200;
-#endif
-            break;
-        case 7 ... 12:
-            serialbaud = 2400;
-#ifndef _WIN_
-            BAUDRATE = B2400;
-#else
-            BAUDRATE = 2400;
-#endif
-            break;
-        case 13 ... 24:
-            serialbaud = 4800;
-#ifndef _WIN_
-            BAUDRATE = B4800;
-#else
-            BAUDRATE = 4800;
-#endif
-            break;
-        case 25 ... 48:
-            serialbaud = 9600;
-#ifndef _WIN_
-            BAUDRATE = B9600;
-#else
-            BAUDRATE = 9600;
-#endif
-            break;
-        case 49 ... 96:
-            serialbaud = 19200;
-#ifndef _WIN_
-            BAUDRATE = B19200;
-#else
-            BAUDRATE = 19200;
-#endif
-            break;
-        case 97 ... 160:
-            serialbaud = 38400;
-#ifndef _WIN_
-            BAUDRATE = B38400;
-#else
-            BAUDRATE = 38400;
-#endif
-            break;
-        case 161 ... 320:
-            serialbaud = 57600;
-#ifndef _WIN_
-            BAUDRATE = B57600;
-#else
-            BAUDRATE = 57600;
-#endif
-            break;
-        default:
-            serialbaud = 115200;
-#ifndef _WIN_
-            BAUDRATE = B115200;
-#else
-            BAUDRATE = 115200;
-#endif
-            break;
-    }
+    if (idx <= 1)
+        sel = 0;
+    else if (idx <= 3)
+        sel = 1;
+    else if (idx <= 6)
+        sel = 2;
+    else if (idx <= 12)
+        sel = 3;
+    else if (idx <= 24)
+        sel = 4;
+    else if (idx <= 48)
+        sel = 5;
+    else if (idx <= 96)
+        sel = 6;
+    else if (idx <= 160)
+        sel = 7;
+    else if (idx <= 320)
+        sel = 8;
+
+    serialbaud = baud_values[sel];
+    BAUDRATE = baud_consts[sel];
 
     if (serialfd == INVALID_SERIAL) {
-        return serialbaud;
+        snprintf(serial_error_msg, sizeof(serial_error_msg), "Serial port not open");
+        return -1;
     }
 
 #ifdef _WIN_
-    // BOOL bPortReady;
     DCB dcb;
     COMMTIMEOUTS CommTimeouts;
 
-    /*bPortReady =*/GetCommState(serialfd, &dcb);
+    if (!GetCommState(serialfd, &dcb)) {
+        snprintf(serial_error_msg, sizeof(serial_error_msg), "GetCommState error 0x%lX",
+                 (unsigned long)GetLastError());
+        return -1;
+    }
     dcb.BaudRate = BAUDRATE;
     dcb.ByteSize = 8;
     dcb.Parity = NOPARITY;
@@ -206,11 +211,17 @@ int serial_port_cfg(serialfd_t serialfd, float serialexbaud) {
     dcb.fDtrControl = DTR_CONTROL_DISABLE;  //
                                             // dcb.fDtrControl = DTR_CONTROL_HANDSHAKE; //
 
-    /*bPortReady =*/SetCommState(serialfd, &dcb);
+    if (!SetCommState(serialfd, &dcb)) {
+        snprintf(serial_error_msg, sizeof(serial_error_msg), "SetCommState error 0x%lX",
+                 (unsigned long)GetLastError());
+        return -1;
+    }
 
-    // Communication timeouts are optional
-
-    /*bPortReady =*/GetCommTimeouts(serialfd, &CommTimeouts);
+    if (!GetCommTimeouts(serialfd, &CommTimeouts)) {
+        snprintf(serial_error_msg, sizeof(serial_error_msg), "GetCommTimeouts error 0x%lX",
+                 (unsigned long)GetLastError());
+        return -1;
+    }
 
     CommTimeouts.ReadIntervalTimeout = MAXDWORD;
     CommTimeouts.ReadTotalTimeoutConstant = 0;
@@ -218,15 +229,29 @@ int serial_port_cfg(serialfd_t serialfd, float serialexbaud) {
     CommTimeouts.WriteTotalTimeoutConstant = 0;
     CommTimeouts.WriteTotalTimeoutMultiplier = 0;
 
-    /*bPortReady =*/SetCommTimeouts(serialfd, &CommTimeouts);
+    if (!SetCommTimeouts(serialfd, &CommTimeouts)) {
+        snprintf(serial_error_msg, sizeof(serial_error_msg), "SetCommTimeouts error 0x%lX",
+                 (unsigned long)GetLastError());
+        return -1;
+    }
 
-    EscapeCommFunction(serialfd, SETRTS);
+    if (!EscapeCommFunction(serialfd, SETRTS)) {
+        printf("PICSimLab: Warning: unable to set RTS on serial port: 0x%lX\n",
+               (unsigned long)GetLastError());
+    }
 
 #else
     struct termios newtio;
     int cmd;
 
-    //        tcgetattr(fd,&oldtio); /* save current port settings */
+    if (!serial_old_tio_valid || (serial_old_tio_fd != serialfd)) {
+        if (tcgetattr(serialfd, &serial_old_tio) != 0) {
+            snprintf(serial_error_msg, sizeof(serial_error_msg), "%s", strerror(errno));
+            return -1;
+        }
+        serial_old_tio_valid = 1;
+        serial_old_tio_fd = serialfd;
+    }
 
     memset(&newtio, 0, sizeof(newtio));
     newtio.c_cflag = BAUDRATE | CS8 | CLOCAL | CREAD;
@@ -237,48 +262,103 @@ int serial_port_cfg(serialfd_t serialfd, float serialexbaud) {
     newtio.c_lflag = 0;
 
     newtio.c_cc[VTIME] = 0; /* inter-character timer unused */
-    newtio.c_cc[VMIN] = 1;  /* blocking read until 5 chars received */
+    newtio.c_cc[VMIN] = 1;  /* blocking read until 1 char received */
 
-    tcflush(serialfd, TCIFLUSH);
-    tcsetattr(serialfd, TCSANOW, &newtio);
+    if (tcflush(serialfd, TCIFLUSH) != 0) {
+        snprintf(serial_error_msg, sizeof(serial_error_msg), "%s", strerror(errno));
+        return -1;
+    }
+
+    if (tcsetattr(serialfd, TCSANOW, &newtio) != 0) {
+        snprintf(serial_error_msg, sizeof(serial_error_msg), "%s", strerror(errno));
+        return -1;
+    }
 
     cmd = TIOCM_RTS;
-    ioctl(serialfd, TIOCMBIS, &cmd);
+    if (ioctl(serialfd, TIOCMBIS, &cmd) != 0) {
+        printf("PICSimLab: Warning: unable to set RTS on serial port: %s\n", strerror(errno));
+    }
 #endif
 
+    serial_clear_error();
     return serialbaud;
 }
 
-unsigned long serial_port_send(serialfd_t serialfd, unsigned char c) {
-    if (serialfd != INVALID_SERIAL) {
-#ifdef _WIN_
-        unsigned long nbytes;
-
-        WriteFile(serialfd, &c, 1, &nbytes, NULL);
-        return nbytes;
-#else
-        return write(serialfd, &c, 1);
-#endif
-    } else
+long serial_port_send_buff(serialfd_t serialfd, const unsigned char* data, unsigned int len) {
+    if (serialfd == INVALID_SERIAL) {
+        snprintf(serial_error_msg, sizeof(serial_error_msg), "Serial port not open");
+        return -1;
+    }
+    if ((data == NULL) || (len == 0)) {
         return 0;
+    }
+#ifdef _WIN_
+    unsigned long nbytes = 0;
+
+    if (!WriteFile(serialfd, data, len, &nbytes, NULL)) {
+        snprintf(serial_error_msg, sizeof(serial_error_msg), "Write error 0x%lX",
+                 (unsigned long)GetLastError());
+        return -1;
+    }
+    return (long)nbytes;
+#else
+    ssize_t nbytes = write(serialfd, data, len);
+
+    if (nbytes < 0) {
+        if ((errno == EAGAIN) || (errno == EWOULDBLOCK) || (errno == EINTR)) {
+            return 0;
+        }
+        snprintf(serial_error_msg, sizeof(serial_error_msg), "%s", strerror(errno));
+        return -1;
+    }
+    return (long)nbytes;
+#endif
+}
+
+unsigned long serial_port_send(serialfd_t serialfd, unsigned char c) {
+    long ret = serial_port_send_buff(serialfd, &c, 1);
+    return (ret > 0) ? (unsigned long)ret : 0;
+}
+
+long serial_port_rec_buff(serialfd_t serialfd, unsigned char* data, unsigned int maxlen) {
+    if (serialfd == INVALID_SERIAL) {
+        snprintf(serial_error_msg, sizeof(serial_error_msg), "Serial port not open");
+        return -1;
+    }
+    if ((data == NULL) || (maxlen == 0)) {
+        return 0;
+    }
+#ifdef _WIN_
+    unsigned long nbytes = 0;
+
+    if (!ReadFile(serialfd, data, maxlen, &nbytes, NULL)) {
+        snprintf(serial_error_msg, sizeof(serial_error_msg), "Read error 0x%lX",
+                 (unsigned long)GetLastError());
+        return -1;
+    }
+    return (long)nbytes;
+#else
+    ssize_t nbytes = read(serialfd, data, maxlen);
+
+    if (nbytes > 0) {
+        return (long)nbytes;
+    }
+    if (nbytes == 0) {
+        /* O_NONBLOCK + VMIN=1: zero means EOF/hangup (no data is EAGAIN). */
+        snprintf(serial_error_msg, sizeof(serial_error_msg), "Serial port closed by device");
+        return -1;
+    }
+    if ((errno == EAGAIN) || (errno == EWOULDBLOCK) || (errno == EINTR)) {
+        return 0;
+    }
+    snprintf(serial_error_msg, sizeof(serial_error_msg), "%s", strerror(errno));
+    return -1;
+#endif
 }
 
 unsigned long serial_port_rec(serialfd_t serialfd, unsigned char* c) {
-    if (serialfd != INVALID_SERIAL) {
-#ifdef _WIN_
-        unsigned long nbytes;
-
-        ReadFile(serialfd, c, 1, &nbytes, NULL);
-#else
-        long nbytes;
-
-        nbytes = read(serialfd, c, 1);
-        if (nbytes < 0)
-            nbytes = 0;
-#endif
-        return nbytes;
-    } else
-        return 0;
+    long ret = serial_port_rec_buff(serialfd, c, 1);
+    return (ret > 0) ? (unsigned long)ret : 0;
 }
 
 unsigned long serial_port_rec_tout(serialfd_t serialfd, unsigned char* c) {
@@ -326,9 +406,9 @@ int serial_port_get_dsr(serialfd_t serialfd) {
 
 char* serial_port_list(void) {
     char* resp = NULL;
+#ifdef _WIN_
     unsigned int i = 0;
     int length;
-#ifdef _WIN_
     HKEY key;
     char *value, *data;
     DWORD max_value_len, max_data_size;
@@ -397,61 +477,37 @@ char* serial_port_list(void) {
     RegCloseKey(key);
 
 #else
-    int ret;
-    glob_t globbuf;
+#if defined(__APPLE__)
+    static const char* patterns[] = {"/dev/cu.*", "/dev/tty.usbserial*", "/dev/tty.usbmodem*"};
+#else
+    static const char* patterns[] = {"/dev/ttyS*",       "/dev/ttyUSB*", "/dev/ttyACM*",
+                                     "/dev/ttyAMA*",     "/dev/rfcomm*", "/dev/tnt*",
+                                     "/dev/serial/by-id/*"};
+#endif
+    std::string list;
 
-    ret = glob("/dev/ttyS*", 0, NULL, &globbuf);
-    if ((ret != 0) && (ret != GLOB_NOMATCH)) {
-        printf("glob error %i\n", ret);
-        return resp;
-    }
-
-    ret = glob("/dev/ttyUSB*", GLOB_APPEND, NULL, &globbuf);
-    if ((ret != 0) && (ret != GLOB_NOMATCH)) {
-        printf("glob error %i\n", ret);
-        return resp;
-    }
-    ret = glob("/dev/ttyACM*", GLOB_APPEND, NULL, &globbuf);
-    if ((ret != 0) && (ret != GLOB_NOMATCH)) {
-        printf("glob error %i\n", ret);
-        return resp;
-    }
-    ret = glob("/dev/ttyAMA*", GLOB_APPEND, NULL, &globbuf);
-    if ((ret != 0) && (ret != GLOB_NOMATCH)) {
-        printf("glob error %i\n", ret);
-        return resp;
-    }
-    ret = glob("/dev/rfcomm*", GLOB_APPEND, NULL, &globbuf);
-    if ((ret != 0) && (ret != GLOB_NOMATCH)) {
-        printf("glob error %i\n", ret);
-        return resp;
-    }
-    ret = glob("/dev/tnt*", GLOB_APPEND, NULL, &globbuf);
-    if ((ret != 0) && (ret != GLOB_NOMATCH)) {
-        printf("glob error %i\n", ret);
-        return resp;
+    for (size_t p = 0; p < (sizeof(patterns) / sizeof(patterns[0])); p++) {
+        glob_t globbuf;
+        int ret = glob(patterns[p], 0, NULL, &globbuf);
+        if (ret == 0) {
+            for (size_t i = 0; i < globbuf.gl_pathc; i++) {
+                list += globbuf.gl_pathv[i];
+                list += ',';
+            }
+            globfree(&globbuf);
+        } else if (ret != GLOB_NOMATCH) {
+            printf("glob error %i\n", ret);
+        }
     }
 
-    length = 0;
-    for (i = 0; i < globbuf.gl_pathc; i++) {
-        length += strlen(globbuf.gl_pathv[i]) + 1;
-    }
-
-    if (length > 0) {
-        resp = (char*)malloc(length + 1);
-        if (!resp) {
+    if (!list.empty()) {
+        resp = (char*)malloc(list.size() + 1);
+        if (resp) {
+            memcpy(resp, list.c_str(), list.size() + 1);
+        } else {
             printf("Resp malloc failed\n");
-            return resp;
-        }
-
-        resp[0] = 0;
-        for (i = 0; i < globbuf.gl_pathc; i++) {
-            strncat(resp, globbuf.gl_pathv[i], length);
-            strncat(resp, ",", length);
         }
     }
-
-    globfree(&globbuf);
 
 #endif
 

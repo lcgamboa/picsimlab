@@ -368,6 +368,14 @@ qemu_checkout() {
 	fi
 	cl git -C "$QEMU_SRC" checkout -f -B "$branch" "origin/$branch"
 	git -C "$QEMU_SRC" clean -fdxq
+	# QEMU's Meson wrap files point dtc/keycodemapdb to gitlab.com, which can
+	# hang on some networks. Use the GitHub mirrors with the same revisions.
+	for wrap in dtc keycodemapdb; do
+		local f="$QEMU_SRC/subprojects/$wrap.wrap"
+		if [ -f "$f" ]; then
+			sed -i 's#https://gitlab.com/qemu-project/#https://github.com/qemu/#' "$f"
+		fi
+	done
 }
 
 # QEMU links slirp statically (dependency(..., static: true)). The MSYS2

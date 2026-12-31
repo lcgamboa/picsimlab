@@ -80,6 +80,8 @@ cd src
 ln -s ../tools/srtank/srtank srtank
 ln -s ../tools/espmsim/espmsim espmsim
 ln -s ../tools/PinViewer/PinViewer PinViewer
+ln -s ../tools/picsimlab_tool/picsimlab_tool picsimlab_tool
+ln -s ../tools/psterm/psterm psterm
 cd ..
 cl ./src/picsimlab
 fi

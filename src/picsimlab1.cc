@@ -2103,7 +2103,7 @@ void CPWindow1::filedialog2_EvOnClose(int retId) {
 
 void CPWindow1::menu1_Tools_SerialTerm_EvMenuActive(CControl* control) {
     char stfname[1024];
-    snprintf(stfname, 1024, "%s/open_w_cutecom_or_gtkterm.sterm", (const char*)TempDir.c_str());
+    snprintf(stfname, 1024, "%s/open_w_psterm_or_gtkterm.sterm", (const char*)TempDir.c_str());
 
     if (!PICSimLab.SystemCmd(PSC_FILEEXISTS, stfname)) {
         // create one dumb file to associate whit serial terminal
@@ -2113,7 +2113,7 @@ void CPWindow1::menu1_Tools_SerialTerm_EvMenuActive(CControl* control) {
             int buff = 0x11223344;  // fake magic number
             fwrite(&buff, 4, 1, fout);
             fprintf(fout,
-                    "To associate .sterm extension, open this file with one serial terminal (cutecom, gtkterm, ...)");
+                    "To associate .sterm extension, open this file with one serial terminal (psterm, gtkterm, ...)");
         }
         fclose(fout);
     }

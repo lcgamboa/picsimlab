@@ -37,6 +37,8 @@
 #include <wx/stdpaths.h>
 #endif
 
+#include "../../src/lib/serial_port.h"
+
 class CPWindow1:public CPWindow
 {
   public:
@@ -67,11 +69,7 @@ class CPWindow1:public CPWindow
   /*#Others*/
   CPWindow1(void);
 //lxrad automatic generated block end, don't edit above!
-#ifdef LINUX
-  int sfd;//serial descriptor
-#else
-  HANDLE sfd;//serial descriptor
-#endif
+  serialfd_t sfd = INVALID_SERIAL;//serial descriptor
   char buff[500];
   char * bptr;
   char blen;

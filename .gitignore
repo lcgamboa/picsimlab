@@ -7,5 +7,6 @@ src/picsimlab
 tools/PinViewer/PinViewer
 tools/espmsim/espmsim
 tools/srtank/srtank
+tools/psterm/psterm
 *.debug
 __pycache__

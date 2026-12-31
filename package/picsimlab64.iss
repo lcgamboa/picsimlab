@@ -2,7 +2,7 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "PicsimLab"
-#define MyAppVersion "0.9.3_260920"
+#define MyAppVersion "0.9.3_261229"
 #define MyAppPublisher "lcgamboa@yahoo.com"
 #define MyAppURL "https://github.com/lcgamboa/picsimlab"
 #define MyAppExeName "picsimlab.exe"
@@ -46,11 +46,10 @@ Source: "Y:\projetos\picsimlab\picsimlab_win64\*"; DestDir: "{app}"; Flags: igno
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
-Name: "{group}\CuteCom"; Filename: "{app}\tools\cutecom\CuteCom.exe"
+Name: "{group}\PICSimLab Serial Term"; Filename: "{app}\psterm.exe"
 Name: "{group}\Serial Remote Tank"; Filename: "{app}\srtank.exe"
 Name: "{group}\ESP8266 Modem Simulator"; Filename: "{app}\espmsim.exe"
 Name: "{commondesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
-Name: "{commondesktop}\CuteCom"; Filename: "{app}\tools\cutecom\CuteCom.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
@@ -63,8 +62,8 @@ Root: HKCR; Subkey: "{#MyAppName}  Workspace\shell\open\command";  ValueData: ""
 
 Root: HKCR; Subkey: ".sterm"; ValueData: "Serial Terminal"; Flags: uninsdeletevalue; ValueType: string;  ValueName: ""
 Root: HKCR; Subkey: "Serial Terminal";ValueData: "Serial Terminal";  Flags: uninsdeletekey;   ValueType: string;  ValueName: ""
-Root: HKCR; Subkey: "Serial Terminal\DefaultIcon";ValueData: "{app}\tools\cutecom\CuteCom.exe,1"; ValueType: string;  ValueName: ""
-Root: HKCR; Subkey: "Serial Terminal\shell\open\command";  ValueData: """{app}\tools\cutecom\CuteCom.exe"" ""%1""";  ValueType: string;  ValueName: ""
+Root: HKCR; Subkey: "Serial Terminal\DefaultIcon";ValueData: "{app}\psterm.exe,1"; ValueType: string;  ValueName: ""
+Root: HKCR; Subkey: "Serial Terminal\shell\open\command";  ValueData: """{app}\psterm.exe"" ""%1""";  ValueType: string;  ValueName: ""
 [code]
 /////////////////////////////////////////////////////////////////////
 function GetUninstallString(): String;

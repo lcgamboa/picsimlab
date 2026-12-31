@@ -37,10 +37,13 @@
 
 unsigned long serial_port_send(serialfd_t serialfd, unsigned char c);
 unsigned long serial_port_rec(serialfd_t serialfd, unsigned char* c);
+long serial_port_send_buff(serialfd_t serialfd, const unsigned char* data, unsigned int len);
+long serial_port_rec_buff(serialfd_t serialfd, unsigned char* data, unsigned int maxlen);
 int serial_port_get_dsr(serialfd_t serialfd);
 int serial_port_open(serialfd_t* serialfd, const char* SERIALDEVICE);
 int serial_port_cfg(serialfd_t serialfd, float serialexbaud);
 int serial_port_close(serialfd_t* serialfd);
 char* serial_port_list(void);
+const char* serial_port_error(void);
 
 #endif /* SERIAL_PORT_H */
