@@ -844,9 +844,10 @@ void CPWindow1::_EvOnCreate(CControl* control) {
         }
     }
 
-    printf("PICSimLab: Version \"%s %s %s %s\"\n", _VERSION_, _DATE_, _ARCH_, _PKG_);
+    printf("[%10.3f] PICSimLab: Version \"%s %s %s %s\"\n", PICSimLab.GetElapsedSeconds(), _VERSION_, _DATE_, _ARCH_,
+           _PKG_);
 
-    printf("PICSimLab: Command Line: ");
+    printf("[%10.3f] PICSimLab: Command Line: ", PICSimLab.GetElapsedSeconds());
     for (int i = 0; i < Application->Aargc; i++) {
 #ifdef wxUSE_UNICODE
         printf("%s ", (const char*)lxString(Application->Aargvw[i]).utf8_str());
@@ -1038,7 +1039,7 @@ void CPWindow1::OnReadPreferences(const char* name, const char* value, const int
         if (sscanf(value, "%i,%i", &i, &j) == 2) {
             Window1.SetX(i);
             Window1.SetY(j);
-            printf("PICSimLab: Window position x=%i y=%i\n", i, j);
+            printf("[%10.3f] PICSimLab: Window position x=%i y=%i\n", PICSimLab.GetElapsedSeconds(), i, j);
         } else {
             printf("PICSimLab: Invalid picsimlab_position \"%s\" ignored!\n", value);
         }

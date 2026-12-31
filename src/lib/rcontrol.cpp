@@ -31,10 +31,15 @@
 #define _DARWIN_C_SOURCE 1
 #endif
 
+#ifdef _PRINT_RCONTROL_
+#define dprint printf
+#define SHOW_ANSWER
+#else
 #define dprint \
     if (1) {   \
     } else     \
         printf
+#endif
 
 #ifndef _POSIX_SOURCE
 #define _POSIX_SOURCE
@@ -156,19 +161,22 @@ int rcontrol_init(const unsigned short tcpport, const int reporterror) {
     struct sockaddr_in serv;
 
     if (!server_started) {
-        dprint("rcontrol: init\n");
+        dprint("[%10.3f] RCONTROL: init\n", PICSimLab.GetElapsedSeconds());
 
         if ((listenfd = socket(PF_INET, SOCK_STREAM, 0)) < 0) {
-            printf("rcontrol: socket error : %s \n", safe_strerror(errno).c_str());
+            printf("[%10.3f] RCONTROL: socket error : %s \n", PICSimLab.GetElapsedSeconds(),
+                   safe_strerror(errno).c_str());
             return 1;
         };
         int reuse = 1;
 #ifdef _WIN_
         if (setsockopt(listenfd, SOL_SOCKET, SO_EXCLUSIVEADDRUSE, (const char*)&reuse, sizeof(reuse)) < 0)
-            perror("rcontrol: setsockopt(SO_EXCLUSIVEADDRUSE) failed");
+            printf("[%10.3f] RCONTROL: setsockopt(SO_EXCLUSIVEADDRUSE) failed : %s \n", PICSimLab.GetElapsedSeconds(),
+                   safe_strerror(errno).c_str());
 #else
         if (setsockopt(listenfd, SOL_SOCKET, SO_REUSEADDR, (const char*)&reuse, sizeof(reuse)) < 0)
-            perror("rcontrol: setsockopt(SO_REUSEADDR) failed");
+            printf("[%10.3f] RCONTROL: setsockopt(SO_REUSEADDR) failed : %s \n", PICSimLab.GetElapsedSeconds(),
+                   safe_strerror(errno).c_str());
 #endif
         memset(&serv, 0, sizeof(serv));
         serv.sin_family = AF_INET;
@@ -177,7 +185,8 @@ int rcontrol_init(const unsigned short tcpport, const int reporterror) {
 
         if (bind(listenfd, (sockaddr*)&serv, sizeof(serv))) {
             if (reporterror) {
-                printf("rcontrol: bind error : %s \n", safe_strerror(errno).c_str());
+                printf("[%10.3f] RCONTROL: bind error : %s \n", PICSimLab.GetElapsedSeconds(),
+                       safe_strerror(errno).c_str());
                 char stemp[100];
                 snprintf(stemp, 100,
                          "Can't open rcontrol TCP port %i\n It is already "
@@ -189,7 +198,8 @@ int rcontrol_init(const unsigned short tcpport, const int reporterror) {
         }
 
         if (listen(listenfd, SOMAXCONN)) {
-            printf("rcontrol: listen error : %s \n", safe_strerror(errno).c_str());
+            printf("[%10.3f] RCONTROL: listen error : %s \n", PICSimLab.GetElapsedSeconds(),
+                   safe_strerror(errno).c_str());
             return 1;
         }
         setnblock(listenfd);
@@ -208,10 +218,14 @@ static int sendtext(const int client_id, const char* str) {
     int size = strlen(str);
 
     if (send(clients[client_id].sockfd, str, size, MSG_NOSIGNAL) != size) {
-        printf("rcontrol: send error : %s \n", safe_strerror(errno).c_str());
+        printf("[%10.3f] RCONTROL: send error : %s \n", PICSimLab.GetElapsedSeconds(), safe_strerror(errno).c_str());
         return 1;
     }
-
+#ifdef SHOW_ANSWER
+    else {
+        printf("%s", str);
+    }
+#endif
     return 0;
 }
 
@@ -241,7 +255,8 @@ static int rcontrol_start(const int client_id) {
 #endif
 
     setnblock(clients[client_id].sockfd);
-    dprint("rcontrol: Client connected [%i]!---------------------------------\n", client_id);
+    dprint("[%10.3f] RCONTROL: Client connected [%i]!---------------------------------\n",
+           PICSimLab.GetElapsedSeconds(), client_id);
 
     memset(clients[client_id].buffer, 0, BSIZE);
     clients[client_id].bp = 0;
@@ -253,7 +268,8 @@ static int rcontrol_start(const int client_id) {
 
 void rcontrol_stop(const int client_id) {
     if (!clients[client_id].waiting_exit) {
-        dprint("rcontrol: Client disconnected [%i]!---------------------------------\n", client_id);
+        dprint("[%10.3f] RCONTROL: Client disconnected [%i]!---------------------------------\n",
+               PICSimLab.GetElapsedSeconds(), client_id);
         if (clients[client_id].sockfd >= 0) {
             shutdown(clients[client_id].sockfd, SHUT_RDWR);
             closesocket(clients[client_id].sockfd);
@@ -266,7 +282,7 @@ void rcontrol_end(void) {
     for (int client_id = 0; client_id < MAX_CLIENTS; client_id++) {
         rcontrol_stop(client_id);
     }
-    dprint("rcontrol: end\n");
+    dprint("[%10.3f] RCONTROL: end\n", PICSimLab.GetElapsedSeconds());
 }
 
 void rcontrol_server_end(void) {
@@ -279,7 +295,7 @@ void rcontrol_server_end(void) {
             }
         }
         server_started = 0;
-        dprint("rcontrol: server end\n");
+        dprint("[%10.3f] RCONTROL: server end\n", PICSimLab.GetElapsedSeconds());
         shutdown(listenfd, SHUT_RDWR);
         closesocket(listenfd);
         listenfd = -1;
@@ -550,7 +566,7 @@ int rcontrol_loop(void) {
 
                 // strcpy (cmd, (const char *) lowercase (cmd).c_str ());
 
-                dprint("cmd[%s] [%i]\n", cmd, client_id);
+                dprint("[%10.3f] RCONTROL cmd[%s] [%i]\n", PICSimLab.GetElapsedSeconds(), cmd, client_id);
 
                 switch (cmd[0]) {
                     case 'b':
@@ -1005,10 +1021,11 @@ int rcontrol_loop(void) {
                                          "  pwflist \"ide\"                       - list PrjWizard ide frameworks\r\n");
                             ret += sendtext(client_id,
                                             "  pwgetact                            - get PrjWizard active project\r\n");
-                            ret += sendtext(client_id,
-                                            "  pwgettyp                            - get PrjWizard active project type\r\n");
-                            ret += sendtext(client_id,
-                                            "  pwopenact                           - open PrjWizard active project\r\n");
+                            ret += sendtext(
+                                client_id,
+                                "  pwgettyp                            - get PrjWizard active project type\r\n");
+                            ret += sendtext(
+                                client_id, "  pwopenact                           - open PrjWizard active project\r\n");
                             ret += sendtext(client_id,
                                             "  pwtlist \"ide\" \"fw\"                  - list PrjWizard templates\r\n");
                             ret += sendtext(
@@ -1030,8 +1047,8 @@ int rcontrol_loop(void) {
                             ret += sendtext(
                                 client_id,
                                 "  spgetpos pid                        - get spare part position and orientation\r\n");
-                            ret += sendtext(
-                                client_id, "  spgetsize pid                       - get spare part size\r\n");
+                            ret +=
+                                sendtext(client_id, "  spgetsize pid                       - get spare part size\r\n");
                             ret += sendtext(
                                 client_id, "  sprdcfg pid                         - read spare part configuration\r\n");
                             ret += sendtext(
@@ -1405,7 +1422,8 @@ int rcontrol_loop(void) {
 
                                 sscanf(ptr + 13, "%i", &value);
 
-                                dprint("board.in[%02i] = %i [%i]\r\n", in, value, client_id);
+                                dprint("[%10.3f] board.in[%02i] = %i [%i]\r\n", PICSimLab.GetElapsedSeconds(), in,
+                                       value, client_id);
 
                                 if (in >= 0 && (unsigned int)in < Board->GetInputCount()) {
                                     Input = Board->GetInput(in);
@@ -1435,7 +1453,8 @@ int rcontrol_loop(void) {
 
                                 sscanf(ptr + 9, "%f", &value);
 
-                                dprint("apin[%02i] = %f [%i]\r\n", pin, value, client_id);
+                                dprint("[%10.3f] apin[%02i] = %f [%i]\r\n", PICSimLab.GetElapsedSeconds(), pin, value,
+                                       client_id);
 
                                 Board->IoLockAccess();
                                 if (Board->GetUseSpareParts()) {
@@ -1457,7 +1476,8 @@ int rcontrol_loop(void) {
 
                                 sscanf(ptr + 8, "%i", &value);
 
-                                dprint("pin[%02i] = %i [%i]\r\n", pin, value, client_id);
+                                dprint("[%10.3f] pin[%02i] = %i [%i]\r\n", PICSimLab.GetElapsedSeconds(), pin, value,
+                                       client_id);
 
                                 Board->IoLockAccess();
                                 if (Board->GetUseSpareParts()) {
@@ -1476,7 +1496,8 @@ int rcontrol_loop(void) {
 
                                 sscanf(ptr2 + 8, "%i", &value);
 
-                                dprint("part[%02i].in[%02i] = %i [%i]\r\n", pn, in, value, client_id);
+                                dprint("[%10.3f] part[%02i].in[%02i] = %i [%i]\r\n", PICSimLab.GetElapsedSeconds(), pn,
+                                       in, value, client_id);
 
                                 if (pn >= 0 && (unsigned int)pn < SpareParts.GetCount()) {
                                     Part = SpareParts.GetPart(pn);
@@ -1728,7 +1749,8 @@ int rcontrol_loop(void) {
         } else {
             if (n == 0) {
                 // Client closed connection (FIN received)
-                dprint("rcontrol: client disconnected (recv returned 0)[%i]\n", client_id);
+                dprint("[%10.3f] RCONTROL: client disconnected (recv returned 0)[%i]\n", PICSimLab.GetElapsedSeconds(),
+                       client_id);
                 ret = 1;
             } else {
                 // n < 0: check if it's a real error or just no data available

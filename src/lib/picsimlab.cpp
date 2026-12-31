@@ -45,6 +45,7 @@ char SERIALDEVICE[100];
 CPICSimLab PICSimLab;
 
 CPICSimLab::CPICSimLab() {
+    start_time = std::chrono::steady_clock::now();
     JUMPSTEPS = DEFAULTJS;
     NSTEP = NSTEPKT;
     NSTEPJ = NSTEP / JUMPSTEPS;
@@ -170,8 +171,8 @@ void CPICSimLab::StartRControl(void) {
                     if (ParseIntPref(value, ivalue) && (ivalue > 0) && (ivalue <= (65535 - 100))) {
                         remotec_port = ivalue;
                     } else {
-                        printf("PICSimLab: Invalid picsimlab_remotecp \"%s\", using %hu\n", value.c_str(),
-                               remotec_port);
+                        printf("[%10.3f] PICSimLab: Invalid picsimlab_remotecp \"%s\", using %hu\n",
+                               PICSimLab.GetElapsedSeconds(), value.c_str(), remotec_port);
                     }
                 }
 
@@ -179,7 +180,8 @@ void CPICSimLab::StartRControl(void) {
                     if (ParseIntPref(value, ivalue) && (ivalue > 0) && (ivalue <= (65535 - 100))) {
                         debug_port = ivalue;
                     } else {
-                        printf("PICSimLab: Invalid picsimlab_debugp \"%s\", using %hu\n", value.c_str(), debug_port);
+                        printf("[%10.3f] PICSimLab: Invalid picsimlab_debugp \"%s\", using %hu\n",
+                               PICSimLab.GetElapsedSeconds(), value.c_str(), debug_port);
                     }
                 }
             }
@@ -191,7 +193,7 @@ void CPICSimLab::StartRControl(void) {
     while (rcontrol_init(remotec_port + Instance)) {
         Instance++;
         if (Instance > 100) {
-            printf("PICSimLab: Instance error\n");
+            printf("[%10.3f] PICSimLab: Instance error\n", PICSimLab.GetElapsedSeconds());
             exit(-1);
         }
     }
@@ -251,7 +253,7 @@ int CPICSimLab::CanvasCmd(const CanvasCmd_t cmd) {
 
 void CPICSimLab::SetClock(const float clk, const int update) {
     if ((!std::isfinite(clk)) || (clk < 0.001f) || (clk > 1000.0f)) {
-        printf("PICSimLab: Invalid clock value %f ignored!\n", clk);
+        printf("[%10.3f] PICSimLab: Invalid clock value %f ignored!\n", PICSimLab.GetElapsedSeconds(), clk);
         return;
     }
 
@@ -300,7 +302,7 @@ void CPICSimLab::SetNeedReboot(int nr) {
 }
 
 void CPICSimLab::RegisterError(const std::string module, const std::string error) {
-    printf("#Error# %s: %s\n", module.c_str(), error.c_str());
+    printf("[%10.3f] #Error# %s: %s\n", PICSimLab.GetElapsedSeconds(), module.c_str(), error.c_str());
     Errors.push_back(error);
 }
 
@@ -441,7 +443,7 @@ void CPICSimLab::EndSimulation(int saveold, const char* newpath) {
     } else {
         snprintf(fname, sizeof(fname), "%s/mdump_%s_%s.hex", home, boards_list[lab_].name_, (const char*)proc_.c_str());
     }
-    printf("PICSimLab: Saving \"%s\"\n", fname);
+    printf("[%10.3f] PICSimLab: Saving \"%s\"\n", PICSimLab.GetElapsedSeconds(), fname);
     pboard->MDumpMemory(fname);
 
     pboard->MEnd();
@@ -471,7 +473,7 @@ void CPICSimLab::EndSimulation(int saveold, const char* newpath) {
         const char* appdir = getenv("APPDIR");
         int internal_path = 0;
 
-        printf("PICSimLab: Reboot !!!\n");
+        printf("[%10.3f] PICSimLab: Reboot !!!\n", PICSimLab.GetElapsedSeconds());
         rcontrol_server_end();
         DeleteBoard();
 
@@ -500,15 +502,16 @@ void CPICSimLab::EndSimulation(int saveold, const char* newpath) {
             }
             ptr = strstr((char*)newpath, "picsimlab_workspace");
         } else if (internal_path) {
-            printf("PICSimLab: Ignoring AppImage internal path on restart: %s\n", newpath);
+            printf("[%10.3f] PICSimLab: Ignoring AppImage internal path on restart: %s\n",
+                   PICSimLab.GetElapsedSeconds(), newpath);
         }
-        printf("PICSimLab: Run cmd: %s\n", cmd.c_str());
+        printf("[%10.3f] PICSimLab: Run cmd: %s\n", PICSimLab.GetElapsedSeconds(), cmd.c_str());
 
         if (strlen(pzwtmpdir) && !ptr && (saveold != 2)) {
             SystemCmd(PSC_REMOVEDIR, pzwtmpdir);
         }
 
-        printf("PICSimLab: End Board Simulation.\n");
+        printf("[%10.3f] PICSimLab: End Board Simulation.\n", PICSimLab.GetElapsedSeconds());
 #if !defined(__EMSCRIPTEN__) && !defined(_CONSOLE_LOG_)
         fflush(stdout);
         freopen_UTF8(NULLFILE, "w", stdout);
@@ -529,7 +532,7 @@ void CPICSimLab::EndSimulation(int saveold, const char* newpath) {
         SystemCmd(PSC_EXECUTE, cmd.c_str());
         exit(0);
     } else {
-        printf("PICSimLab: End Board Simulation.\n");
+        printf("[%10.3f] PICSimLab: End Board Simulation.\n", PICSimLab.GetElapsedSeconds());
     }
 
     Oscilloscope.WindowCmd(PW_MAIN, NULL, PWA_WINDOWHIDE, NULL);
@@ -964,7 +967,7 @@ int CPICSimLab::SaveWorkspace(std::string fnpzw, const int override) {
 
     snprintf(fname, 1279, "%s/mdump_%s_%s.hex", home, boards_list[lab_].name_, (const char*)proc_.c_str());
 
-    printf("PICSimLab: Saving \"%s\"\n", fname);
+    printf("[%10.3f] PICSimLab: Saving \"%s\"\n", PICSimLab.GetElapsedSeconds(), fname);
 
     SystemCmd(PSC_REMOVEFILE, fname);
 
@@ -1081,7 +1084,7 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
 
     PrefsClear();
     if (SystemCmd(PSC_FILEEXISTS, fname)) {
-        printf("PICSimLab: Load Config from file \"%s\"\n", fname);
+        printf("[%10.3f] PICSimLab: Load Config from file \"%s\"\n", PICSimLab.GetElapsedSeconds(), fname);
         if (PrefsLoadFromFile(fname)) {
             for (lc = 0; lc < (int)PrefsGetLinesCount(); lc++) {
                 if (!SplitPrefsLine(PrefsGetLine(lc), pname, pvalue)) {
@@ -1097,26 +1100,30 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
 #ifndef _WIN_
                 if (!strcmp("picsimlab_lser", name)) {
                     if (!CopyPrefString(SERIALDEVICE, sizeof(SERIALDEVICE), pvalue)) {
-                        printf("PICSimLab: Serial device name too long, truncated to \"%s\"!\n", SERIALDEVICE);
+                        printf("[%10.3f] PICSimLab: Serial device name too long, truncated to \"%s\"!\n",
+                               PICSimLab.GetElapsedSeconds(), SERIALDEVICE);
                     }
                 }
 #ifdef _USE_PICSTARTP_
                 if (!strcmp("picsimlab_lprog", name)) {
                     if (!CopyPrefString(PROGDEVICE, sizeof(PROGDEVICE), pvalue)) {
-                        printf("PICSimLab: Programmer device name too long, truncated to \"%s\"!\n", PROGDEVICE);
+                        printf("[%10.3f] PICSimLab: Programmer device name too long, truncated to \"%s\"!\n",
+                               PICSimLab.GetElapsedSeconds(), PROGDEVICE);
                     }
                 }
 #endif
 #else
                 if (!strcmp("picsimlab_wser", name)) {
                     if (!CopyPrefString(SERIALDEVICE, sizeof(SERIALDEVICE), pvalue)) {
-                        printf("PICSimLab: Serial device name too long, truncated to \"%s\"!\n", SERIALDEVICE);
+                        printf("[%10.3f] PICSimLab: Serial device name too long, truncated to \"%s\"!\n",
+                               PICSimLab.GetElapsedSeconds(), SERIALDEVICE);
                     }
                 }
 #ifdef _USE_PICSTARTP_
                 if (!strcmp("picsimlab_wprog", name)) {
                     if (!CopyPrefString(PROGDEVICE, sizeof(PROGDEVICE), pvalue)) {
-                        printf("PICSimLab: Programmer device name too long, truncated to \"%s\"!\n", PROGDEVICE);
+                        printf("[%10.3f] PICSimLab: Programmer device name too long, truncated to \"%s\"!\n",
+                               PICSimLab.GetElapsedSeconds(), PROGDEVICE);
                     }
                 }
 #endif
@@ -1159,7 +1166,8 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
                         }
                         SetDebugStatus(debug_);
                     } else {
-                        printf("PICSimLab: Invalid picsimlab_debug \"%s\" ignored!\n", pvalue.c_str());
+                        printf("[%10.3f] PICSimLab: Invalid picsimlab_debug \"%s\" ignored!\n",
+                               PICSimLab.GetElapsedSeconds(), pvalue.c_str());
                     }
 #endif
                 }
@@ -1169,7 +1177,8 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
                     if (ParseIntPref(pvalue, debug_type_)) {
                         SetDebugType(debug_type_);
                     } else {
-                        printf("PICSimLab: Invalid picsimlab_debugt \"%s\" ignored!\n", pvalue.c_str());
+                        printf("[%10.3f] PICSimLab: Invalid picsimlab_debugt \"%s\" ignored!\n",
+                               PICSimLab.GetElapsedSeconds(), pvalue.c_str());
                     }
                 }
 
@@ -1177,7 +1186,8 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
                     if (ParseIntPref(pvalue, ivalue)) {
                         SetCheckForDevelVersionUpdate(ivalue != 0);
                     } else {
-                        printf("PICSimLab: Invalid picsimlab_c_dev \"%s\" ignored!\n", pvalue.c_str());
+                        printf("[%10.3f] PICSimLab: Invalid picsimlab_c_dev \"%s\" ignored!\n",
+                               PICSimLab.GetElapsedSeconds(), pvalue.c_str());
                     }
                 }
 
@@ -1185,7 +1195,8 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
                     if (ParseIntPref(pvalue, ivalue)) {
                         osc_on = (ivalue != 0) ? 1 : 0;
                     } else {
-                        printf("PICSimLab: Invalid osc_on \"%s\" ignored!\n", pvalue.c_str());
+                        printf("[%10.3f] PICSimLab: Invalid osc_on \"%s\" ignored!\n", PICSimLab.GetElapsedSeconds(),
+                               pvalue.c_str());
                     }
                 }
 
@@ -1193,7 +1204,8 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
                     if (ParseIntPref(pvalue, ivalue)) {
                         spare_on = (ivalue != 0) ? 1 : 0;
                     } else {
-                        printf("PICSimLab: Invalid spare_on \"%s\" ignored!\n", pvalue.c_str());
+                        printf("[%10.3f] PICSimLab: Invalid spare_on \"%s\" ignored!\n", PICSimLab.GetElapsedSeconds(),
+                               pvalue.c_str());
                     }
                 }
 
@@ -1204,9 +1216,10 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
                         if (pboard) {
                             pboard->SetScale(GetScale());
                         }
-                        printf("PICSimLab: Window scale %5.2f \n", GetScale());
+                        printf("[%10.3f] PICSimLab: Window scale %5.2f \n", PICSimLab.GetElapsedSeconds(), GetScale());
                     } else {
-                        printf("PICSimLab: Invalid picsimlab_scale \"%s\" ignored!\n", pvalue.c_str());
+                        printf("[%10.3f] PICSimLab: Invalid picsimlab_scale \"%s\" ignored!\n",
+                               PICSimLab.GetElapsedSeconds(), pvalue.c_str());
                     }
                 }
 
@@ -1214,7 +1227,8 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
                     if (ParseIntPref(pvalue, ivalue)) {
                         use_dsr_reset = (ivalue != 0) ? 1 : 0;
                     } else {
-                        printf("PICSimLab: Invalid picsimlab_dsr_reset \"%s\" ignored!\n", pvalue.c_str());
+                        printf("[%10.3f] PICSimLab: Invalid picsimlab_dsr_reset \"%s\" ignored!\n",
+                               PICSimLab.GetElapsedSeconds(), pvalue.c_str());
                     }
                 }
 
@@ -1245,7 +1259,8 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
                 if (!strcmp(name, "picsimlab_ltmpdir")) {
                     if (pvalue.length() > 2) {
                         if (!CopyPrefString(lastpzwtmpdir, sizeof(lastpzwtmpdir), pvalue)) {
-                            printf("PICSimLab: Temporary directory name too long, truncated!\n");
+                            printf("[%10.3f] PICSimLab: Temporary directory name too long, truncated!\n",
+                                   PICSimLab.GetElapsedSeconds());
                         }
                     } else {
                         lastpzwtmpdir[0] = 0;
@@ -1267,7 +1282,7 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
     }
 
     if (pboard == NULL) {
-        printf("PICSimLab: Error open config file \"%s\"!\n", fname);
+        printf("[%10.3f] PICSimLab: Error open config file \"%s\"!\n", PICSimLab.GetElapsedSeconds(), fname);
 
         SetLabs(DEFAULT_BOARD, DEFAULT_BOARD);  // default
         SetBoard(boards_list[lab].bcreate());
@@ -1291,7 +1306,7 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
     if (lfile) {
         if (SystemCmd(PSC_FILEEXISTS, lfile)) {
             if (!CopyPrefString(fname, sizeof(fname), lfile)) {
-                printf("PICSimLab: File name too long, truncated!\n");
+                printf("[%10.3f] PICSimLab: File name too long, truncated!\n", PICSimLab.GetElapsedSeconds());
             }
         } else {
             RegisterError("PICSimLab:", std::string("File Not found \n\"") + lfile + "\"\n loading default.");
@@ -1313,9 +1328,9 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
         }
     }
 
-    printf("PICSimLab: Using board \"%s\"\n", boards_list[lab].name);
-    printf("PICSimLab: Instance number %i\n", Instance);
-    printf("PICSimLab: Opening \"%s\"\n", fname);
+    printf("[%10.3f] PICSimLab: Using board \"%s\"\n", PICSimLab.GetElapsedSeconds(), boards_list[lab].name);
+    printf("[%10.3f] PICSimLab: Instance number %i\n", PICSimLab.GetElapsedSeconds(), Instance);
+    printf("[%10.3f] PICSimLab: Opening \"%s\"\n", PICSimLab.GetElapsedSeconds(), fname);
 
     // change .hex to .bin
     if (CopyPrefString(fname_, sizeof(fname_), fname)) {
@@ -1327,7 +1342,7 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
     }
 
     if (!((SystemCmd(PSC_FILEEXISTS, fname)) || (SystemCmd(PSC_FILEEXISTS, fname_)))) {
-        printf("PICSimLab: File not found! Creating new empty file. \n");
+        printf("[%10.3f] PICSimLab: File not found! Creating new empty file. \n", PICSimLab.GetElapsedSeconds());
         if (!pboard->GetDefaultProcessor().compare(pboard->GetProcessorName())) {
             load_demo = 1;
         }
@@ -1337,7 +1352,7 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
         // case HEX_NFOUND:
         //     break;
         case HEX_CHKSUM:
-            printf("PICSimLab: File checksum error!\n");
+            printf("[%10.3f] PICSimLab: File checksum error!\n", PICSimLab.GetElapsedSeconds());
             pboard->MEraseFlash();
             break;
     }
@@ -1383,7 +1398,8 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
         pboard->Reset();
     }
 
-    printf("PICSimLab: Debug On=%i  Type=%s Port=%i\n", debug, (debug_type) ? "GDB" : "MDB", GetDebugPort());
+    printf("[%10.3f] PICSimLab: Debug On=%i  Type=%s Port=%i\n", PICSimLab.GetElapsedSeconds(), debug,
+           (debug_type) ? "GDB" : "MDB", GetDebugPort());
 
 #ifdef NO_DEBUG
     UpdateStatus(PS_DEBUG, " ");
@@ -1401,7 +1417,7 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
 #endif
 
 #ifndef __EMSCRIPTEN__
-    printf("PICSimLab: Remote Control Port %i\n", GetRemotecPort());
+    printf("[%10.3f] PICSimLab: Remote Control Port %i\n", PICSimLab.GetElapsedSeconds(), GetRemotecPort());
     rcontrol_init(GetRemotecPort() + Instance);
 #endif
 
@@ -1418,7 +1434,7 @@ void CPICSimLab::Configure(const char* home, int use_default_board, int create, 
         std::string fdemo = GetSharePath() + "boards/" + std::string(boards_list[GetLab()].name) + "/demo.pzw";
 
         if (SystemCmd(PSC_FILEEXISTS, fdemo.c_str())) {
-            printf("PICSimLab: Loading board demonstration code.\n");
+            printf("[%10.3f] PICSimLab: Loading board demonstration code.\n", PICSimLab.GetElapsedSeconds());
             LoadWorkspace(fdemo, 0);
             SetWorkspaceFileName("");
         }
@@ -1438,6 +1454,10 @@ double CPICSimLab::GetIdleMs(void) {
 
 void CPICSimLab::SetIdleMs(double im) {
     idle_ms = im;
+}
+
+double CPICSimLab::GetElapsedSeconds(void) {
+    return std::chrono::duration<double>(std::chrono::steady_clock::now() - start_time).count();
 }
 
 void CPICSimLab::SetToDestroy(int reason) {
@@ -1540,7 +1560,7 @@ int CPICSimLab::WindowCmd(const int id, const char* ControlName, const PICSimLab
     if (PICSimLab.OnWindowCmd) {
         return (*PICSimLab.OnWindowCmd)(id, ControlName, action, Value, ReturnBuff);
     } else {
-        printf("Error: CPICSimLab::WindowCmd missing !\n");
+        printf("[%10.3f] Error: CPICSimLab::WindowCmd missing !\n", PICSimLab.GetElapsedSeconds());
     }
     return -1;
 }
@@ -1549,7 +1569,7 @@ int CPICSimLab::SystemCmd(const PICSimLabSystemCmd cmd, const char* Arg, void* R
     if (PICSimLab.OnSystemCmd) {
         return (*PICSimLab.OnSystemCmd)(cmd, Arg, ReturnBuff);
     } else {
-        printf("Error: CPICSimLab::SystemCmd missing !\n");
+        printf("[%10.3f] Error: CPICSimLab::SystemCmd missing !\n", PICSimLab.GetElapsedSeconds());
     }
     return -1;
 }

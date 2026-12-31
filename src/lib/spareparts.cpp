@@ -418,19 +418,19 @@ bool CSpareParts::LoadConfig(std::string fname, const int disable_debug) {
             if (newformat) {
                 nconv = sscanf(prefs.at(i).c_str(), "%255[^,],%i,%i,%i:%4095[^\r\n]", name, &x, &y, &orient, temp);
                 if (nconv < 4) {
-                    printf("Spare parts: Invalid line \"%s\" ignored!\n", prefs.at(i).c_str());
+                    printf("[%10.3f] Spare parts: Invalid line \"%s\" ignored!\n", PICSimLab.GetElapsedSeconds(), prefs.at(i).c_str());
                     continue;
                 }
             } else {
                 nconv = sscanf(prefs.at(i).c_str(), "%255[^,],%i,%i:%4095[^\r\n]", name, &x, &y, temp);
                 if (nconv < 3) {
-                    printf("Spare parts: Invalid line \"%s\" ignored!\n", prefs.at(i).c_str());
+                    printf("[%10.3f] Spare parts: Invalid line \"%s\" ignored!\n", PICSimLab.GetElapsedSeconds(), prefs.at(i).c_str());
                     continue;
                 }
             }
 
             if (partsc_ >= MAX_PARTS) {
-                printf("Spare parts: Too many parts, ignoring the remaining ones!\n");
+                printf("[%10.3f] Spare parts: Too many parts, ignoring the remaining ones!\n", PICSimLab.GetElapsedSeconds());
                 break;
             }
 
@@ -520,7 +520,7 @@ bool CSpareParts::LoadConfig(std::string fname, const int disable_debug) {
                 osc_list.push_back(prefs.at(i));
                 Oscilloscope.ReadPreferencesList(osc_list);
             } else if ((parts[partsc_] = create_part(name, x, y, PICSimLab.GetBoard(), partsc_))) {
-                printf("Spare parts: parts[%02i] (%s) created \n", partsc_, name);
+                printf("[%10.3f] Spare parts: parts[%02i] (%s) created \n", PICSimLab.GetElapsedSeconds(), partsc_, name);
                 partsc = partsc_ + 1;
 
                 int pfc = parts[partsc_]->ReadPreferences(temp);
@@ -660,7 +660,7 @@ void CSpareParts::ReadPreferences(char* name, char* value) {
             SpareParts.WindowCmd(PW_MAIN, "draw1", PWA_SETWIDTH, std::to_string(w - 15).c_str());
             SpareParts.WindowCmd(PW_MAIN, "draw1", PWA_SETHEIGHT, std::to_string(h - 40).c_str());
         } else {
-            printf("Spare parts: Invalid spare_position \"%s\" ignored!\n", value);
+            printf("[%10.3f] Spare parts: Invalid spare_position \"%s\" ignored!\n", PICSimLab.GetElapsedSeconds(), value);
         }
     }
 }
@@ -753,7 +753,7 @@ int CSpareParts::WPropCmd(const char* ControlName, const PICSimLabWindowAction a
     if (SpareParts.OnWindowCmd) {
         return (*SpareParts.OnWindowCmd)(PW_WPROP, ControlName, action, Value, ReturnBuff);
     } else {
-        printf("Error: CSpareParts::WindowCmd missing !\n");
+        printf("[%10.3f] Error: CSpareParts::WindowCmd missing !\n", PICSimLab.GetElapsedSeconds());
     }
     return -1;
 }
@@ -763,7 +763,7 @@ int CSpareParts::WindowCmd(const int id, const char* ControlName, const PICSimLa
     if (SpareParts.OnWindowCmd) {
         return (*SpareParts.OnWindowCmd)(id, ControlName, action, Value, ReturnBuff);
     } else {
-        printf("Error: CSpareParts::WindowCmd missing !\n");
+        printf("[%10.3f] Error: CSpareParts::WindowCmd missing !\n", PICSimLab.GetElapsedSeconds());
     }
     return -1;
 }

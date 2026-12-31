@@ -34,6 +34,7 @@
 extern char SERIALDEVICE[100];
 
 #include <atomic>
+#include <chrono>
 #include <cmath>
 #include "board.h"
 #include "draw.h"
@@ -269,6 +270,11 @@ public:
     double GetIdleMs(void);
     void SetIdleMs(double im);
 
+    /**
+     * @brief  Return elapsed time in seconds since program start
+     */
+    double GetElapsedSeconds(void);
+
     int GetUseDSRReset(void) { return use_dsr_reset; };
     void SetUseDSRReset(int udsr) { use_dsr_reset = udsr; };
 
@@ -356,6 +362,7 @@ private:
     std::string LastWorkspacefn;
     double scale;
     double idle_ms;
+    std::chrono::steady_clock::time_point start_time;
     std::atomic<int> settodestroy;
     unsigned char sync;
     char pzwtmpdir[1024];
