@@ -1,1 +1,51 @@
 1 ICON "../../share/PinViewer.ico"
+
+#ifndef VER_MAJOR
+#define VER_MAJOR 0
+#endif
+#ifndef VER_MINOR
+#define VER_MINOR 0
+#endif
+#ifndef VER_PATCH
+#define VER_PATCH 0
+#endif
+#ifndef VER_BUILD
+#define VER_BUILD 0
+#endif
+#ifndef VER_DATE
+#define VER_DATE 0
+#endif
+#define STR2_(x) #x
+#define STR_(x) STR2_(x)
+#ifndef VER_STRING_
+#define VER_STRING_ STR_(VER_MAJOR) "." STR_(VER_MINOR) "." STR_(VER_PATCH) "_" STR_(VER_DATE)
+#endif
+
+1 VERSIONINFO
+FILEVERSION VER_MAJOR,VER_MINOR,VER_PATCH,VER_BUILD
+PRODUCTVERSION VER_MAJOR,VER_MINOR,VER_PATCH,VER_BUILD
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x0L
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "Luis Claudio Gamboa Lopes"
+            VALUE "FileDescription", "PICSimLab PinViewer"
+            VALUE "FileVersion", VER_STRING_
+            VALUE "InternalName", "PinViewer"
+            VALUE "LegalCopyright", "Copyright (C) 2015-2026 Luis Claudio Gamboa Lopes"
+            VALUE "OriginalFilename", "PinViewer.exe"
+            VALUE "ProductName", "PICSimLab"
+            VALUE "ProductVersion", VER_STRING_
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

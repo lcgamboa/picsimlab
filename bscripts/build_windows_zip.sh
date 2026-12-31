@@ -37,6 +37,8 @@ cp -Rv share/ ${DIR}/picsimlab_win32/
 cp -Rv docs/  ${DIR}/picsimlab_win32/share/
 cp -Rv share/ ${DIR}/picsimlab_win64/
 cp -Rv docs/  ${DIR}/picsimlab_win64/share/
+cp COPYING AUTHORS THANKS THIRD_PARTY_NOTICES.md ${DIR}/picsimlab_win32/
+cp COPYING AUTHORS THANKS THIRD_PARTY_NOTICES.md ${DIR}/picsimlab_win64/
 
 #cria instalacao windows
 cd ${DIR}

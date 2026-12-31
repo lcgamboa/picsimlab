@@ -1,5 +1,8 @@
 include ../VERSION
 
+VERSION_PATCH := $(word 3,$(subst ., ,$(VERSION)))
+WINRESFLAGS = -DVER_MAJOR=$(MAINVER) -DVER_MINOR=$(MINORVER) -DVER_PATCH=$(VERSION_PATCH) -DVER_BUILD=0 -DVER_DATE=$(DATE)
+
 PKG ?= "native"
 
 OBJS = ppicsimlab.o picsimlab1.o picsimlab2.o picsimlab3.o picsimlab4.o picsimlab5.o picsimlab6.o 

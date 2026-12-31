@@ -8,6 +8,9 @@ on:
 jobs:
   buildMacOS:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    permissions:
+      contents: write
+      actions: read
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -30,7 +33,10 @@ jobs:
           echo "Event: ${{ github.event }}"
 
       - name: Checkout sources
-        uses: actions/checkout@v2
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
 
       - name: Set DESTDIR
         run: echo "DESTDIR=${{ github.workspace }}/staging" >> $GITHUB_ENV
@@ -104,13 +110,13 @@ jobs:
           fi
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: picsimlab_pkg-${{ matrix.name }}
           path: release*/*
 
       - name: Latest code build release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         if: github.ref == 'refs/heads/master' 
         with:
           prerelease: true
@@ -121,7 +127,7 @@ jobs:
 
       - if: (startsWith(github.ref, 'refs/tags/')) 
         name: tagged release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           files: release_*/*
         env:

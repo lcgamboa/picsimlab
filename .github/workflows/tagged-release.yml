@@ -1,0 +1,237 @@
+name: Tagged release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build-linux:
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-26.04]
+    steps:
+      - name: Checkout tagged source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Install dependencies
+        run: bscripts/install_deps.sh
+
+      - name: Build all static
+        run: bscripts/build_all_static.sh
+
+      - name: Package deb
+        run: bscripts/build_package.sh
+
+      - name: Package AppImage
+        if: ${{ matrix.os == 'ubuntu-24.04' }}
+        run: bscripts/build_appimage.sh
+
+      - name: Upload Linux packages
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: linux-packages-${{ matrix.os }}
+          path: release_*/*
+          if-no-files-found: error
+
+  build-macos:
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos-26
+            runner: macos-latest
+            arch: arm64
+          - name: macos-15
+            runner: macos-15
+            arch: arm64
+          - name: macos-26-intel
+            runner: macos-latest
+            arch: x86_64
+    steps:
+      - name: Checkout tagged source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Set DESTDIR
+        run: echo "DESTDIR=${{ github.workspace }}/staging" >> $GITHUB_ENV
+
+      - name: Prepare Rosetta 2 and x86_64 Homebrew
+        if: matrix.arch == 'x86_64'
+        run: |
+          set -euo pipefail
+          if ! arch -x86_64 /usr/bin/true 2>/dev/null; then
+            sudo softwareupdate --install-rosetta --agree-to-license
+          fi
+          if [ ! -x /usr/local/bin/brew ] || [ "$(env -u HOMEBREW_PREFIX -u HOMEBREW_CELLAR -u HOMEBREW_REPOSITORY arch -x86_64 /usr/local/bin/brew --prefix 2>/dev/null || true)" != "/usr/local" ]; then
+            sudo rm -rf /usr/local/Homebrew /usr/local/bin/brew /usr/local/sbin/brew
+            sudo mkdir -p /usr/local/Homebrew
+            sudo chown -R "$(id -un)" /usr/local/Homebrew
+            git clone --depth=1 --branch 6.0.18 https://github.com/Homebrew/brew /usr/local/Homebrew
+            CORE_COMMIT=fbb6990e8a9d2d0409e14eb9d0c6d728ddf4b1ab
+            CORE_TAP=/usr/local/Homebrew/Library/Taps/homebrew/homebrew-core
+            mkdir -p "$CORE_TAP"
+            git -C "$CORE_TAP" init --quiet
+            git -C "$CORE_TAP" remote add origin https://github.com/Homebrew/homebrew-core
+            git -C "$CORE_TAP" fetch --depth=1 origin "$CORE_COMMIT"
+            git -C "$CORE_TAP" checkout --quiet -B main FETCH_HEAD
+            for d in bin sbin etc include lib libexec opt share var Frameworks Cellar Caskroom; do
+              sudo mkdir -p "/usr/local/$d"
+            done
+            sudo mkdir -p /usr/local/lib/pkgconfig /usr/local/share/aclocal \
+              /usr/local/share/doc /usr/local/share/info /usr/local/share/locale \
+              /usr/local/share/man /usr/local/var/homebrew/linked
+            sudo chown -R "$(id -un)" \
+              /usr/local/Cellar /usr/local/Caskroom /usr/local/opt /usr/local/Frameworks \
+              /usr/local/etc /usr/local/include /usr/local/lib /usr/local/libexec \
+              /usr/local/share /usr/local/var /usr/local/bin /usr/local/sbin
+            ln -sfn ../Homebrew/bin/brew /usr/local/bin/brew
+          fi
+          env -u HOMEBREW_PREFIX -u HOMEBREW_CELLAR -u HOMEBREW_REPOSITORY \
+            arch -x86_64 /usr/local/bin/brew --version
+
+      - name: Build and package
+        run: |
+          if [ "${{ matrix.arch }}" = "x86_64" ]; then
+            eval "$(env -u HOMEBREW_PREFIX -u HOMEBREW_CELLAR -u HOMEBREW_REPOSITORY arch -x86_64 /usr/local/bin/brew shellenv)"
+            export PATH="$PATH:/Library/Frameworks/Python.framework/Versions/Current/bin"
+            export HOMEBREW_NO_AUTO_UPDATE=1
+            export HOMEBREW_NO_INSTALL_FROM_API=1
+            arch -x86_64 bscripts/build_all_and_install_macos.sh
+            arch -x86_64 /bin/zsh bscripts/make_macos_bundle_and_dmg.sh
+          else
+            bscripts/build_all_and_install_macos.sh
+            bscripts/make_macos_bundle_and_dmg.sh
+          fi
+
+      - name: Upload macOS packages
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: macos-packages-${{ matrix.name }}
+          path: release_*/*
+          if-no-files-found: error
+
+  build-windows:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+    steps:
+      - name: Checkout tagged source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Install dependencies
+        run: bscripts/install_deps.sh
+
+      - name: Install Wine and Inno Setup
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y wine wine64 wine32:i386 xvfb xauth
+
+          export WINEPREFIX="$HOME/.wine"
+          export WINEDEBUG=-all
+          export WINEDLLOVERRIDES="mscoree,mshtml="
+
+          xvfb-run -a wineboot --init
+
+          curl -fsSL -o /tmp/innosetup.exe \
+            https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x86.exe
+          echo "03446e46f5da932e408881168c01afc59cc667cb5bc927d839c5526ace5cc0d3  /tmp/innosetup.exe" | sha256sum -c -
+          xvfb-run -a wine /tmp/innosetup.exe /VERYSILENT /SUPPRESSMSGBOXES \
+            /NORESTART /SP- '/DIR=C:\InnoSetup7' /NOICONS
+          test -f "$WINEPREFIX/drive_c/InnoSetup7/ISCC.exe"
+
+          echo "WINEPREFIX=$WINEPREFIX" >> "$GITHUB_ENV"
+          echo "WINEDEBUG=-all" >> "$GITHUB_ENV"
+          echo "WINEDLLOVERRIDES=mscoree,mshtml=" >> "$GITHUB_ENV"
+          echo "ISCC=$WINEPREFIX/drive_c/InnoSetup7/ISCC.exe" >> "$GITHUB_ENV"
+
+      - name: Build Windows packages from source
+        run: |
+          xvfb-run -a bscripts/build_w64_msys2.sh
+          xvfb-run -a bscripts/build_w32_msys2.sh
+
+      - name: Upload unsigned Windows packages
+        id: upload-unsigned
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-unsigned
+          path: release_*/*
+          if-no-files-found: error
+
+  sign-windows:
+    needs: build-windows
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Submit signing request to SignPath.io
+        id: signpath
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+          github-artifact-id: ${{ needs['build-windows'].outputs['artifact-id'] }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Upload signed Windows packages
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-signed
+          path: signed/**
+          if-no-files-found: error
+
+  publish:
+    needs: [build-linux, build-macos, sign-windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download all release artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: release-assets
+
+      - name: Prepare release files and checksums
+        run: |
+          mkdir -p release-final
+          find release-assets -type f ! -path 'release-assets/windows-unsigned/*' -exec cp -v {} release-final/ \;
+          cd release-final
+          find . -maxdepth 1 -type f ! -name 'SHA256SUMS.txt' -print0 | sort -z | xargs -0 sha256sum > /tmp/SHA256SUMS.txt
+          mv /tmp/SHA256SUMS.txt SHA256SUMS.txt
+
+      - name: Publish tagged release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+        with:
+          files: release-final/*
+          body: |
+            PICSimLab release built from the tagged source code.
+
+            - Code signing policy: https://github.com/lcgamboa/picsimlab/blob/master/CODE_SIGNING_POLICY.md
+            - Privacy policy: https://github.com/lcgamboa/picsimlab/blob/master/PRIVACY.md
+            - License: GPL-2.0-or-later (see COPYING)
+            - Third-party notices: https://github.com/lcgamboa/picsimlab/blob/master/THIRD_PARTY_NOTICES.md
+
+            Windows installers in this release are code-signed via SignPath.io with a certificate from SignPath Foundation. SHA256 checksums are provided in SHA256SUMS.txt.

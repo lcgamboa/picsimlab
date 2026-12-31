@@ -28,7 +28,7 @@ exp: LIBS+= -Wl,--subsystem,console -mconsole
 
 all: $(OBJS)
 	@echo "Linking picsimlab"
-	@$(WINDRES) picsimlab_res.rc  -O coff -o picsimlab_res.o
+	@$(WINDRES) $(WINRESFLAGS) picsimlab_res.rc  -O coff -o picsimlab_res.o
 	@$(CXX) $(CXXFLAGS) $(OBJS) picsimlab_res.o -opicsimlab.exe $(LIBS) -static-libgcc -static-libstdc++
 	@$(OBJCOPY) --only-keep-debug picsimlab.exe picsimlab_w64.debug
 	@$(STRIP) --strip-debug picsimlab.exe

@@ -1,0 +1,18 @@
+# Pinned upstream revisions used by the Windows release builds.
+# Update these values deliberately when upgrading a dependency.
+LX_RAD_REPO="https://github.com/lcgamboa/lxrad.git"
+LX_RAD_REF="3f95b450ad861284cb963874cc87a7ffd14983e3"
+LUNASVG_REPO="https://github.com/sammycage/lunasvg.git"
+LUNASVG_REF="4166d0cccfc059b39d5ecfc372524375e59448f9"
+PICSIM_REPO="https://github.com/lcgamboa/picsim.git"
+PICSIM_REF="3ee791875e15097a2d219c6afe08a8eadc17b673"
+SIMAVR_REPO="https://github.com/lcgamboa/simavr.git"
+SIMAVR_REF="6b0eeb478a227f8cc14fa5cd4a598a392fa20b4d"
+UCSIM_REPO="https://github.com/lcgamboa/uCsim_picsimlab.git"
+UCSIM_REF="9d9a2bbeb07b70362f6afaf8a807ff1603750ec7"
+QEMU_REPO="https://github.com/lcgamboa/qemu.git"
+QEMU_STM32_REF="8cd69e3b15f92ccfb897639f6fe454ebee61f371"
+QEMU_ESP32_REF="1d913c12dcc73f03b511d803592183382d818fd9"
+# Pinned gpsim source archive (SHA256 is checked in the build scripts).
+GPSIM_TAR="gpsim-0.32.1.tar.gz"
+GPSIM_SHA256="c704d923ae771fabb7f63775a564dfefd7018a79c914671c4477854420b32e69"

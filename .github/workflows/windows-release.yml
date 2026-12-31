@@ -8,6 +8,9 @@ on:
 jobs:
   buildWindows:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    permissions:
+      contents: write
+      actions: read
     runs-on: ubuntu-24.04
 
     steps:
@@ -18,7 +21,10 @@ jobs:
         echo "Event: ${{ github.event }}"
     
     - name: checkout sources
-      uses: actions/checkout@v4
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      with:
+        ref: ${{ github.event.workflow_run.head_sha }}
+        persist-credentials: false
 
     - name: install_deps
       run: bscripts/install_deps.sh
@@ -37,17 +43,11 @@ jobs:
 
         curl -fsSL -o /tmp/innosetup.exe \
           https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x86.exe
+        echo "03446e46f5da932e408881168c01afc59cc667cb5bc927d839c5526ace5cc0d3  /tmp/innosetup.exe" | sha256sum -c -
         xvfb-run -a wine /tmp/innosetup.exe /VERYSILENT /SUPPRESSMSGBOXES \
           /NORESTART /SP- '/DIR=C:\InnoSetup7' /NOICONS
 
         test -f "$WINEPREFIX/drive_c/InnoSetup7/ISCC.exe"
-
-        # The .iss scripts reference files using the Y:\projetos\picsimlab path.
-        WIN_MAP="$RUNNER_TEMP/wine-map"
-        mkdir -p "$WIN_MAP/projetos"
-        ln -sfn "$GITHUB_WORKSPACE" "$WIN_MAP/projetos/picsimlab"
-        rm -f "$WINEPREFIX/dosdevices/y:"
-        ln -sfn "$WIN_MAP" "$WINEPREFIX/dosdevices/y:"
 
         echo "WINEPREFIX=$WINEPREFIX" >> "$GITHUB_ENV"
         echo "WINEDEBUG=-all" >> "$GITHUB_ENV"
@@ -59,14 +59,14 @@ jobs:
         xvfb-run -a bscripts/build_w64_msys2.sh
         xvfb-run -a bscripts/build_w32_msys2.sh
 
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
       if: github.ref == 'refs/heads/master' 
       with:
         name: picsimlab_pkg
         path: release*/*
 
     - name: Latest code build release
-      uses: softprops/action-gh-release@v1
+      uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
       if: github.ref == 'refs/heads/master' 
       with:
         prerelease: true
@@ -77,7 +77,7 @@ jobs:
 
     - if: (startsWith(github.ref, 'refs/tags/')) 
       name: tagged release
-      uses: softprops/action-gh-release@v1
+      uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
       with:
         files: release_*/*
       env:

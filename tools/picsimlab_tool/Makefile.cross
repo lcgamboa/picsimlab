@@ -1,6 +1,10 @@
 include ../../VERSION
 
+VERSION_PATCH := $(word 3,$(subst ., ,$(VERSION)))
+WINRESFLAGS = -DVER_MAJOR=$(MAINVER) -DVER_MINOR=$(MINORVER) -DVER_PATCH=$(VERSION_PATCH) -DVER_BUILD=0 -DVER_DATE=$(DATE)
+
 CC =  x86_64-w64-mingw32-g++
+WINDRES =  x86_64-w64-mingw32-windres
 
 FLAGS = -D_VERSION_=\"$(VERSION)\" -D_SHARE_=\"share/\" -Wall -O2 -D_WIN_ 
 FLAGS+= -D_ARCH_=\"WIN_64\" -D_DATE_=\"${DATE}\"
@@ -14,7 +18,8 @@ exp: all
 
 all: $(OBJS)
 	@echo "Linking picsimlab_tool"
-	@$(CC) $(FLAGS) $(OBJS) -opicsimlab_tool.exe $(LIBS) -static-libgcc -static-libstdc++
+	@$(WINDRES) $(WINRESFLAGS) picsimlab_tool_res.rc -O coff -o picsimlab_tool_res.o
+	@$(CC) $(FLAGS) $(OBJS) picsimlab_tool_res.o -opicsimlab_tool.exe $(LIBS) -static-libgcc -static-libstdc++
 	@mv *.exe ../../picsimlab_win64/
 
 %.o: %.cpp

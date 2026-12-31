@@ -1,5 +1,8 @@
 include ../../VERSION
 
+VERSION_PATCH := $(word 3,$(subst ., ,$(VERSION)))
+WINRESFLAGS = -DVER_MAJOR=$(MAINVER) -DVER_MINOR=$(MINORVER) -DVER_PATCH=$(VERSION_PATCH) -DVER_BUILD=0 -DVER_DATE=$(DATE)
+
 CC =  x86_64-w64-mingw32-g++
 WINDRES =  x86_64-w64-mingw32-windres  
 
@@ -19,7 +22,7 @@ exp: all
 
 all: $(OBJS)
 	@echo "Linking srtank"
-	@$(WINDRES) srtank_res.rc  -O coff -o srtank_res.o
+	@$(WINDRES) $(WINRESFLAGS) srtank_res.rc  -O coff -o srtank_res.o
 	@$(CC) $(FLAGS) $(OBJS) srtank_res.o  -osrtank.exe $(LIBS) -static-libgcc -static-libstdc++
 	@mv *.exe ../../picsimlab_win64/
 

@@ -5,13 +5,16 @@ on:
     branches:
       - '*'
 
+permissions:
+  contents: write
+
 jobs:
   release-setup:
     if: "!contains(github.event.commits[0].message, '!minor')"
     runs-on: ubuntu-latest
     steps:
 
-    - uses: "marvinpinto/action-automatic-releases@latest"
+    - uses: marvinpinto/action-automatic-releases@d68defdd11f9dcc7f52f35c1b7c236ee7513bcc1 # master
       if: github.ref == 'refs/heads/master'
       with:
         repo_token: "${{ secrets.GITHUB_TOKEN }}"

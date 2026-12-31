@@ -5,7 +5,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR/.."
 
 . VERSION
+. "$SCRIPT_DIR/deps.lock"
 
+APP_VERSION_NUM="${VERSION}"
 VERSION="${VERSION}_${DATE}"
 
 BUILD_EXPERIMENTAL=""
@@ -112,15 +114,15 @@ download() {
 prepare_git_source() {
 	local url="$1"
 	local dir="$2"
-	local branch="${3:-}"
+	local ref="${3:?pinned ref required}"
 	if [ ! -d "$dir/.git" ]; then
-		if [ -n "$branch" ]; then
-			cl git clone --depth 1 --branch "$branch" "$url" "$dir"
-		else
-			cl git clone --depth 1 "$url" "$dir"
-		fi
+		mkdir -p "$dir"
+		git -C "$dir" init -q
+		git -C "$dir" remote add origin "$url"
 	fi
-	git -C "$dir" reset --hard -q
+	git -C "$dir" remote set-url origin "$url"
+	cl git -C "$dir" fetch --depth 1 origin "$ref"
+	cl git -C "$dir" checkout -f -q FETCH_HEAD
 	git -C "$dir" clean -fdxq
 }
 
@@ -185,15 +187,15 @@ log "------------------------- prepare runtime --------------------------"
 rm -rf "$RUNTIME_DIR"
 mkdir -p "$RUNTIME_DIR"
 cp -a "$BASE_DIR/share" "$RUNTIME_DIR/"
-cp "$BASE_DIR/AUTHORS" "$BASE_DIR/COPYING" "$BASE_DIR/THANKS" "$RUNTIME_DIR/"
+cp "$BASE_DIR/AUTHORS" "$BASE_DIR/COPYING" "$BASE_DIR/THANKS" "$BASE_DIR/THIRD_PARTY_NOTICES.md" "$RUNTIME_DIR/"
 
 log "------------------- build lxrad against MSYS2 wx -------------------"
 # The wxWidgets package from MSYS2 is built with wxUSE_STL=1, so lxrad
 # must be built with the same wxWidgets configuration.
 LX_SRC="$BUILD_DIR/lxrad"
 LUNA_SRC="$BUILD_DIR/lunasvg"
-prepare_git_source "https://github.com/lcgamboa/lxrad.git" "$LX_SRC"
-prepare_git_source "https://github.com/sammycage/lunasvg.git" "$LUNA_SRC" "v2.4.1"
+prepare_git_source "$LX_RAD_REPO" "$LX_SRC" "$LX_RAD_REF"
+prepare_git_source "$LUNASVG_REPO" "$LUNA_SRC" "$LUNASVG_REF"
 
 cl cmake -S "$LUNA_SRC" -B "$LUNA_SRC/buildw32" \
 	-DCMAKE_SYSTEM_NAME=Windows \
@@ -256,7 +258,7 @@ cp "$LX_SRC/lib/lxrad.dll" "$RUNTIME_DIR/lxrad.dll"
 
 log "----------------------------- build picsim -------------------------"
 PICSIM_SRC="$BUILD_DIR/picsim"
-prepare_git_source "https://github.com/lcgamboa/picsim.git" "$PICSIM_SRC"
+prepare_git_source "$PICSIM_REPO" "$PICSIM_SRC" "$PICSIM_REF"
 cl make -C "$PICSIM_SRC/src" -f Makefile.cross_32 -j"$(nproc)"
 
 mkdir -p "$DEV_DIR/include/picsim"
@@ -266,7 +268,7 @@ cp "$PICSIM_SRC/src/picsim.dll" "$RUNTIME_DIR/"
 
 log "----------------------------- build simavr -------------------------"
 SIMAVR_SRC="$BUILD_DIR/simavr"
-prepare_git_source "https://github.com/lcgamboa/simavr.git" "$SIMAVR_SRC"
+prepare_git_source "$SIMAVR_REPO" "$SIMAVR_SRC" "$SIMAVR_REF"
 (
 	cd "$SIMAVR_SRC"
 	cl patch -p1 < "$PATCH_DIR/simavr-win.patch"
@@ -293,9 +295,9 @@ cp "$SIMAVR_SRC/simavr/obj-i686-w64-mingw32/simavr.dll" "$RUNTIME_DIR/"
 
 log "----------------------------- build gpsim --------------------------"
 GPSIM_SRC="$BUILD_DIR/gpsim"
-GPSIM_TAR="$CACHE_DIR/gpsim-0.32.1.tar.gz"
+GPSIM_TAR="$CACHE_DIR/${GPSIM_TAR}"
 download "https://sourceforge.net/projects/gpsim/files/gpsim/0.32.0/gpsim-0.32.1.tar.gz/download" "$GPSIM_TAR"
-echo "c704d923ae771fabb7f63775a564dfefd7018a79c914671c4477854420b32e69 $GPSIM_TAR" | sha256sum -c - >/dev/null
+echo "${GPSIM_SHA256} $GPSIM_TAR" | sha256sum -c - >/dev/null
 rm -rf "$GPSIM_SRC"
 mkdir -p "$GPSIM_SRC"
 cl tar -xzf "$GPSIM_TAR" -C "$GPSIM_SRC" --strip-components=1
@@ -333,7 +335,7 @@ cp "$GPSIM_SRC/src/libgpsim.dll" "$RUNTIME_DIR/"
 
 log "----------------------------- build ucsim --------------------------"
 UCSIM_SRC="$BUILD_DIR/uCsim_picsimlab"
-prepare_git_source "https://github.com/lcgamboa/uCsim_picsimlab.git" "$UCSIM_SRC" "picsimlab"
+prepare_git_source "$UCSIM_REPO" "$UCSIM_SRC" "$UCSIM_REF"
 (
 	cd "$UCSIM_SRC"
 	export CC=i686-w64-mingw32-gcc
@@ -358,15 +360,17 @@ cp "$UCSIM_SRC/picsimlab/ucsim.dll" "$RUNTIME_DIR/"
 log "------------------------------ build qemu --------------------------"
 QEMU_SRC="$BUILD_DIR/qemu"
 if [ ! -d "$QEMU_SRC/.git" ]; then
-	cl git clone --depth 1 --no-single-branch https://github.com/lcgamboa/qemu.git "$QEMU_SRC"
+	mkdir -p "$QEMU_SRC"
+	git -C "$QEMU_SRC" init -q
+	git -C "$QEMU_SRC" remote add origin "$QEMU_REPO"
 fi
+git -C "$QEMU_SRC" remote set-url origin "$QEMU_REPO"
 
 qemu_checkout() {
-	local branch="$1"
-	if ! git -C "$QEMU_SRC" show-ref --verify --quiet "refs/remotes/origin/$branch"; then
-		cl git -C "$QEMU_SRC" fetch --depth 1 origin "$branch:refs/remotes/origin/$branch"
-	fi
-	cl git -C "$QEMU_SRC" checkout -f -B "$branch" "origin/$branch"
+	local name="$1"
+	local ref="${2:?pinned ref required}"
+	cl git -C "$QEMU_SRC" fetch --depth 1 origin "$ref"
+	cl git -C "$QEMU_SRC" checkout -f -q FETCH_HEAD
 	git -C "$QEMU_SRC" clean -fdxq
 	# QEMU's Meson wrap files point dtc/keycodemapdb to gitlab.com, which can
 	# hang on some networks. Use the GitHub mirrors with the same revisions.
@@ -430,7 +434,7 @@ make_qemu_dll() {
 		-static-libgcc -static-libstdc++
 }
 
-qemu_checkout "picsimlab-stm32"
+qemu_checkout "stm32" "$QEMU_STM32_REF"
 (
 	cd "$QEMU_SRC"
 	flags="$(qemu_configure_flags)"
@@ -445,7 +449,7 @@ qemu_checkout "picsimlab-stm32"
 	cp libqemu-stm32.dll "$RUNTIME_DIR/lib/qemu/"
 )
 
-qemu_checkout "picsimlab-esp32"
+qemu_checkout "esp32" "$QEMU_ESP32_REF"
 (
 	cd "$QEMU_SRC"
 	flags="$(qemu_configure_flags)"
@@ -541,7 +545,7 @@ PY
 rm -rf "$MSYS2_ROOT"
 
 log "---------------------- create installer and zip --------------------"
-sed -i "5s/.*/#define MyAppVersion \"${VERSION}\"/" package/picsimlab32.iss
+sed -i -E "s/^#define MyAppVersion .*/#define MyAppVersion \"${VERSION}\"/; s/^#define MyAppVersionNumber .*/#define MyAppVersionNumber \"${APP_VERSION_NUM}\"/" package/picsimlab32.iss
 
 # Refresh share/docs from git master, like build_dist.sh.
 ARCHIVE_DIR="$BUILD_DIR/archive"

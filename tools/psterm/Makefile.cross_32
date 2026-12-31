@@ -1,5 +1,8 @@
 include ../../VERSION
 
+VERSION_PATCH := $(word 3,$(subst ., ,$(VERSION)))
+WINRESFLAGS = -DVER_MAJOR=$(MAINVER) -DVER_MINOR=$(MINORVER) -DVER_PATCH=$(VERSION_PATCH) -DVER_BUILD=0 -DVER_DATE=$(DATE)
+
 CC = i686-w64-mingw32-g++
 WINDRES = i686-w64-mingw32-windres
 
@@ -20,7 +23,7 @@ exp: all
 
 all: $(OBJS)
 	@echo "Linking psterm"
-	@$(WINDRES) psterm_res.rc  -O coff -o psterm_res.o
+	@$(WINDRES) $(WINRESFLAGS) psterm_res.rc  -O coff -o psterm_res.o
 	@$(CC) $(FLAGS) $(OBJS) psterm_res.o  -opsterm.exe $(LIBS) -static-libgcc -static-libstdc++
 	@mv *.exe ../../picsimlab_win32/
 

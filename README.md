@@ -17,7 +17,13 @@ PICSimLab supports several devices (spare parts) that can be connected to the bo
 Such as example LEDs and push buttons for simple outputs and inputs and some more complex ones like the ethernet 
 shield w5500 for internet connection or the color graphic display ili9340 with touchscreen. 
 The complete list of parts can be accessed in the [documentation](https://lcgamboa.github.io/picsimlab_docs/stable/SpareParts.html). 
- 
+
+### Free, offline and privacy-friendly
+
+PICSimLab is completely free and works fully offline, with no internet connection required. This is especially important for school assessments and exams where students are not allowed to use the internet, and for testing and validating proprietary firmwares that cannot be exposed online.
+
+PICSimLab does not collect any user information and does not require any kind of registration or account to be used.
+
 
 
 ![PICsimLab](https://lcgamboa.github.io/picsimlab_docs/gifs/analog.gif "PICsimLab")
@@ -36,6 +42,18 @@ The complete list of parts can be accessed in the [documentation](https://lcgamb
 
 [Changelog](./CHANGELOG.md)
 
+[Privacy policy](./PRIVACY.md)
+
+[Code signing policy](./CODE_SIGNING_POLICY.md)
+
+[License (GPL-2.0-or-later)](./COPYING)
+
+[Third-party notices](./THIRD_PARTY_NOTICES.md)
+
+[Security policy](./SECURITY.md)
+
+[Contributing](./CONTRIBUTING.md)
+
 
 ### For developers
 
@@ -48,6 +66,8 @@ The complete list of parts can be accessed in the [documentation](https://lcgamb
 If you are on Linux, macOS or Windows you can download the last version at:
 
 https://github.com/lcgamboa/picsimlab/releases
+
+Windows installers in tagged releases are built from the tagged source code and code-signed through SignPath.io. See [Code signing policy](./CODE_SIGNING_POLICY.md), [Privacy policy](./PRIVACY.md) and [Verifying releases](#verifying-releases).
 
 
 ## Unstable last code version executables download 
@@ -113,14 +133,54 @@ In first time build:
 ```
 git clone --depth=1 https://github.com/lcgamboa/picsimlab.git
 cd picsimlab
+export DESTDIR=~/picsimlab_build
 bscripts/build_all_and_install_macos.sh
 bscripts/make_macos_bundle_and_dmg.sh
 ```
+The `DESTDIR` variable must point to a non-system directory and use the same value for both scripts (the scripts install and package PICSimLab there).
 
 To recompile use:
 ```
-make -j$(nproc)
+make -j$(getconf _NPROCESSORS_ONLN)
 ```
+
+## Verifying releases
+
+Windows release artifacts distributed through the official GitHub releases page are signed via [SignPath.io](https://about.signpath.io) with a certificate from [SignPath Foundation](https://signpath.org). To verify an installer or executable on Windows PowerShell:
+
+```powershell
+Get-AuthenticodeSignature .\PICSimLab_*_win64_setup.exe |
+  Format-List Status, StatusMessage, SignerCertificate, TimeStamperCertificate
+```
+
+A valid signature shows `Status : Valid` and a signer certificate issued to SignPath Foundation. The source code for each release is available at the corresponding Git tag.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Committers and reviewers: [Luis Claudio Gambôa Lopes (@lcgamboa)](https://github.com/lcgamboa) and project contributors
+- Approvers (code signing requests): [Luis Claudio Gambôa Lopes (@lcgamboa)](https://github.com/lcgamboa)
+- Signing workflow: `.github/workflows/tagged-release.yml` (builds from the tagged commit and submits signing requests to SignPath.io; every signing request is manually approved)
+- Privacy policy: [PRIVACY.md](./PRIVACY.md)
+
+The complete policy is available in [CODE_SIGNING_POLICY.md](./CODE_SIGNING_POLICY.md).
+
+## Privacy policy
+
+PICSimLab is free and works fully offline. It does not collect user data, does not include telemetry or analytics, and does not require any registration or account. Network access happens only when explicitly requested by the user (for example the optional **Help → Check for Update** menu action, simulated network devices configured by the user, or external links opened in the browser). See [PRIVACY.md](./PRIVACY.md) for details.
+
+## License
+
+PICSimLab is free software licensed under the GNU General Public License, version 2 or later (SPDX: `GPL-2.0-or-later`). The license text is in [COPYING](./COPYING). Third-party components and bundled open-source assets are listed in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+
+## Uninstall and system changes
+
+- **Windows:** uninstall PICSimLab through **Settings → Apps → Installed apps** (or **Add or remove programs**), using the uninstaller installed by the Inno Setup installer. The installer optionally creates `.pzw` (PICSimLab workspace) and `.sterm` (Serial Terminal) file associations, which are removed by the uninstaller.
+- **Linux packages (deb/AppImage):** remove the package with your package manager, or delete the AppImage file. The source install script (`bscripts/build_all_and_install.sh`) installs files into system directories using `sudo`, installs the `tty0tty` module, and adds the current user to the `dialout` group; these changes should be reviewed before running it. The installation can be removed with `sudo make uninstall` from the source tree.
+- **Flatpak:** remove with `flatpak uninstall com.github.lcgamboa.picsimlab`.
+- **macOS:** delete `PICSimLab.app` from the installed location and remove the user data directory if desired.
+- **User configuration:** PICSimLab stores configuration and generated files in the user's application data/config directory; removing that directory resets preferences.
 
 ## Troubleshooting:
 The simulation in PICSimLab consists of 3 parts:
@@ -180,7 +240,7 @@ If the problem is not in either of the previous two options, the problem is prob
 - **gtkwave**         - Wave viewer                      
   - http://gtkwave.sourceforge.net/
 
-- **Pulseview**       - Logic analyzer (with protocol decoder support)and MSO GUI for sigrok
+- **Pulseview**       - Logic analyzer (with protocol decoder support) and MSO GUI for sigrok
   - https://sigrok.org/wiki/PulseView
 
 ### Graphic editing
@@ -219,8 +279,8 @@ If the problem is not in either of the previous two options, the problem is prob
   - [individual file counters](https://somsubhra.github.io/github-release-stats/?username=lcgamboa&repository=picsimlab) (grouped per release)
 
 - SourceForge [`picsimlab`](https://sourceforge.net/projects/picsim/) repo
-  - latest PICSimLab release [![Sourceforge Latest Relesases](https://img.shields.io/sourceforge/dt/picsim/v0.9.3)](https://sourceforge.net/projects/picsim/files/v0.9.3/)
-  - all PICSimLab releases [![Sourceforge All Relesases](https://img.shields.io/sourceforge/dt/picsim)](https://sourceforge.net/projects/picsim/files/)
+  - latest PICSimLab release [![Sourceforge Latest Releases](https://img.shields.io/sourceforge/dt/picsim/v0.9.3)](https://sourceforge.net/projects/picsim/files/v0.9.3/)
+  - all PICSimLab releases [![Sourceforge All Releases](https://img.shields.io/sourceforge/dt/picsim)](https://sourceforge.net/projects/picsim/files/)
 
 Credit to [Shields IO](https://shields.io) for the badges and to
 [Somsubhra/github-release-stats](https://github.com/Somsubhra/github-release-stats)
@@ -233,7 +293,7 @@ In papers and reports, please refer to PICSimLab as follows: 'L. C. G. Lopes. PI
 @MISC{PICSimLab,
 	author = {L. C. G. Lopes},
 	title = {PICSimLab - Programmable IC Simulator Laboratory },
-	howpublished = "\url{https://github.com/lcgamboa/picsimLab}"
+	howpublished = "\url{https://github.com/lcgamboa/picsimlab}"
 }
 
 ```
