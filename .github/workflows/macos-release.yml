@@ -8,14 +8,19 @@ on:
 jobs:
   buildMacOS:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    runs-on: macos-26
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: macos-26
+            runner: macos-latest
+            arch: arm64
+          - name: macos-15
+            runner: macos-15
             arch: arm64
           - name: macos-26-intel
+            runner: macos-latest
             arch: x86_64
 
     steps:

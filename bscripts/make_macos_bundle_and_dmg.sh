@@ -44,7 +44,7 @@ else
 fi
 
 # The path to this script
-SCRIPTDIR=$( dirname -- "$( readlink -f -- "$0"; )"; )
+SCRIPTDIR=$(cd -- "$(dirname -- "$0")" && pwd)
 
 # Create an app bundle template
 cd ${SCRIPTDIR}/../macos
