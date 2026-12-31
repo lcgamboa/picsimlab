@@ -129,12 +129,12 @@ while (( qi <= ${#QUEUE[@]} )); do
             install_name_tool -delete_rpath "$rpath" "$exec_path"
         done
     fi
-    codesign --force -s - "$exec_path"
 done
 
-# Make sure every Mach-O file is signed, including tools that were not in
-# the processing queue above.
+# Sign every nested Mach-O file first. The main executable/bundle is signed
+# at the end, after all its subcomponents are validly signed.
 for f in MacOS/*(N) lib/*(N) lib/**/*(N); do
+    [[ "$f" == "MacOS/picsimlab" ]] && continue
     [[ -f "$f" ]] || continue
     if file "$f" | grep -q "Mach-O"; then
         codesign --force -s - "$f"
