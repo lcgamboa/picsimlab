@@ -1,56 +1,84 @@
-#!/bin/bash 
-#show errors in color red 
-set -o pipefail
-cl()("$@" 2>&1>&3|sed $'s,.*,\e[31m&\e[m,'>&2)3>&1
+#!/bin/bash
+set -eo pipefail
 
-cl mkdir build_all
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR/.."
+. "$SCRIPT_DIR/deps.lock"
+
+cl()("$@" 2>&1>&3 | sed $'s,.*,\e[31m&\e[m,'>&2)3>&1
+
+prepare_git_source() {
+	local url="$1"
+	local dir="$2"
+	local ref="${3:?pinned ref required}"
+	if [ ! -d "$dir/.git" ]; then
+		mkdir -p "$dir"
+		git -C "$dir" init -q
+		git -C "$dir" remote add origin "$url"
+	fi
+	git -C "$dir" remote set-url origin "$url"
+	cl git -C "$dir" fetch --depth 1 origin "$ref"
+	cl git -C "$dir" checkout -f -q FETCH_HEAD
+	git -C "$dir" clean -fdxq
+}
+
+mkdir -p build_all
 cd build_all
 echo -e "\033[1;32m ---------------------- download deps -------------------------------------\033[0m"
-git clone --depth=1 https://github.com/lcgamboa/picsim.git
-git clone --depth=1 https://github.com/lcgamboa/lxrad.git
-git clone --depth=1 https://github.com/lcgamboa/simavr.git
-git clone --depth=1 https://github.com/lcgamboa/uCsim_picsimlab.git
-git clone --depth=1 --no-single-branch https://github.com/lcgamboa/qemu.git
+prepare_git_source "$PICSIM_REPO" picsim "$PICSIM_REF"
+prepare_git_source "$LX_RAD_REPO" lxrad "$LX_RAD_REF"
+prepare_git_source "$SIMAVR_REPO" simavr "$SIMAVR_REF"
+prepare_git_source "$UCSIM_REPO" uCsim_picsimlab "$UCSIM_REF"
 echo -e "\033[1;32m ---------------------- build picsim ------------------------- \033[0m"
 cd picsim
-cl git pull --no-rebase
-cl make clean;make -j$(nproc)
-cl ln -s ../include/ include/picsim
+cl make clean; make -j$(nproc)
+cl ln -sfn ../include/ include/picsim
 cd ..
 echo -e "\033[1;32m ---------------------- build lxrad -------------------------- \033[0m"
 cd lxrad
-git pull --no-rebase
 cl ./make_deps.sh
 cl ./configure --prefix=/usr
-cl make clean;make -j$(nproc)
+cl make clean; make -j$(nproc)
 cd ..
 echo -e "\033[1;32m ---------------------- build simavr ------------------------- \033[0m"
 cd simavr
-git pull --no-rebase
-cl make clean;make build-simavr -j$(nproc) 
-cl ln -s ../sim/ simavr/sim/simavr
+cl make clean; make build-simavr -j$(nproc)
+cl ln -sfn ../sim/ simavr/sim/simavr
 cd ../
 echo -e "\033[1;32m ---------------------- build uCsim -------------------------- \033[0m"
 cd uCsim_picsimlab
-git pull --no-rebase
 cl ./config_linux.sh
-cl make clean;make -j$(nproc)
+cl make clean; make -j$(nproc)
 cd picsimlab
-make clean;make
-cl make clean;make
-ln -s . ucsim
+make clean; make
+cl make clean; make
+ln -sfn . ucsim
 cd ../../
 echo -e "\033[1;32m ---------------------- build qemu --------------------- \033[0m"
+QEMU_SRC="$PWD/qemu"
+if [ ! -d "$QEMU_SRC/.git" ]; then
+	mkdir -p "$QEMU_SRC"
+	git -C "$QEMU_SRC" init -q
+	git -C "$QEMU_SRC" remote add origin "$QEMU_REPO"
+fi
+git -C "$QEMU_SRC" remote set-url origin "$QEMU_REPO"
+
+qemu_checkout() {
+	local ref="${1:?pinned ref required}"
+	cl git -C "$QEMU_SRC" fetch --depth 1 origin "$ref"
+	cl git -C "$QEMU_SRC" checkout -f -q FETCH_HEAD
+	git -C "$QEMU_SRC" clean -fdxq
+}
+
 cd qemu
-cl git checkout -f picsimlab-stm32
-git pull --no-rebase
+qemu_checkout "$QEMU_STM32_REF"
 cl ./build_libqemu-stm32.sh
 cd build
 cl strip libqemu-stm32.so
 cl install -d ../../../lib/qemu/
 cl cp libqemu-stm32.so ../../../lib/qemu/
 cd ..
-cl git checkout -f picsimlab-esp32
+qemu_checkout "$QEMU_ESP32_REF"
 cl ./build_libqemu-esp32.sh
 cd build
 cl strip libqemu-xtensa.so
@@ -62,26 +90,26 @@ cl install -d ../../lib/qemu/fw
 cl cp pc-bios/esp32-v3-rom*.bin pc-bios/esp32c3-rom.bin ../../lib/qemu/fw/
 cd ..
 echo -e "\033[1;32m ---------------------- build picsimlab ---------------------- \033[0m"
-#git pull --no-rebase
 cd ../
-cl make clean;make CXX="ccache g++" -j$(nproc) LIBPATH="../build_all/" FILE=Makefile.static
-user=`whoami`
-cl sudo usermod -a -G dialout $user
+cl make clean
+cl make CXX="ccache g++" -j$(nproc) LIBPATH="../build_all/" FILE=Makefile.static
+user=$(whoami)
+cl sudo usermod -a -G dialout "$user"
 echo -e "\033[1;32m ---------------------- done! -------------------------------------------- \033[0m"
 echo -e "\033[1;32m logout your session and login to use serial \033[0m"
 if xhost > /dev/null 2>&1 ; then
 cd share
-ln -s ../share/ picsimlab
+ln -sfn ../share/ picsimlab
 cd ..
 cd lib
-ln -s ../lib/ picsimlab
+ln -sfn ../lib/ picsimlab
 cd ..
 cd src
-ln -s ../tools/srtank/srtank srtank
-ln -s ../tools/espmsim/espmsim espmsim
-ln -s ../tools/PinViewer/PinViewer PinViewer
-ln -s ../tools/picsimlab_tool/picsimlab_tool picsimlab_tool
-ln -s ../tools/psterm/psterm psterm
+ln -sfn ../tools/srtank/srtank srtank
+ln -sfn ../tools/espmsim/espmsim espmsim
+ln -sfn ../tools/PinViewer/PinViewer PinViewer
+ln -sfn ../tools/picsimlab_tool/picsimlab_tool picsimlab_tool
+ln -sfn ../tools/psterm/psterm psterm
 cd ..
 cl ./src/picsimlab
 fi

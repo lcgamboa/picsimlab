@@ -21,3 +21,46 @@ jobs:
         automatic_release_tag: "latestbuild"
         prerelease: true
         title: "Latest code build (unstable)"
+
+    - name: Checkout sources
+      if: github.ref == 'refs/heads/master'
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      with:
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: Generate changelog since last version tag
+      if: github.ref == 'refs/heads/master'
+      env:
+        REPOSITORY: ${{ github.repository }}
+      run: |
+        set -euo pipefail
+        last_tag="$(git tag --list 'v*' --sort=-version:refname | head -n 1 || true)"
+        if [ -n "$last_tag" ]; then
+          echo "Generating release notes since $last_tag"
+          range="$last_tag..HEAD"
+          header="## Commits since $last_tag"
+        else
+          echo "No version tag found, listing all commits"
+          range="HEAD"
+          header="## Commits"
+        fi
+        commits="$(git log --reverse --no-merges --format="- %s ([%h](https://github.com/${REPOSITORY}/commit/%H))" "$range")"
+        {
+          echo "$header"
+          echo
+          if [ -n "$commits" ]; then
+            echo "$commits"
+          elif [ -n "$last_tag" ]; then
+            echo "No commits since $last_tag."
+          else
+            echo "No commits."
+          fi
+        } > latestbuild-notes.md
+        cat latestbuild-notes.md
+
+    - name: Update latest build release notes
+      if: github.ref == 'refs/heads/master'
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: gh release edit latestbuild --repo "${{ github.repository }}" --notes-file latestbuild-notes.md

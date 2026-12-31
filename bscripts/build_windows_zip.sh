@@ -27,7 +27,7 @@ rm -Rf picsimlab_win32/share/
 rm -Rf picsimlab_win64/share/ 
 
 cd picsimlab
-git archive --format=tar master > /tmp/picsimlab.tar
+git archive --format=tar HEAD > /tmp/picsimlab.tar
 cd /tmp
 rm -Rf picsimlab
 mkdir picsimlab

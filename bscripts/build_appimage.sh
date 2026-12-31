@@ -1,16 +1,27 @@
 #!/bin/bash 
+set -eo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR/.."
 . VERSION
+. "$SCRIPT_DIR/deps.lock"
 
 VERSION_="${VERSION}_${DATE}"
 
 export VERSION=${VERSION_}
 
-install -d build_all
+mkdir -p build_all
 cd build_all
-git clone https://github.com/lcgamboa/lxrad_nogui.git
+if [ ! -d lxrad_nogui/.git ]; then
+  mkdir -p lxrad_nogui
+  git -C lxrad_nogui init -q
+  git -C lxrad_nogui remote add origin "$LX_RAD_NOGUI_REPO"
+fi
+git -C lxrad_nogui remote set-url origin "$LX_RAD_NOGUI_REPO"
+git -C lxrad_nogui fetch --depth 1 origin "$LX_RAD_NOGUI_REF"
+git -C lxrad_nogui checkout -f -q FETCH_HEAD
+git -C lxrad_nogui clean -fdxq
 echo -e "\033[1;32m ---------------------- build lxrad nogui -------------------------- \033[0m"
 cd lxrad_nogui
-git pull
 make clean;make -j$(nproc)
 sudo make install
 cd ..
@@ -73,7 +84,7 @@ find . -type f -name '*.png' -exec rm {} +
 find . -type f -name '*.xcf' -exec rm {} +
 cd -
 install -d AppDir/usr/lib/picsimlab/
-cp -Rv lib/qemu AppDir/usr/lib/picsimlab/
+cp -Rv ../lib/qemu AppDir/usr/lib/picsimlab/
 
 /tmp/linuxdeploy-x86_64.AppImage --appimage-extract-and-run --appdir AppDir --output appimage
 if [[ -n "$1" ]]; then

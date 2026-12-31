@@ -1,20 +1,17 @@
-#!/bin/bash -x 
+#!/bin/bash -x
 . VERSION
 
 VERSION_="${VERSION}_${DATE}"
 
 rm -rf build_all/picsimlab*
-git archive --format=tar master > build_all/picsimlab-${VERSION}.tar 
+git archive --format=tar HEAD > build_all/picsimlab-${VERSION}.tar
 cd build_all
-tar  --delete -f picsimlab-${VERSION}.tar "docs/kicad"
-tar  --delete -f picsimlab-${VERSION}.tar "docs/examples"
-tar  --delete -f picsimlab-${VERSION}.tar "docs/pdf"
-tar  --delete -f picsimlab-${VERSION}.tar "docs/srtank"
-tar  --delete -f picsimlab-${VERSION}.tar "docs/espmsim"
-tar  --delete --wildcards -f picsimlab-${VERSION}.tar "docs/*.png"
-tar  --delete --wildcards -f picsimlab-${VERSION}.tar "docs/*.html" 
-tar  --delete --wildcards -f picsimlab-${VERSION}.tar "docs/*.pdf" 
-tar  --delete --wildcards -f picsimlab-${VERSION}.tar "docs/*.css" 
+for path in docs/kicad docs/examples docs/pdf docs/srtank docs/espmsim; do
+  tar --delete -f picsimlab-${VERSION}.tar "$path" 2>/dev/null || true
+done
+for pattern in 'docs/*.png' 'docs/*.html' 'docs/*.pdf' 'docs/*.css'; do
+  tar --delete --wildcards -f picsimlab-${VERSION}.tar "$pattern" 2>/dev/null || true
+done
 gzip -q picsimlab-${VERSION}.tar
 mkdir picsimlab-${VERSION}
 cd picsimlab-${VERSION}
@@ -23,8 +20,9 @@ mv src/Makefile.static src/Makefile
 mv tools/srtank/Makefile.static tools/srtank/Makefile
 mv tools/espmsim/Makefile.static tools/espmsim/Makefile
 mv tools/PinViewer/Makefile.static tools/PinViewer/Makefile
+mv tools/psterm/Makefile.static tools/psterm/Makefile
 mv tools/picsimlab_tool/Makefile.static tools/picsimlab_tool/Makefile
-PWD=`pwd`	
+PWD=`pwd`
 echo -e "\noverride_dh_auto_build:\n\tmake -j$(nproc) PKG=\"DEB\" $1\n\n" >> debian/rules
 echo -e "\noverride_dh_auto_install:\n\tdh_auto_install\n\tinstall -d ${PWD}/debian/picsimlab/usr/lib/picsimlab/" >> debian/rules
 echo -e "\tcp -Rv ../../lib/qemu  ${PWD}/debian/picsimlab/usr/lib/picsimlab/\n\n" >> debian/rules
