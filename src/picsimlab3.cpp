@@ -26,7 +26,7 @@
 // Configuration window
 
 #include "picsimlab3.h"
-#include "picsimlab3_d.cc"
+#include "picsimlab3_d.cpp"
 
 #include "lib/picsimlab.h"
 #include "lib/serial_port.h"

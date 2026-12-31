@@ -31,7 +31,7 @@ all: $(OBJS)
 	@$(OBJCOPY) --add-gnu-debuglink=picsimlab_w32.debug picsimlab.exe
 	@mv *.exe ../picsimlab_win32/
 
-%.o: %.cc
+%.o: %.cpp
 	@echo "Compiling $<"
 	@$(CXX) -c $(CXXFLAGS) $< -o $@ 
 

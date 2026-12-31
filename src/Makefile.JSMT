@@ -53,7 +53,7 @@ all: $(OBJS)
 	@mv -f picsimlab_mt.data picsimlab.data
 	@sed -i 's/picsimlab_mt\.data/picsimlab.data/g' picsimlab_mt.js
 
-%.o: %.cc
+%.o: %.cpp
 	@echo "Compiling $<"
 	@$(CXX) -c $(CXXFLAGS) $< -o $@ 
 

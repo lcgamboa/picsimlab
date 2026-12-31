@@ -24,7 +24,7 @@
    ######################################################################## */
    
 #include "PinViewer1.h"
-#include "PinViewer1_d.cc"
+#include "PinViewer1_d.cpp"
 
 #ifdef _WIN_
 WORD wVersionRequested = 2;

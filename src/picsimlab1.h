@@ -35,14 +35,14 @@
  * @section partex Part example
  * @subsection pinc output_step.h
  * @include output_step.h
- * @subsection pcode output_step.cc
- * @include output_step.cc
+ * @subsection pcode output_step.cpp
+ * @include output_step.cpp
  *
  * @section boardex Board example
  * @subsection binc board_x.h
  * @include board_x.h
- * @subsection bcode board_x.cc
- * @include board_x.cc
+ * @subsection bcode board_x.cpp
+ * @include board_x.cpp
  *
  */
 

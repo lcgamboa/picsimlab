@@ -18,7 +18,7 @@ exp: all
 all: $(OBJS)
 	$(CC) $(FLAGS) $(OBJS) -ocespmsim $(LIBS)
 
-%.o: %.cc
+%.o: %.cpp
 	$(CC) -c $(FLAGS) $< 
 
 run: all

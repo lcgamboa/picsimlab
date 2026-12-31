@@ -29,7 +29,7 @@
 #include "picsimlab1.h"
 #include "picsimlab2.h"
 #include "picsimlab4.h"
-#include "picsimlab5_d.cc"
+#include "picsimlab5_d.cpp"
 
 #include "lib/oscilloscope.h"
 #include "lib/picsimlab.h"

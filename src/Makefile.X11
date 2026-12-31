@@ -43,7 +43,7 @@ picsimlab_X11:  $(OBJS)
 	@echo "Linking picsimlab"
 	@$(CXX) $(CXXFLAGS) $(OBJS) -opicsimlab_X11 $(LIBS) 
 
-%.o: %.cc
+%.o: %.cpp
 	@echo "Compiling $<"
 	@$(CXX) -c $(CXXFLAGS) $< -o $@ 
 

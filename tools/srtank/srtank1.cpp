@@ -24,7 +24,7 @@
    ######################################################################## */
    
 #include"srtank1.h"
-#include"srtank1_d.cc"
+#include"srtank1_d.cpp"
 
 #include"math.h"
 

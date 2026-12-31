@@ -29,7 +29,7 @@
 // #define TDEBUG
 
 #include "picsimlab1.h"
-#include "picsimlab1_d.cc"
+#include "picsimlab1_d.cpp"
 
 CPWindow1 Window1;
 

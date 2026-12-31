@@ -31,7 +31,7 @@
 #include "lib/spareparts.h"
 #include "picsimlab1.h"
 
-#include "picsimlab4_d.cc"
+#include "picsimlab4_d.cpp"
 
 CPWindow4 Window4;
 

@@ -28,7 +28,7 @@ all: $(OBJS)
 	@echo "Linking picsimlab_tool"
 	@$(CC) $(FLAGS) $(OBJS) -opicsimlab_tool $(LIBS)
 
-%.o: %.cc
+%.o: %.cpp
 	@echo "Compiling $<"
 	@$(CC) -c $(FLAGS) $< 
 

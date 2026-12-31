@@ -37,7 +37,7 @@ all: $(OBJS)
 	@echo "Linking psterm"
 	@$(CC) $(FLAGS) $(OBJS) -opsterm $(LIBS)
 
-%.o: %.cc
+%.o: %.cpp
 	@echo "Compiling $<"
 	@$(CC) -c $(FLAGS) $< -o $@
 

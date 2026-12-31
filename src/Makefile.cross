@@ -36,7 +36,7 @@ all: $(OBJS)
 	@mv *.exe ../picsimlab_win64/
 
 
-%.o: %.cc
+%.o: %.cpp
 	@echo "Compiling $<"
 	@$(CXX) -c $(CXXFLAGS) $< -o $@ 
 

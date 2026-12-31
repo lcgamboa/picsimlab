@@ -24,7 +24,7 @@
    ######################################################################## */
    
 #include"srtank2.h"
-#include"srtank2_d.cc"
+#include"srtank2_d.cpp"
 
 CPWindow2 Window2;
 

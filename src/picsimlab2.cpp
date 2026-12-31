@@ -4,7 +4,7 @@
 
    ########################################################################
 
-   Copyright (c) : 2025-2026  Luis Claudio Gambôa Lopes <lcgamboa@yahoo.com>
+   Copyright (c) : 2010-2026  Luis Claudio Gambôa Lopes <lcgamboa@yahoo.com>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -22,23 +22,25 @@
 
    For e-mail suggestions :  lcgamboa@yahoo.com
    ######################################################################## */
-   
-#include"espmsim2.h"
-#include"espmsim2_d.cc"
+
+// Help window
+
+#include "picsimlab2.h"
+#include "picsimlab2_d.cpp"
 
 CPWindow2 Window2;
 
-
-//Implementation
+// Implementation
 #ifndef EXT_BROWSER
-void
-CPWindow2::_EvOnShow(CControl * control)
-{
-   html1.SetWidth(Window2.GetWidth()-30);
-   html1.SetHeight(Window2.GetHeight()-50); 
+
+void CPWindow2::_EvOnShow(CControl* control) {
+    html1.SetWidth(Window2.GetWidth() - 30);
+    html1.SetHeight(Window2.GetHeight() - 82);
 }
+
+void CPWindow2::button1_EvMouseButtonClick(CControl* control, unsigned int button, unsigned int x, unsigned int y,
+                                           unsigned int state) {
+    html1.HistoryBack();
+}
+
 #endif
-
-
-
-

@@ -35,7 +35,7 @@ all: $(OBJS)
 	@echo "Linking PinViewer"
 	@$(CC) $(FLAGS) $(OBJS) -oPinViewer $(LIBS)
 
-%.o: %.cc
+%.o: %.cpp
 	@echo "Compiling $<"
 	@$(CC) -c $(FLAGS) $< 
 

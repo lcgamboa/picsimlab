@@ -41,7 +41,7 @@ all: $(OBJS)
 	@echo "Linking espmsim"
 	@$(CC) $(FLAGS) $(LDFLAGS) $(OBJS) -oespmsim $(LIBS)
 
-%.o: %.cc 
+%.o: %.cpp 
 	@echo "Compiling $<"
 	@$(CC) -c $(FLAGS) $< 
 

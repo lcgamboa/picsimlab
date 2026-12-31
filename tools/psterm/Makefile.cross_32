@@ -24,7 +24,7 @@ all: $(OBJS)
 	@$(CC) $(FLAGS) $(OBJS) psterm_res.o  -opsterm.exe $(LIBS) -static-libgcc -static-libstdc++
 	@mv *.exe ../../picsimlab_win32/
 
-%.o: %.cc
+%.o: %.cpp
 	@echo "Compiling $<"
 	@$(CC) -c $(FLAGS) $< -o $@
 

@@ -23,7 +23,7 @@ all: $(OBJS)
 	@$(CC) $(FLAGS) $(OBJS) srtank_res.o  -osrtank.exe $(LIBS) -static-libgcc -static-libstdc++
 	@mv *.exe ../../picsimlab_win64/
 
-%.o: %.cc
+%.o: %.cpp
 	@echo "Compiling $<"
 	@$(CC) -c $(FLAGS) $< 
 

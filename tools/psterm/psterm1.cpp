@@ -1,5 +1,5 @@
 #include "psterm1.h"
-#include "psterm1_d.cc"
+#include "psterm1_d.cpp"
 
 CPWindow1 Window1;
 

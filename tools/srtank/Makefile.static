@@ -36,7 +36,7 @@ all: $(OBJS)
 	@echo "Linking srtank"
 	@$(CC) $(FLAGS) $(OBJS) -osrtank $(LIBS)
 
-%.o: %.cc
+%.o: %.cpp
 	@echo "Compiling $<"
 	@$(CC) -c $(FLAGS) $< 
 

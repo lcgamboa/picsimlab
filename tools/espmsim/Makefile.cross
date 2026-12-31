@@ -28,7 +28,7 @@ all: $(OBJS)
 	@$(CC) $(FLAGS) $(OBJS) espmsim_res.o -oespmsim.exe $(LIBS) -static-libgcc -static-libstdc++
 	@mv *.exe ../../picsimlab_win64/
 
-%.o: %.cc
+%.o: %.cpp
 	@echo "Compiling $<"
 	@$(CC) -c $(FLAGS) $< 
 

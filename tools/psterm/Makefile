@@ -40,7 +40,7 @@ exp: all
 all: $(OBJS)
 	@$(CC) $(FLAGS) $(LDFLAGS) $(OBJS) -opsterm $(LIBS)
 
-%.o: %.cc 
+%.o: %.cpp 
 	@echo "Compiling $<"
 	@$(CC) -c $(FLAGS) $< -o $@
 

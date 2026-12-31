@@ -2,7 +2,7 @@ CXX= g++
 CXXFLAGS= -Wall -ggdb
 
 
-OBJS= $(patsubst %.cc,%.o,$(filter-out speedtest.cc,$(wildcard *.cc)))
+OBJS= $(patsubst %.cpp,%.o,$(filter-out speedtest.cpp,$(wildcard *.cpp)))
 
 OBJS2= tests.o speedtest.o
 
@@ -11,7 +11,7 @@ all: $(OBJS) $(OBJS2)
 	@$(CXX) $(CXXFLAGS) $(OBJS) -otests $(LIBS)
 	@$(CXX) $(CXXFLAGS) $(OBJS2) -ospeedtest $(LIBS)
 
-%.o: %.cc
+%.o: %.cpp
 	@echo "Compiling $<"
 	@$(CXX) -c $(CXXFLAGS) $< -o $@ 
 

@@ -27,7 +27,7 @@
 
 #include "picsimlab6.h"
 #include "picsimlab1.h"
-#include "picsimlab6_d.cc"
+#include "picsimlab6_d.cpp"
 #include "picsimlab6_mplabx.h"
 #include "picsimlab6_vspio.h"
 

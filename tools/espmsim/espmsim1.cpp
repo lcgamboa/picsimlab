@@ -29,7 +29,7 @@
 #include"espmsim1.h"
 
 #ifndef CONSOLE
-#include"espmsim1_d.cc"
+#include"espmsim1_d.cpp"
 #else
 CPWindow1::CPWindow1(void){};
 #endif
