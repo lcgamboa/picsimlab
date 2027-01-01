@@ -180,7 +180,14 @@ make_icns() {
             echo "Error: icon source '$svg_file' not found." >&2
             exit 1
         fi
-        magick "$svg_file" logo.png
+        if ! magick "$svg_file" logo.png; then
+            if [ -f "$png_file" ]; then
+                sips -z 1024 1024 "$png_file" --out logo.png >/dev/null
+            else
+                echo "Error: failed to render icon '$svg_file'." >&2
+                exit 1
+            fi
+        fi
     fi
     sips -z 16 16     logo.png --out MyIcon.iconset/icon_16x16.png
     sips -z 32 32     logo.png --out MyIcon.iconset/icon_16x16@2x.png

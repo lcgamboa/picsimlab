@@ -320,8 +320,7 @@ void CPWindow1::button2_EvMouseButtonClick(CControl *control, const unsigned int
 }
 
 void CPWindow1::_EvOnShow(CControl *control)
-{
-
+{ 
   int w, h;
   w = GetWidth();
   h = GetHeight();
@@ -334,11 +333,11 @@ void CPWindow1::_EvOnShow(CControl *control)
   combo1.SetX(w - 405);
   combo2.SetX(w - 215);
 
-  text1.SetHeight(h - 210);
+  text1.SetHeight(h - 260);
 
-  button2.SetY(h - 74);
-  combo1.SetY(h - 73);
-  combo2.SetY(h - 73);
+  button2.SetY(h - 124);
+  combo1.SetY(h - 123);
+  combo2.SetY(h - 123);
 }
 
 void CPWindow1::togglebutton1_EvOnToggleButton(CControl *control)
@@ -522,4 +521,21 @@ void CPWindow1::_EvOnDestroy(CControl *control)
   {
     printf("Error writing preferences file\n");
   }
+}
+
+void CPWindow1::menu1_File_Exit_EvMenuActive(CControl *control)
+{
+  WDestroy();
+}
+
+void CPWindow1::menu1_Help_Contents_EvMenuActive(CControl *control)
+{
+  lxString stemp;
+  stemp.Printf(lxT("https://lcgamboa.github.io/picsimlab_docs/%s/PICSimLabSerialTerm.html"), lxT(_VERSION_));
+  lxLaunchDefaultBrowser(stemp);
+}
+
+void CPWindow1::menu1_Help_About_EvMenuActive(CControl *control)
+{
+  Message(lxT("Developed by L.C. Gamboa\n <lcgamboa@yahoo.com>\n Version: ") + lxString(lxT(_VERSION_)));
 }

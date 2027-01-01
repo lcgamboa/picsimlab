@@ -2,10 +2,10 @@
   <Class type="lxString">CPWindow</Class>
   <Name type="lxString">window1</Name>
   <Tag type="int">0</Tag>
-  <X type="int">595</X>
-  <Y type="int">170</Y>
-  <Width type="uint">537</Width>
-  <Height type="uint">504</Height>
+  <X type="int">551</X>
+  <Y type="int">203</Y>
+  <Width type="unsigned int">537</Width>
+  <Height type="unsigned int">504</Height>
   <Hint type="lxString"></Hint>
   <Enable type="bool">1</Enable>
   <Visible type="bool">1</Visible>
@@ -37,8 +37,8 @@
   <Tag type="int">0</Tag>
   <X type="int">14</X>
   <Y type="int">83</Y>
-  <Width type="uint">431</Width>
-  <Height type="uint">26</Height>
+  <Width type="unsigned int">431</Width>
+  <Height type="unsigned int">26</Height>
   <Hint type="lxString"></Hint>
   <Enable type="bool">0</Enable>
   <Visible type="bool">1</Visible>
@@ -65,8 +65,8 @@
   <Tag type="int">0</Tag>
   <X type="int">451</X>
   <Y type="int">82</Y>
-  <Width type="uint">65</Width>
-  <Height type="uint">28</Height>
+  <Width type="unsigned int">65</Width>
+  <Height type="unsigned int">28</Height>
   <Hint type="lxString"></Hint>
   <Enable type="bool">0</Enable>
   <Visible type="bool">1</Visible>
@@ -92,8 +92,8 @@
   <Tag type="int">0</Tag>
   <X type="int">118</X>
   <Y type="int">423</Y>
-  <Width type="uint">181</Width>
-  <Height type="uint">26</Height>
+  <Width type="unsigned int">181</Width>
+  <Height type="unsigned int">26</Height>
   <Hint type="lxString"></Hint>
   <Enable type="bool">1</Enable>
   <Visible type="bool">1</Visible>
@@ -122,8 +122,8 @@
   <Tag type="int">0</Tag>
   <X type="int">319</X>
   <Y type="int">424</Y>
-  <Width type="uint">113</Width>
-  <Height type="uint">26</Height>
+  <Width type="unsigned int">113</Width>
+  <Height type="unsigned int">26</Height>
   <Hint type="lxString"></Hint>
   <Enable type="bool">1</Enable>
   <Visible type="bool">1</Visible>
@@ -152,8 +152,8 @@
   <Tag type="int">0</Tag>
   <X type="int">12</X>
   <Y type="int">122</Y>
-  <Width type="uint">502</Width>
-  <Height type="uint">289</Height>
+  <Width type="unsigned int">502</Width>
+  <Height type="unsigned int">289</Height>
   <Hint type="lxString"></Hint>
   <Enable type="bool">1</Enable>
   <Visible type="bool">1</Visible>
@@ -179,8 +179,8 @@
   <Tag type="int">0</Tag>
   <X type="int">445</X>
   <Y type="int">422</Y>
-  <Width type="uint">65</Width>
-  <Height type="uint">28</Height>
+  <Width type="unsigned int">65</Width>
+  <Height type="unsigned int">28</Height>
   <Hint type="lxString"></Hint>
   <Enable type="bool">1</Enable>
   <Visible type="bool">1</Visible>
@@ -206,8 +206,8 @@
   <Tag type="int">0</Tag>
   <X type="int">15</X>
   <Y type="int">29</Y>
-  <Width type="uint">65</Width>
-  <Height type="uint">28</Height>
+  <Width type="unsigned int">65</Width>
+  <Height type="unsigned int">28</Height>
   <Hint type="lxString"></Hint>
   <Enable type="bool">1</Enable>
   <Visible type="bool">1</Visible>
@@ -235,8 +235,8 @@
   <Tag type="int">0</Tag>
   <X type="int">92</X>
   <Y type="int">31</Y>
-  <Width type="uint">199</Width>
-  <Height type="uint">26</Height>
+  <Width type="unsigned int">199</Width>
+  <Height type="unsigned int">26</Height>
   <Hint type="lxString"></Hint>
   <Enable type="bool">1</Enable>
   <Visible type="bool">1</Visible>
@@ -267,4 +267,57 @@
   <RunState type="int">0</RunState>
   <EvOnTime type="Event">TRUE</EvOnTime>
 </timer1>
+<menu1>
+  <Class type="lxString">CMenu</Class>
+  <Name type="lxString">menu1</Name>
+  <Tag type="int">0</Tag>
+  <MenuItems type="MenuItems">File,Help,</MenuItems>
+</menu1>
+<statusbar1>
+  <Class type="lxString">CStatusbar</Class>
+  <Name type="lxString">statusbar1</Name>
+  <Tag type="int">0</Tag>
+  <Fields type="lxStringList">,</Fields>
+</statusbar1>
+<menu1_File>
+  <Class type="lxString">CPMenu</Class>
+  <Name type="lxString">menu1_File</Name>
+  <Tag type="int">0</Tag>
+  <Text type="lxString">File</Text>
+  <MenuItems type="MenuItems">Exit,</MenuItems>
+</menu1_File>
+<menu1_Help>
+  <Class type="lxString">CPMenu</Class>
+  <Name type="lxString">menu1_Help</Name>
+  <Tag type="int">0</Tag>
+  <Text type="lxString">Help</Text>
+  <MenuItems type="MenuItems">Contents,About,</MenuItems>
+</menu1_Help>
+<menu1_File_Exit>
+  <Class type="lxString">CItemMenu</Class>
+  <Name type="lxString">menu1_File_Exit</Name>
+  <Tag type="int">0</Tag>
+  <Text type="lxString">Exit</Text>
+  <Enable type="bool">1</Enable>
+  <SubMenu type="SubMenu">NULL</SubMenu>
+  <EvMenuActive type="Event">TRUE</EvMenuActive>
+</menu1_File_Exit>
+<menu1_Help_Contents>
+  <Class type="lxString">CItemMenu</Class>
+  <Name type="lxString">menu1_Help_Contents</Name>
+  <Tag type="int">0</Tag>
+  <Text type="lxString">Contents</Text>
+  <Enable type="bool">1</Enable>
+  <SubMenu type="SubMenu">NULL</SubMenu>
+  <EvMenuActive type="Event">TRUE</EvMenuActive>
+</menu1_Help_Contents>
+<menu1_Help_About>
+  <Class type="lxString">CItemMenu</Class>
+  <Name type="lxString">menu1_Help_About</Name>
+  <Tag type="int">0</Tag>
+  <Text type="lxString">About</Text>
+  <Enable type="bool">1</Enable>
+  <SubMenu type="SubMenu">NULL</SubMenu>
+  <EvMenuActive type="Event">TRUE</EvMenuActive>
+</menu1_Help_About>
 </window1>
