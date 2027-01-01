@@ -62,17 +62,14 @@ picsimlab_NOGUI: $(OBJS)
 install: all
 	install -d $(execdir) $(sharedir) $(libdir) $(appdir) ${sharedir}/../icons/hicolor/64x64/apps/ \
 	${sharedir}/../icons/hicolor/64x64/mimetypes/ ${sharedir}/../mime/application/
-	$(CP) -Pvf  ../share/picsimlab.desktop ${appdir}/picsimlab_NOGUI.desktop
-	sed -i.bak 's/picsimlab/picsimlab\_NOGUI/g' ${appdir}/picsimlab_NOGUI.desktop
-	sed -i.bak 's/PICSimLab/PICSimLab\_NOGUI/g' ${appdir}/picsimlab_NOGUI.desktop
-	rm -f ${appdir}/picsimlab_NOGUI.desktop.bak
+	$(CP) -Pvf  ../share/picsimlab_NOGUI.desktop ${appdir}/picsimlab_NOGUI.desktop
 	$(CP) -PRvf ../share/* ${sharedir}
 	$(CP) -PRvf ../lib/* ${libdir}
 	$(CP) -Pvf picsimlab_NOGUI ${execdir}
 ifneq ($(shell uname),Darwin)
 	strip ${execdir}/picsimlab_NOGUI
 endif
-	$(CP) -PRvf ../share/picsimlab.png ${sharedir}/../icons/hicolor/64x64/apps/picsimlab_NOGUI.png
+	$(CP) -PRvf ../share/picsimlab_NOGUI.png ${sharedir}/../icons/hicolor/64x64/apps/picsimlab_NOGUI.png
 	#$(CP) -drvf ../share/application-x-picsimlab-workspace.png  ${sharedir}/../icons/hicolor/64x64/mimetypes/
 	#$(CP) -drvf ../share/application-x-picsimlab-workspace.xml ${sharedir}/../mime/application/x-picsimlab-workspace.xml
 	#xdg-mime default picsimlab.desktop application/x-picsimlab-workspace
@@ -83,9 +80,8 @@ uninstall:
 	$(RM) -drvf ${sharedir}
 	$(RM) -drvf ${libdir}
 	$(RM) -dvf ${execdir}picsimlab_NOGUI
-	$(RM) -dvf ${appdir}picsimlab.desktop
-	xdg-icon-resource uninstall  --context mimetypes --size 48 application-x-picsimlab-workspace
-	xdg-mime uninstall  --mode system ../share/application-x-picsimlab-workspace.xml
+	$(RM) -dvf ${appdir}picsimlab_NOGUI.desktop
+	$(RM) -dvf ${sharedir}/../icons/hicolor/64x64/apps/picsimlab_NOGUI.png
 
 run: all
 	./picsimlab

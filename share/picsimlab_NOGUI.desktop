@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=PICSimLab NOGUI
+Comment="PIC Simulator Laboratory NOGUI"
+Exec=picsimlab_NOGUI
+Icon=picsimlab_NOGUI
+Terminal=false
+Type=Application
+Categories=Development;Engineering;Electronics;

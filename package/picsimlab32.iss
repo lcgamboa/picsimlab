@@ -54,7 +54,7 @@ Source: "..\picsimlab_win32\*"; DestDir: "{app}"; Flags: ignoreversion recursesu
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
-Name: "{group}\PICSimLab NOGUI"; Filename: "{app}\{#MyAppNoGuiExeName}"
+Name: "{group}\PICSimLab NOGUI"; Filename: "{app}\{#MyAppNoGuiExeName}"; IconFilename: "{app}\share\picsimlab_NOGUI.ico"
 Name: "{group}\PICSimLab Serial Terminal"; Filename: "{app}\psterm.exe"
 Name: "{group}\Serial Remote Tank"; Filename: "{app}\srtank.exe"
 Name: "{group}\ESP8266 Modem Simulator"; Filename: "{app}\espmsim.exe"

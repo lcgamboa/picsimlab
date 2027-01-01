@@ -23,8 +23,8 @@ LIBS+= -Wl,--subsystem,console -mconsole
 
 all: $(OBJS)
 	@echo "Linking picsimlab_NOGUI"
-	@$(WINDRES) $(WINRESFLAGS) picsimlab_res.rc  -O coff -o picsimlab_res.o
-	@$(CXX) $(CXXFLAGS) $(OBJS) picsimlab_res.o -opicsimlab_NOGUI.exe $(LIBS) -static-libgcc -static-libstdc++
+	@$(WINDRES) $(WINRESFLAGS) picsimlab_NOGUI_res.rc  -O coff -o picsimlab_NOGUI_res.o
+	@$(CXX) $(CXXFLAGS) $(OBJS) picsimlab_NOGUI_res.o -opicsimlab_NOGUI.exe $(LIBS) -static-libgcc -static-libstdc++
 	@$(OBJCOPY) --only-keep-debug picsimlab_NOGUI.exe picsimlab_NOGUI_w32.debug
 	@$(STRIP) --strip-debug picsimlab_NOGUI.exe
 	@$(OBJCOPY) --add-gnu-debuglink=picsimlab_NOGUI_w32.debug picsimlab_NOGUI.exe

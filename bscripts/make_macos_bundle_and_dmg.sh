@@ -151,38 +151,61 @@ for f in lib/*(N) lib/**/*(N); do
     fi
 done
 
-# Create an iconset
-rm -rf MyIcon.iconset
-mkdir MyIcon.iconset
-if [ "$(uname -m)" = "x86_64" ]; then
-    # Render SVG with macOS Quick Look instead of ImageMagick; fall back to
-    # the bundled PNG if Quick Look cannot generate a thumbnail.
-    rm -rf ql_logo
-    mkdir ql_logo
-    if qlmanage -t -s 1024 -o ql_logo "${DESTDIR}/share/picsimlab/logo.svg" >/dev/null 2>&1 && [ -f ql_logo/logo.svg.png ]; then
-        cp ql_logo/logo.svg.png logo.png
+# Create an icns file for a given SVG (with a PNG fallback for older x86_64 macOS).
+make_icns() {
+    local svg_file="$1"
+    local png_file="$2"
+    local out_file="$3"
+
+    rm -rf MyIcon.iconset
+    mkdir MyIcon.iconset
+    if [ "$(uname -m)" = "x86_64" ]; then
+        # Render SVG with macOS Quick Look instead of ImageMagick; fall back to
+        # the bundled PNG if Quick Look cannot generate a thumbnail.
+        rm -rf ql_logo
+        mkdir ql_logo
+        if qlmanage -t -s 1024 -o ql_logo "$svg_file" >/dev/null 2>&1 && [ -f "ql_logo/${svg_file:t}.png" ]; then
+            cp "ql_logo/${svg_file:t}.png" logo.png
+        elif [ -f "$png_file" ]; then
+            cp "$png_file" logo.png
+        else
+            echo "Error: icon source '$svg_file' not found." >&2
+            exit 1
+        fi
+        rm -rf ql_logo
+        sips -z 1024 1024 logo.png --out logo_resized.png >/dev/null
+        mv logo_resized.png logo.png
     else
-        cp "${DESTDIR}/share/picsimlab/picsimlab.png" logo.png
+        if [ ! -f "$svg_file" ]; then
+            echo "Error: icon source '$svg_file' not found." >&2
+            exit 1
+        fi
+        magick "$svg_file" logo.png
     fi
-    rm -rf ql_logo
-    sips -z 1024 1024 logo.png --out logo_resized.png >/dev/null
-    mv logo_resized.png logo.png
-else
-    magick ${DESTDIR}/share/picsimlab/logo.svg logo.png
-fi
-sips -z 16 16     logo.png --out MyIcon.iconset/icon_16x16.png
-sips -z 32 32     logo.png --out MyIcon.iconset/icon_16x16@2x.png
-sips -z 32 32     logo.png --out MyIcon.iconset/icon_32x32.png
-sips -z 64 64     logo.png --out MyIcon.iconset/icon_32x32@2x.png
-sips -z 128 128   logo.png --out MyIcon.iconset/icon_128x128.png
-sips -z 256 256   logo.png --out MyIcon.iconset/icon_128x128@2x.png
-sips -z 256 256   logo.png --out MyIcon.iconset/icon_256x256.png
-sips -z 512 512   logo.png --out MyIcon.iconset/icon_256x256@2x.png
-sips -z 512 512   logo.png --out MyIcon.iconset/icon_512x512.png
-mv logo.png MyIcon.iconset/icon_512x512@2x.png
-iconutil -c icns MyIcon.iconset
-rm -R MyIcon.iconset
-mv MyIcon.icns Resources/AppIcon.icns
+    sips -z 16 16     logo.png --out MyIcon.iconset/icon_16x16.png
+    sips -z 32 32     logo.png --out MyIcon.iconset/icon_16x16@2x.png
+    sips -z 32 32     logo.png --out MyIcon.iconset/icon_32x32.png
+    sips -z 64 64     logo.png --out MyIcon.iconset/icon_32x32@2x.png
+    sips -z 128 128   logo.png --out MyIcon.iconset/icon_128x128.png
+    sips -z 256 256   logo.png --out MyIcon.iconset/icon_128x128@2x.png
+    sips -z 256 256   logo.png --out MyIcon.iconset/icon_256x256.png
+    sips -z 512 512   logo.png --out MyIcon.iconset/icon_256x256@2x.png
+    sips -z 512 512   logo.png --out MyIcon.iconset/icon_512x512.png
+    mv logo.png MyIcon.iconset/icon_512x512@2x.png
+    iconutil -c icns MyIcon.iconset
+    rm -R MyIcon.iconset
+    mv MyIcon.icns "$out_file"
+}
+
+make_icns "${DESTDIR}/share/picsimlab/logo.svg" \
+          "${DESTDIR}/share/picsimlab/picsimlab.png" \
+          "Resources/AppIcon.icns"
+make_icns "${DESTDIR}/share/picsimlab/picsimlab_NOGUI.svg" \
+          "${DESTDIR}/share/picsimlab/picsimlab_NOGUI.png" \
+          "Resources/picsimlab_NOGUI.icns"
+make_icns "${DESTDIR}/share/picsimlab/picsimlab_tool.svg" \
+          "${DESTDIR}/share/picsimlab/picsimlab_tool.png" \
+          "Resources/picsimlab_tool.icns"
 
 cd ../..
 codesign --force --sign - "PICSimLab.app"

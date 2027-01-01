@@ -1,4 +1,4 @@
-1 ICON "../../share/picsimlab.ico"
+1 ICON "../../share/picsimlab_tool.ico"
 
 #ifndef VER_MAJOR
 #define VER_MAJOR 0

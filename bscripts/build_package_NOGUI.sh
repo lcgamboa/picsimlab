@@ -33,6 +33,8 @@ sed -i 's/lxrad/lxrad_NOGUI/g' src/Makefile
 sed -i 's/Linux64_WX/Linux64_NOGUI/g' src/Makefile
 sed -i 's/`wx-config --libs` `wx-config --libs stc`/ -lminizip -lpthread/g' src/Makefile
 sed -i 's/picsimlab /picsimlab_NOGUI /g' src/Makefile
+sed -i 's/picsimlab\.desktop/picsimlab_NOGUI.desktop/g' src/Makefile
+sed -i 's/picsimlab\.png/picsimlab_NOGUI.png/g' src/Makefile
 mv tools/srtank/Makefile.static tools/srtank/Makefile
 mv tools/espmsim/Makefile.static tools/espmsim/Makefile
 mv tools/PinViewer/Makefile.static tools/PinViewer/Makefile
@@ -41,8 +43,9 @@ mv tools/psterm/Makefile.static tools/psterm/Makefile
 rm -rf share/*/*/*.png
 PWD=`pwd`
 echo -e "\noverride_dh_auto_build:\n\tmake -j$(nproc) PKG=\"DEB\" $1\n\n" >> debian/rules
-echo -e "\noverride_dh_auto_install:\n\tdh_auto_install\n\tinstall -d ${PWD}/debian/picsimlab/usr/lib/picsimlab/" >> debian/rules
-echo -e "\tcp -Rv ../../lib/qemu  ${PWD}/debian/picsimlab/usr/lib/picsimlab/\n\n" >> debian/rules
+echo -e "\noverride_dh_auto_install:\n\tdh_auto_install\n\tinstall -d ${PWD}/debian/picsimlab/usr/lib/picsimlab/ ${PWD}/debian/picsimlab/usr/share/icons/hicolor/64x64/apps/" >> debian/rules
+echo -e "\tcp -Rv ../../lib/qemu  ${PWD}/debian/picsimlab/usr/lib/picsimlab/" >> debian/rules
+echo -e "\tcp -v share/picsimlab_NOGUI.png ${PWD}/debian/picsimlab/usr/share/icons/hicolor/64x64/apps/\n\n" >> debian/rules
 sed -i 's/Depends: gtkwave, gedit, pulseview,/Depends: gpsim,libgcrypt20, /g' debian/control
 
 cd ..
