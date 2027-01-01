@@ -2,7 +2,7 @@ include Makefile.Common
 
 CXX = g++
 
-PKG_CONFIG= `pkg-config --cflags glib-2.0` 
+PKG_CONFIG= `pkg-config --cflags glib-2.0`
 
 PREFIX ?= $(DESTDIR)/usr
 prefix=$(PREFIX)
@@ -24,11 +24,11 @@ LX_RAD_NOGUI ?= $(LIBPATH)/lxrad_nogui
 
 ifeq ($(shell uname -s),Darwin)
     override CXXFLAGS += -I$(shell brew --prefix)/include
-    LDFLAGS += -Wl,-rpath,@executable_path/../lib
+    LDFLAGS += -L$(shell brew --prefix)/lib -Wl,-rpath,@executable_path/../lib
 endif
 
 override CXXFLAGS+=  -I$(prefix)/include/ -I$(LIBPATH)/picsim/include/ -I$(LX_RAD_NOGUI)/include/ \
-       -I$(LIBPATH)/simavr/simavr/sim/ -I$(LIBPATH)/uCsim_picsimlab/picsimlab/ 
+       -I$(LIBPATH)/simavr/simavr/sim/ -I$(LIBPATH)/uCsim_picsimlab/picsimlab/ -L$(prefix)/lib
 
 override CXXFLAGS += -DEXT_BROWSER -D_VERSION_=\"${VERSION}\" -Wall -g -O2  \
    -D_SHARE_=\"../share/picsimlab/\"  -D_LIB_=\"../lib/picsimlab/\" -Wall  -D_REENTRANT
@@ -45,7 +45,7 @@ override CXXFLAGS+= -D_ARCH_=\"Linux64_NOGUI\" -D_DATE_=\"${DATE}\"
 LIBS=  $(LIBPATH)/picsim/src/libpicsim.a $(LX_RAD_NOGUI)/lib/liblxrad_NOGUI.a \
        $(LIBPATH)/simavr/simavr/obj-${shell $(CC) -dumpmachine}/libsimavr.a \
        $(LIBPATH)/uCsim_picsimlab/picsimlab/libucsim.a \
-      -lopenal -lminizip -pthread -ldl -lgpsim 
+      -lopenal -lminizip -pthread -ldl -lgpsim
 
 #lxrad automatic generated block end, don't edit above!
 
@@ -53,24 +53,26 @@ all: picsimlab_NOGUI
 
 picsimlab_NOGUI: $(OBJS)
 	@echo "Linking picsimlab"
-	@$(CXX) $(CXXFLAGS) $(LDFLAGS) $(OBJS) -opicsimlab_NOGUI $(LIBS) 
+	@$(CXX) $(CXXFLAGS) $(LDFLAGS) $(OBJS) -opicsimlab_NOGUI $(LIBS)
 
 %.o: %.cpp
 	@echo "Compiling $<"
-	@$(CXX) -c $(CPPFLAGS) $(CXXFLAGS) $< -o $@ 
+	@$(CXX) -c $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
 install: all
 	install -d $(execdir) $(sharedir) $(libdir) $(appdir) ${sharedir}/../icons/hicolor/64x64/apps/ \
 	${sharedir}/../icons/hicolor/64x64/mimetypes/ ${sharedir}/../mime/application/
-	$(CP) -dvf  ../share/picsimlab.desktop ${appdir}/picsimlab_NOGUI.desktop
+	$(CP) -Pvf  ../share/picsimlab.desktop ${appdir}/picsimlab_NOGUI.desktop
 	sed -i.bak 's/picsimlab/picsimlab\_NOGUI/g' ${appdir}/picsimlab_NOGUI.desktop
 	sed -i.bak 's/PICSimLab/PICSimLab\_NOGUI/g' ${appdir}/picsimlab_NOGUI.desktop
 	rm -f ${appdir}/picsimlab_NOGUI.desktop.bak
-	$(CP) -drvf ../share/* ${sharedir} 
-	$(CP) -drvf ../lib/* ${libdir} 
-	$(CP) -dvf picsimlab_NOGUI ${execdir}
+	$(CP) -PRvf ../share/* ${sharedir}
+	$(CP) -PRvf ../lib/* ${libdir}
+	$(CP) -Pvf picsimlab_NOGUI ${execdir}
+ifneq ($(shell uname),Darwin)
 	strip ${execdir}/picsimlab_NOGUI
-	$(CP) -drvf ../share/picsimlab.png ${sharedir}/../icons/hicolor/64x64/apps/picsimlab_NOGUI.png
+endif
+	$(CP) -PRvf ../share/picsimlab.png ${sharedir}/../icons/hicolor/64x64/apps/picsimlab_NOGUI.png
 	#$(CP) -drvf ../share/application-x-picsimlab-workspace.png  ${sharedir}/../icons/hicolor/64x64/mimetypes/
 	#$(CP) -drvf ../share/application-x-picsimlab-workspace.xml ${sharedir}/../mime/application/x-picsimlab-workspace.xml
 	#xdg-mime default picsimlab.desktop application/x-picsimlab-workspace
@@ -78,8 +80,8 @@ install: all
 	#update-desktop-database ${appdir} &
 
 uninstall:
-	$(RM) -drvf ${sharedir} 
-	$(RM) -drvf ${libdir} 
+	$(RM) -drvf ${sharedir}
+	$(RM) -drvf ${libdir}
 	$(RM) -dvf ${execdir}picsimlab_NOGUI
 	$(RM) -dvf ${appdir}picsimlab.desktop
 	xdg-icon-resource uninstall  --context mimetypes --size 48 application-x-picsimlab-workspace
@@ -89,4 +91,4 @@ run: all
 	./picsimlab
 
 clean:
-	$(RM) picsimlab_NOGUI *.o core */*.o 
+	$(RM) picsimlab_NOGUI *.o core */*.o
