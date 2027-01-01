@@ -831,11 +831,43 @@ void CPWindow5::pmenu2_Delete_EvMenuActive(CControl* control) {
     update_all = 1;
 }
 
-void CPWindow5::pmenu2_Help_EvMenuActive(CControl* control) {
+std::string CPWindow5::GetPartHelpURL(const int partid) {
+    int pid = (partid < 0) ? PartSelected : partid;
+    part* Part = SpareParts.GetPart(pid);
+    if (Part == NULL) {
+        return "";
+    }
+
     char stemp[256];
     snprintf(stemp, 256, "https://lcgamboa.github.io/picsimlab_docs/%s/%s", _VERSION_,
-             (const char*)SpareParts.GetPart(PartSelected)->GetHelpURL().c_str());
-    lxLaunchDefaultBrowser(lxString::FromUTF8(stemp));
+             (const char*)Part->GetHelpURL().c_str());
+    return std::string(stemp);
+}
+
+std::string CPWindow5::GetExamplesHelpURL(const int partid) {
+    int pid = (partid < 0) ? PartSelected : partid;
+    part* Part = SpareParts.GetPart(pid);
+    if (Part == NULL) {
+        return "";
+    }
+
+    std::string pname = Part->GetName();
+    for (char& c : pname) {
+        if (c == ' ') {
+            c = '_';
+        }
+    }
+
+    char stemp[256];
+    snprintf(stemp, sizeof(stemp), "https://lcgamboa.github.io/picsimlab_examples/parts_%s.html", pname.c_str());
+    return std::string(stemp);
+}
+
+void CPWindow5::pmenu2_Help_EvMenuActive(CControl* control) {
+    std::string url = GetPartHelpURL();
+    if (!url.empty()) {
+        lxLaunchDefaultBrowser(lxString::FromUTF8(url));
+    }
 }
 
 void CPWindow5::pmenu2_About_EvMenuActive(CControl* control) {

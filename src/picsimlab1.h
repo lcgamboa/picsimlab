@@ -162,6 +162,9 @@ public:
     /*#Others*/
     // lxrad automatic generated block end, don't edit above!
 
+    std::string GetBoardHelpURL(void);
+    std::string GetExamplesHelpURL(void);
+
     CPWindow1(void);
     ~CPWindow1(void);
 

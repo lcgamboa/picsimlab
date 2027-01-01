@@ -115,6 +115,8 @@ public:
     CPWindow5(void);
     ~CPWindow5(void);
     // lxrad automatic generated block end, don't edit above!
+    std::string GetPartHelpURL(const int partid = -1);
+    std::string GetExamplesHelpURL(const int partid = -1);
     void menu1_EvMenuActive(CControl* control);
 
     void PropButtonRelease(CControl* control, unsigned int button, unsigned int x, unsigned int y, unsigned int state);

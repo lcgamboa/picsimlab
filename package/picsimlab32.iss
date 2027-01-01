@@ -2,7 +2,7 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "PICSimLab"
-#define MyAppVersion "0.9.3_261231"
+#define MyAppVersion "0.9.4_270101"
 #define MyAppVersionNumber "0.9.3"
 #define MyAppPublisher "Luis Claudio Gamboa Lopes"
 #define MyAppURL "https://github.com/lcgamboa/picsimlab"

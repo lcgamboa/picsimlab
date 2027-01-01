@@ -86,6 +86,8 @@
 #include "rcontrol.h"
 #include "spareparts.h"
 
+#include "../picsimlab1.h"
+#include "../picsimlab5.h"
 #include "../picsimlab6.h"  //TODO move to prjwizard in lib
 
 #define MAX_CLIENTS 4
@@ -591,6 +593,26 @@ int rcontrol_loop(void) {
                             ret += sendtext(client_id, PICSimLab.GetBoard()->GetDebuggers().c_str());
                             ret += sendtext(client_id, "\r\n");
                             ret += sendtext(client_id, "Ok\r\n>");
+                        } else if (!strcmp(cmd, "bhelp")) {
+                            // Command bhelp
+                            // ========================================================
+                            std::string url = Window1.GetBoardHelpURL();
+                            if (!url.empty()) {
+                                ret = sendtext(client_id, url.c_str());
+                                ret += sendtext(client_id, "\r\nOk\r\n>");
+                            } else {
+                                ret = sendtext(client_id, "ERROR\r\n>");
+                            }
+                        } else if (!strcmp(cmd, "bexamples")) {
+                            // Command bexamples
+                            // ========================================================
+                            std::string url = Window1.GetExamplesHelpURL();
+                            if (!url.empty()) {
+                                ret = sendtext(client_id, url.c_str());
+                                ret += sendtext(client_id, "\r\nOk\r\n>");
+                            } else {
+                                ret = sendtext(client_id, "ERROR\r\n>");
+                            }
                         } else if (!strcmp(cmd, "bilist")) {
                             // Command bilist
                             // ========================================================
@@ -973,6 +995,10 @@ int rcontrol_loop(void) {
                             ret +=
                                 sendtext(client_id,
                                          "  bdlist                              - list board supported debuggers\r\n");
+                            ret += sendtext(
+                                client_id, "  bexamples                           - get board examples link\r\n");
+                            ret +=
+                                sendtext(client_id, "  bhelp                               - get board help link\r\n");
                             ret += sendtext(client_id,
                                             "  bilist                              - list board supported IDEs\n");
                             ret += sendtext(client_id,
@@ -1049,6 +1075,10 @@ int rcontrol_loop(void) {
                                 "  spgetpos pid                        - get spare part position and orientation\r\n");
                             ret +=
                                 sendtext(client_id, "  spgetsize pid                       - get spare part size\r\n");
+                            ret += sendtext(
+                                client_id, "  spexamples [pid]                    - get spare part examples link\r\n");
+                            ret += sendtext(
+                                client_id, "  sphelp [pid]                        - get spare part help link\r\n");
                             ret += sendtext(
                                 client_id, "  sprdcfg pid                         - read spare part configuration\r\n");
                             ret += sendtext(
@@ -1629,6 +1659,32 @@ int rcontrol_loop(void) {
                                 ret = sendtext(client_id, lstemp);
                             } else {
                                 ret = sendtext(client_id, "ERROR\r\n>");
+                            }
+                        } else if (!strcmp(cmd, "sphelp") || !strncmp(cmd, "sphelp ", 7)) {
+                            int pid = -1;
+                            if ((cmd[6] == ' ') && (sscanf(cmd + 7, "%d", &pid) != 1)) {
+                                ret = sendtext(client_id, "ERROR\r\n>");
+                            } else {
+                                std::string url = Window5.GetPartHelpURL(pid);
+                                if (!url.empty()) {
+                                    ret = sendtext(client_id, url.c_str());
+                                    ret += sendtext(client_id, "\r\nOk\r\n>");
+                                } else {
+                                    ret = sendtext(client_id, "ERROR\r\n>");
+                                }
+                            }
+                        } else if (!strcmp(cmd, "spexamples") || !strncmp(cmd, "spexamples ", 11)) {
+                            int pid = -1;
+                            if ((cmd[10] == ' ') && (sscanf(cmd + 11, "%d", &pid) != 1)) {
+                                ret = sendtext(client_id, "ERROR\r\n>");
+                            } else {
+                                std::string url = Window5.GetExamplesHelpURL(pid);
+                                if (!url.empty()) {
+                                    ret = sendtext(client_id, url.c_str());
+                                    ret += sendtext(client_id, "\r\nOk\r\n>");
+                                } else {
+                                    ret = sendtext(client_id, "ERROR\r\n>");
+                                }
                             }
                         } else if (!strncmp(cmd, "spsetpos ", 9)) {
                             int pid = -1;

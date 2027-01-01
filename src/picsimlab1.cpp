@@ -1328,9 +1328,10 @@ void CPWindow1::menu1_Help_Contents_EvMenuActive(CControl* control) {
 #endif
 }
 
-void CPWindow1::menu1_Help_Board_EvMenuActive(CControl* control) {
+std::string CPWindow1::GetBoardHelpURL(void) {
     char bname[30];
     strncpy(bname, boards_list[PICSimLab.GetLab()].name_, 29);
+    bname[29] = 0;
 
     char* ptr;
     // remove _ from names
@@ -1340,7 +1341,11 @@ void CPWindow1::menu1_Help_Board_EvMenuActive(CControl* control) {
 
     char stemp[256];
     snprintf(stemp, 255, "https://lcgamboa.github.io/picsimlab_docs/%s/%s.html", _VERSION_, bname);
-    lxLaunchDefaultBrowser(lxString::FromUTF8(stemp));
+    return std::string(stemp);
+}
+
+void CPWindow1::menu1_Help_Board_EvMenuActive(CControl* control) {
+    lxLaunchDefaultBrowser(lxString::FromUTF8(GetBoardHelpURL()));
 }
 
 void CPWindow1::menu1_Help_About_Board_EvMenuActive(CControl* control) {
@@ -1363,13 +1368,20 @@ void CPWindow1::menu1_Help_About_PICSimLab_EvMenuActive(CControl* control) {
     Message_sz(lxString::FromUTF8(stemp), 500, 280);
 }
 
+std::string CPWindow1::GetExamplesHelpURL(void) {
+#ifdef EXT_BROWSER_EXAMPLES
+    return "https://lcgamboa.github.io/picsimlab_examples/board_" +
+           std::string(boards_list[PICSimLab.GetLab()].name_) + ".html#board_" +
+           std::string(boards_list[PICSimLab.GetLab()].name_) + "_" + PICSimLab.GetBoard()->GetProcessorName();
+#else
+    return "";
+#endif
+}
+
 void CPWindow1::menu1_Help_Examples_EvMenuActive(CControl* control) {
 #ifdef EXT_BROWSER_EXAMPLES
     // lxLaunchDefaultBrowser("file://"+PICSimLab.GetSharePath() + "docs/picsimlab.html");
-    lxLaunchDefaultBrowser(lxString::FromUTF8("https://lcgamboa.github.io/picsimlab_examples/board_" +
-                                              std::string(boards_list[PICSimLab.GetLab()].name_) + ".html#board_" +
-                                              std::string(boards_list[PICSimLab.GetLab()].name_) + "_" +
-                                              PICSimLab.GetBoard()->GetProcessorName()));
+    lxLaunchDefaultBrowser(lxString::FromUTF8(GetExamplesHelpURL()));
     // SetToDestroy();
 #else
     OldPath = filedialog2.GetDir();
