@@ -219,7 +219,7 @@ void CPWindow1::_EvOnCreate(CControl *control)
   }
 }
 
-void CPWindow1::edit1_EvKeyboardPress(CControl *control, const uint key, const uint hkey, const uint mask)
+void CPWindow1::edit1_EvKeyboardPress(CControl *control, const unsigned int key, const unsigned int hkey, const unsigned int mask)
 {
   if (key == 13)
   {
@@ -278,7 +278,7 @@ void CPWindow1::SendPending(void)
   }
 }
 
-void CPWindow1::button1_EvMouseButtonClick(CControl *control, const uint button, const uint x, const uint y, const uint state)
+void CPWindow1::button1_EvMouseButtonClick(CControl *control, const unsigned int button, const unsigned int x, const unsigned int y, const unsigned int state)
 {
   if (!connected)
   {
@@ -314,7 +314,7 @@ void CPWindow1::button1_EvMouseButtonClick(CControl *control, const uint button,
   SendPending();
 }
 
-void CPWindow1::button2_EvMouseButtonClick(CControl *control, const uint button, const uint x, const uint y, const uint state)
+void CPWindow1::button2_EvMouseButtonClick(CControl *control, const unsigned int button, const unsigned int x, const unsigned int y, const unsigned int state)
 {
   text1.Clear();
 }

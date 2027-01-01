@@ -23,11 +23,11 @@ class CPWindow1:public CPWindow
   void _EvOnCreate(CControl * control);
   void _EvOnDestroy(CControl * control);
   void _EvOnShow(CControl * control);
-  void edit1_EvKeyboardPress(CControl * control,const uint key, const uint hkey, const uint mask);
-  void button1_EvMouseButtonClick(CControl * control, const uint button, const uint x,const  uint y, const uint state);
+  void edit1_EvKeyboardPress(CControl * control,const unsigned int key, const unsigned int hkey, const unsigned int mask);
+  void button1_EvMouseButtonClick(CControl * control, const unsigned int button, const unsigned int x,const  unsigned int y, const unsigned int state);
   void combo1_EvOnComboChange(CControl * control);
   void combo2_EvOnComboChange(CControl * control);
-  void button2_EvMouseButtonClick(CControl * control, const uint button, const uint x,const  uint y, const uint state);
+  void button2_EvMouseButtonClick(CControl * control, const unsigned int button, const unsigned int x,const  unsigned int y, const unsigned int state);
   void togglebutton1_EvOnToggleButton(CControl * control);
   void timer1_EvOnTime(CControl * control);
 

@@ -27,7 +27,7 @@ ifeq ($(shell uname -s),Darwin)
     LDFLAGS += -Wl,-rpath,@executable_path/../lib
 endif
 
-override CXXFLAGS+=  -I$(LIBPATH)/picsim/include/ -I$(LX_RAD_NOGUI)/include/ \
+override CXXFLAGS+=  -I$(prefix)/include/ -I$(LIBPATH)/picsim/include/ -I$(LX_RAD_NOGUI)/include/ \
        -I$(LIBPATH)/simavr/simavr/sim/ -I$(LIBPATH)/uCsim_picsimlab/picsimlab/ 
 
 override CXXFLAGS += -DEXT_BROWSER -D_VERSION_=\"${VERSION}\" -Wall -g -O2  \

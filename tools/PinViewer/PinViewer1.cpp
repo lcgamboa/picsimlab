@@ -129,9 +129,9 @@ int CPWindow1::PointInside(int i, int x_, int y_) {
   return 0;
 }
 
-void CPWindow1::draw1_EvMouseButtonPress(CControl *control, const uint button,
-                                         const uint x, const uint y,
-                                         const uint state) {
+void CPWindow1::draw1_EvMouseButtonPress(CControl *control, const unsigned int button,
+                                         const unsigned int x, const unsigned int y,
+                                         const unsigned int state) {
   float fx = x / scale;
   float fy = y / scale;
   lxString temp;
@@ -204,9 +204,9 @@ void CPWindow1::draw1_EvMouseButtonPress(CControl *control, const uint button,
   }
 }
 
-void CPWindow1::draw1_EvMouseButtonRelease(CControl *control, const uint button,
-                                           const uint x, const uint y,
-                                           const uint state) {
+void CPWindow1::draw1_EvMouseButtonRelease(CControl *control, const unsigned int button,
+                                           const unsigned int x, const unsigned int y,
+                                           const unsigned int state) {
   // float  fx = x / scale;
   // float  fy = y / scale;
 
@@ -216,9 +216,9 @@ void CPWindow1::draw1_EvMouseButtonRelease(CControl *control, const uint button,
   mdy = 0;
 }
 
-void CPWindow1::draw1_EvMouseMove(CControl *control, const uint button,
-                                  const uint x, const uint y,
-                                  const uint state) {
+void CPWindow1::draw1_EvMouseMove(CControl *control, const unsigned int button,
+                                  const unsigned int x, const unsigned int y,
+                                  const unsigned int state) {
   float fx = x / scale;
   float fy = y / scale;
 

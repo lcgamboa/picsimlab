@@ -62,15 +62,15 @@ void CPWindow6::_EvOnShow(CControl* control) {
     edit1.SetText(lxT("Untitled"));
 }
 
-void CPWindow6::button1_EvMouseButtonClick(CControl* control, const uint button, const uint x, const uint y,
-                                           const uint state) {
+void CPWindow6::button1_EvMouseButtonClick(CControl* control, const unsigned int button, const unsigned int x, const unsigned int y,
+                                           const unsigned int state) {
     dirdialog1.SetType(lxFD_SAVE | lxFD_CHANGE_DIR);
     operation = OP_ONLY_CREATE;
     dirdialog1.Run();
 }
 
-void CPWindow6::button2_EvMouseButtonClick(CControl* control, const uint button, const uint x, const uint y,
-                                           const uint state) {
+void CPWindow6::button2_EvMouseButtonClick(CControl* control, const unsigned int button, const unsigned int x, const unsigned int y,
+                                           const unsigned int state) {
     dirdialog1.SetType(lxFD_SAVE | lxFD_CHANGE_DIR);
     if (!ide.compare("PlatformIO IDE for VSCode")) {
         dirdialog1.SetDirName(lxGetDocumentsDir(lxT("picsimlab")) + lxT("/PlatformIO/Projects/"));
@@ -81,13 +81,13 @@ void CPWindow6::button2_EvMouseButtonClick(CControl* control, const uint button,
     dirdialog1.Run();
 }
 
-void CPWindow6::button3_EvMouseButtonClick(CControl* control, const uint button, const uint x, const uint y,
-                                           const uint state) {
+void CPWindow6::button3_EvMouseButtonClick(CControl* control, const unsigned int button, const unsigned int x, const unsigned int y,
+                                           const unsigned int state) {
     WDestroy();
 }
 
-void CPWindow6::button4_EvMouseButtonClick(CControl* control, const uint button, const uint x, const uint y,
-                                           const uint state) {
+void CPWindow6::button4_EvMouseButtonClick(CControl* control, const unsigned int button, const unsigned int x, const unsigned int y,
+                                           const unsigned int state) {
     operation = OP_OPEN_EXISTING;
     if (!ide.compare("PlatformIO IDE for VSCode")) {
         dirdialog1.SetDirName(lxGetDocumentsDir(lxT("picsimlab")) + lxT("/PlatformIO/Projects/"));
@@ -97,8 +97,8 @@ void CPWindow6::button4_EvMouseButtonClick(CControl* control, const uint button,
     dirdialog1.Run();
 }
 
-void CPWindow6::button5_EvMouseButtonClick(CControl* control, const uint button, const uint x, const uint y,
-                                           const uint state) {
+void CPWindow6::button5_EvMouseButtonClick(CControl* control, const unsigned int button, const unsigned int x, const unsigned int y,
+                                           const unsigned int state) {
     char stemp[256];
     snprintf(stemp, 255, "https://lcgamboa.github.io/picsimlab_docs/%s/ProjectWizard.html", _VERSION_);
     lxLaunchDefaultBrowser(lxString::FromUTF8(stemp));

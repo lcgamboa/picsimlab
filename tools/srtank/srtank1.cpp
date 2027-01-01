@@ -119,7 +119,7 @@ CPWindow1::_EvOnCreate (CControl * control)
 };
 
 void
-CPWindow1::button1_EvMouseButtonClick (CControl * control, uint button, uint x, uint y, uint state)
+CPWindow1::button1_EvMouseButtonClick (CControl * control, unsigned int button, unsigned int x, unsigned int y, unsigned int state)
 {
 
  if (conectado)
@@ -205,7 +205,7 @@ int tx1 = tw;
 int ty1 = th;
 
 void
-CPWindow1::draw1_EvMouseButtonPress (CControl * control, uint button, uint x, uint y, uint state)
+CPWindow1::draw1_EvMouseButtonPress (CControl * control, unsigned int button, unsigned int x, unsigned int y, unsigned int state)
 {
 
  draw1.Canvas.Init ();

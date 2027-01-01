@@ -74,12 +74,12 @@ public:
   void _EvOnHide(CControl *control);
   void _EvOnDestroy(CControl *control);
   void _EvOnShow(CControl *control);
-  void draw1_EvMouseMove(CControl *control, const uint button, const uint x,
-                         const uint y, const uint state);
-  void draw1_EvMouseButtonPress(CControl *control, const uint button,
-                                const uint x, const uint y, const uint state);
-  void draw1_EvMouseButtonRelease(CControl *control, const uint button,
-                                  const uint x, const uint y, const uint state);
+  void draw1_EvMouseMove(CControl *control, const unsigned int button, const unsigned int x,
+                         const unsigned int y, const unsigned int state);
+  void draw1_EvMouseButtonPress(CControl *control, const unsigned int button,
+                                const unsigned int x, const unsigned int y, const unsigned int state);
+  void draw1_EvMouseButtonRelease(CControl *control, const unsigned int button,
+                                  const unsigned int x, const unsigned int y, const unsigned int state);
   void draw1_EvMouseWheel(CControl *control, const int rotation);
   void menu1_File_Exit_EvMenuActive(CControl *control);
   void menu1_Help_Contents_EvMenuActive(CControl *control);
