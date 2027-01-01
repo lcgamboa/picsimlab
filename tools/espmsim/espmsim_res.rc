@@ -38,7 +38,7 @@ BEGIN
             VALUE "FileDescription", "PICSimLab ESP8266 Modem Simulator"
             VALUE "FileVersion", VER_STRING_
             VALUE "InternalName", "espmsim"
-            VALUE "LegalCopyright", "Copyright (C) 2015-2026 Luis Claudio Gamboa Lopes"
+            VALUE "LegalCopyright", "Copyright (C) 2015-2027 Luis Claudio Gamboa Lopes"
             VALUE "OriginalFilename", "espmsim.exe"
             VALUE "ProductName", "PICSimLab"
             VALUE "ProductVersion", VER_STRING_

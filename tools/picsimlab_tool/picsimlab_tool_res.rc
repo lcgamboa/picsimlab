@@ -38,7 +38,7 @@ BEGIN
             VALUE "FileDescription", "PICSimLab Tool"
             VALUE "FileVersion", VER_STRING_
             VALUE "InternalName", "picsimlab_tool"
-            VALUE "LegalCopyright", "Copyright (C) 2015-2026 Luis Claudio Gamboa Lopes"
+            VALUE "LegalCopyright", "Copyright (C) 2015-2027 Luis Claudio Gamboa Lopes"
             VALUE "OriginalFilename", "picsimlab_tool.exe"
             VALUE "ProductName", "PICSimLab"
             VALUE "ProductVersion", VER_STRING_

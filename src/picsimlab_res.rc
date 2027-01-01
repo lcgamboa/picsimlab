@@ -39,7 +39,7 @@ BEGIN
             VALUE "FileDescription", "PICSimLab - Programmable IC Simulator Laboratory"
             VALUE "FileVersion", VER_STRING_
             VALUE "InternalName", "picsimlab"
-            VALUE "LegalCopyright", "Copyright (C) 2015-2026 Luis Claudio Gamboa Lopes"
+            VALUE "LegalCopyright", "Copyright (C) 2015-2027 Luis Claudio Gamboa Lopes"
             VALUE "OriginalFilename", "picsimlab.exe"
             VALUE "ProductName", "PICSimLab"
             VALUE "ProductVersion", VER_STRING_
