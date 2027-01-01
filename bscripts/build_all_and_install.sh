@@ -8,6 +8,7 @@ cd build_all
 echo -e "\033[1;32m ---------------------- download deps -------------------------------------\033[0m"
 git clone --depth=1 https://github.com/lcgamboa/picsim.git
 git clone --depth=1 https://github.com/lcgamboa/lxrad.git
+git clone --depth=1 https://github.com/lcgamboa/lxrad_nogui.git
 git clone --depth=1 https://github.com/lcgamboa/tty0tty.git
 git clone --depth=1 https://github.com/lcgamboa/simavr.git
 git clone --depth=1 https://github.com/lcgamboa/uCsim_picsimlab.git
@@ -24,6 +25,11 @@ git pull --no-rebase
 cl ./make_deps.sh
 cl ./configure --prefix=/usr
 cl make clean;make -j$(nproc)
+cl sudo make install
+cd ..
+echo -e "\033[1;32m ---------------------- build and install lxrad nogui -------------------- \033[0m"
+cd lxrad_nogui
+cl make clean;cl make -j$(nproc)
 cl sudo make install
 cd ..
 echo -e "\033[1;32m ---------------------- build and install tty0tty ------------------------ \033[0m"
@@ -76,6 +82,10 @@ echo -e "\033[1;32m ---------------------- build and install picsimlab ---------
 cd ../
 cl make clean;make -j$(nproc) 
 cl sudo make install
+echo -e "\033[1;32m ---------------------- build and install picsimlab nogui ---------------- \033[0m"
+cl make -C src -f Makefile.NOGUI clean
+cl make -C src LIBPATH="../build_all/" -j$(nproc) -f Makefile.NOGUI
+cl sudo make -C src LIBPATH="../build_all/" -f Makefile.NOGUI install
 user=`whoami`
 cl sudo usermod -a -G dialout $user
 echo -e "\033[1;32m ---------------------- done! -------------------------------------------- \033[0m"

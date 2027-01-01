@@ -47,7 +47,7 @@ if [ "$(uname -m)" = "x86_64" ]; then
 fi
 
 echo -e "\033[1;32m ---------------------- installing deps from homebrew ---------------------\033[0m"
-brew install -y --overwrite pkg-config wxwidgets openal-soft cmake libelf gpsim libgcrypt libslirp
+brew install -y --overwrite pkg-config wxwidgets openal-soft cmake libelf gpsim libgcrypt libslirp minizip
 echo -e "\033[1;32m ---------------------- installing python using uv--- ---------------------\033[0m"
 mkdir -p "$HOME/.local/bin"
 if [ "$(uname -m)" = "x86_64" ]; then
@@ -75,6 +75,7 @@ echo -e "\033[1;32m ---------------------- configuring the build environment ---
 HOMEBREW_PREFIX="$(brew --prefix)"
 OPENAL_PREFIX="$(brew --prefix openal-soft)"
 LIBELF_PREFIX="$(brew --prefix libelf)"
+MINIZIP_PREFIX="$(brew --prefix minizip)"
 export HOMEBREW_PREFIX
 if [ "$(uname -m)" = "x86_64" ]; then
     unset PKG_CONFIG_LIBDIR
@@ -82,8 +83,8 @@ if [ "$(uname -m)" = "x86_64" ]; then
 else
     export PKG_CONFIG_PATH="${HOMEBREW_PREFIX}/lib/pkgconfig:${HOMEBREW_PREFIX}/share/pkgconfig:${OPENAL_PREFIX}/lib/pkgconfig:${LIBELF_PREFIX}/lib/pkgconfig:${PKG_CONFIG_PATH-}"
 fi
-export CPPFLAGS="-I${OPENAL_PREFIX}/include -I${LIBELF_PREFIX}/include ${CPPFLAGS-}"
-export LDFLAGS="-L${OPENAL_PREFIX}/lib -L${LIBELF_PREFIX}/lib ${LDFLAGS-}"
+export CPPFLAGS="-I${OPENAL_PREFIX}/include -I${LIBELF_PREFIX}/include -I${MINIZIP_PREFIX}/include ${CPPFLAGS-}"
+export LDFLAGS="-L${OPENAL_PREFIX}/lib -L${LIBELF_PREFIX}/lib -L${MINIZIP_PREFIX}/lib ${LDFLAGS-}"
 export CMAKE_PREFIX_PATH="${OPENAL_PREFIX}${CMAKE_PREFIX_PATH:+:${CMAKE_PREFIX_PATH}}"
 rm -rf build_all
 cl mkdir -p build_all
@@ -91,6 +92,7 @@ cd build_all
 echo -e "\033[1;32m ---------------------- download deps -------------------------------------\033[0m"
 git clone --depth=1 https://github.com/lcgamboa/picsim.git
 git clone --depth=1 https://github.com/lcgamboa/lxrad.git
+git clone --depth=1 https://github.com/lcgamboa/lxrad_nogui.git
 git clone --depth=1 https://github.com/lcgamboa/simavr.git
 git clone --depth=1 https://github.com/lcgamboa/uCsim_picsimlab.git
 git clone --depth=1 --no-single-branch https://github.com/lcgamboa/qemu.git
@@ -109,6 +111,13 @@ cl ./configure --prefix=${DESTDIR}
 cl make clean
 cl make -j$(getconf _NPROCESSORS_ONLN)
 cl make install
+cd ..
+echo -e "\033[1;32m ---------------------- build lxrad nogui --------------------------------- \033[0m"
+cd lxrad_nogui
+cl make clean
+LX_RAD_NOGUI_CFLAGS="-O2 -ggdb -Wall -D_LX_NOGUI -D_REENTRANT -D_USE_MATH_DEFINES -std=c++17 -I${OPENAL_PREFIX}/include -I${MINIZIP_PREFIX}/include -I${HOMEBREW_PREFIX}/include"
+cl make static -j$(getconf _NPROCESSORS_ONLN) CC=c++ \
+    CFLAGS="${LX_RAD_NOGUI_CFLAGS}" ARCFLAGS="${LX_RAD_NOGUI_CFLAGS}"
 cd ..
 echo -e "\033[1;32m ---------------------- build and install simavr ------------------------- \033[0m"
 cd simavr
@@ -156,5 +165,10 @@ cd ../
 cl make clean
 cl make -j$(getconf _NPROCESSORS_ONLN)
 cl make install
+echo -e "\033[1;32m ---------------------- build and install picsimlab nogui ---------------- \033[0m"
+cl make -C src -f Makefile.NOGUI clean
+cl make -C src LIBPATH="../build_all/" PREFIX="${DESTDIR}" -j$(getconf _NPROCESSORS_ONLN) -f Makefile.NOGUI
+cl make -C src LIBPATH="../build_all/" PREFIX="${DESTDIR}" -f Makefile.NOGUI install
 echo -e "\033[1;32mPICSimLab has been built and installed successfully\033[0m"
 echo -e "\033[1;32mYou can run it using \033[1;34m$DESTDIR/bin/picsimlab\033[1;32m command \033[0m"
+echo -e "\033[1;32mThe NOGUI version is available at \033[1;34m$DESTDIR/bin/picsimlab_NOGUI\033[1;32m\033[0m"

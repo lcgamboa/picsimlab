@@ -20,3 +20,5 @@ cp "/usr/lib/gcc/x86_64-w64-mingw32/${GCC_VERSION}/libgcc_s_seh-1.dll" picsimlab
 cp "/usr/lib/gcc/x86_64-w64-mingw32/${GCC_VERSION}/libstdc++-6.dll" picsimlab_win64/
 make clean
 make CXX="ccache x86_64-w64-mingw32-g++" FILE=Makefile.cross -j$(nproc) PKG=\"DEV\" ${1}
+make -C src -f Makefile.NOGUI_cross clean
+make -C src CXX="ccache x86_64-w64-mingw32-g++" -f Makefile.NOGUI_cross -j$(nproc) PKG=\"DEV\" ${1}

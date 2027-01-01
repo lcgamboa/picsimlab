@@ -27,6 +27,7 @@ cd build_all
 echo -e "\033[1;32m ---------------------- download deps -------------------------------------\033[0m"
 prepare_git_source "$PICSIM_REPO" picsim "$PICSIM_REF"
 prepare_git_source "$LX_RAD_REPO" lxrad "$LX_RAD_REF"
+prepare_git_source "$LX_RAD_NOGUI_REPO" lxrad_nogui "$LX_RAD_NOGUI_REF"
 prepare_git_source "$SIMAVR_REPO" simavr "$SIMAVR_REF"
 prepare_git_source "$UCSIM_REPO" uCsim_picsimlab "$UCSIM_REF"
 echo -e "\033[1;32m ---------------------- build picsim ------------------------- \033[0m"
@@ -39,6 +40,10 @@ cd lxrad
 cl ./make_deps.sh
 cl ./configure --prefix=/usr
 cl make clean; make -j$(nproc)
+cd ..
+echo -e "\033[1;32m ---------------------- build lxrad nogui -------------------- \033[0m"
+cd lxrad_nogui
+cl make clean; cl make static -j$(nproc)
 cd ..
 echo -e "\033[1;32m ---------------------- build simavr ------------------------- \033[0m"
 cd simavr
@@ -89,8 +94,11 @@ cd ..
 cl install -d ../../lib/qemu/fw
 cl cp pc-bios/esp32-v3-rom*.bin pc-bios/esp32c3-rom.bin ../../lib/qemu/fw/
 cd ..
-echo -e "\033[1;32m ---------------------- build picsimlab ---------------------- \033[0m"
+echo -e "\033[1;32m ---------------------- build picsimlab nogui ---------------- \033[0m"
 cd ../
+cl make -C src -f Makefile.NOGUI clean
+cl make -C src CXX="ccache g++" -j$(nproc) LIBPATH="../build_all/" -f Makefile.NOGUI
+echo -e "\033[1;32m ---------------------- build picsimlab ---------------------- \033[0m"
 cl make clean
 cl make CXX="ccache g++" -j$(nproc) LIBPATH="../build_all/" FILE=Makefile.static
 user=$(whoami)

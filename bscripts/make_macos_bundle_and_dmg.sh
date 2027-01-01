@@ -65,6 +65,12 @@ cd PICSimLab.app/Contents/
 
 # Copy executables, libraries and shared files
 cp -P ${DESTDIR}/bin/* MacOS
+if [[ ! -f "${DESTDIR}/bin/picsimlab_NOGUI" ]]; then
+    echo "Error: ${DESTDIR}/bin/picsimlab_NOGUI was not found." >&2
+    echo "Run build_all_and_install_macos.sh first." >&2
+    exit 1
+fi
+cp -P "${DESTDIR}/bin/picsimlab_NOGUI" MacOS/picsimlab_NOGUI
 cp -P ${DESTDIR}/lib/*.dylib* lib
 cp -rP ${DESTDIR}/lib/picsimlab lib/
 cp -rP ${DESTDIR}/share ./
@@ -131,10 +137,14 @@ while (( qi <= ${#QUEUE[@]} )); do
     fi
 done
 
-# Sign every nested Mach-O file first. The main executable/bundle is signed
-# at the end, after all its subcomponents are validly signed.
-for f in MacOS/*(N) lib/*(N) lib/**/*(N); do
+# Sign every nested file first. The main executable/bundle is signed at
+# the end, after all its subcomponents are validly signed.
+for f in MacOS/*(N); do
     [[ "$f" == "MacOS/picsimlab" ]] && continue
+    [[ -f "$f" ]] || continue
+    codesign --force -s - "$f"
+done
+for f in lib/*(N) lib/**/*(N); do
     [[ -f "$f" ]] || continue
     if file "$f" | grep -q "Mach-O"; then
         codesign --force -s - "$f"

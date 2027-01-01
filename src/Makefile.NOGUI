@@ -4,7 +4,8 @@ CXX = g++
 
 PKG_CONFIG= `pkg-config --cflags glib-2.0` 
 
-prefix=$(DESTDIR)/usr
+PREFIX ?= $(DESTDIR)/usr
+prefix=$(PREFIX)
 
 RM= rm -f
 CP= cp
@@ -19,8 +20,14 @@ execdir= ${prefix}/bin/
 #lxrad automatic generated block start, don't edit below!
 
 LIBPATH  ?= ../build_all/
+LX_RAD_NOGUI ?= $(LIBPATH)/lxrad_nogui
 
-override CXXFLAGS+=  -I$(LIBPATH)/picsim/include/ -I$(LIBPATH)/lxrad_nogui/include/ \
+ifeq ($(shell uname -s),Darwin)
+    override CXXFLAGS += -I$(shell brew --prefix)/include
+    LDFLAGS += -Wl,-rpath,@executable_path/../lib
+endif
+
+override CXXFLAGS+=  -I$(LIBPATH)/picsim/include/ -I$(LX_RAD_NOGUI)/include/ \
        -I$(LIBPATH)/simavr/simavr/sim/ -I$(LIBPATH)/uCsim_picsimlab/picsimlab/ 
 
 override CXXFLAGS += -DEXT_BROWSER -D_VERSION_=\"${VERSION}\" -Wall -g -O2  \
@@ -35,27 +42,30 @@ override CXXFLAGS+= -D_PRINT_RCONTROL_
 
 override CXXFLAGS+= -D_ARCH_=\"Linux64_NOGUI\" -D_DATE_=\"${DATE}\"
 
-LIBS=  $(LIBPATH)/picsim/src/libpicsim.a $(LIBPATH)/lxrad_nogui/lib/liblxrad_NOGUI.a \
-       $(LIBPATH)/simavr/simavr/obj-x86_64-linux-gnu/libsimavr.a \
+LIBS=  $(LIBPATH)/picsim/src/libpicsim.a $(LX_RAD_NOGUI)/lib/liblxrad_NOGUI.a \
+       $(LIBPATH)/simavr/simavr/obj-${shell $(CC) -dumpmachine}/libsimavr.a \
        $(LIBPATH)/uCsim_picsimlab/picsimlab/libucsim.a \
       -lopenal -lminizip -pthread -ldl -lgpsim 
 
 #lxrad automatic generated block end, don't edit above!
 
-all: $(OBJS)
+all: picsimlab_NOGUI
+
+picsimlab_NOGUI: $(OBJS)
 	@echo "Linking picsimlab"
-	@$(CXX) $(CXXFLAGS) $(OBJS) -opicsimlab_NOGUI $(LIBS) 
+	@$(CXX) $(CXXFLAGS) $(LDFLAGS) $(OBJS) -opicsimlab_NOGUI $(LIBS) 
 
 %.o: %.cpp
 	@echo "Compiling $<"
-	@$(CXX) -c $(CXXFLAGS) $< -o $@ 
+	@$(CXX) -c $(CPPFLAGS) $(CXXFLAGS) $< -o $@ 
 
 install: all
 	install -d $(execdir) $(sharedir) $(libdir) $(appdir) ${sharedir}/../icons/hicolor/64x64/apps/ \
 	${sharedir}/../icons/hicolor/64x64/mimetypes/ ${sharedir}/../mime/application/
 	$(CP) -dvf  ../share/picsimlab.desktop ${appdir}/picsimlab_NOGUI.desktop
-	sed -i 's/picsimlab/picsimlab\_NOGUI/g' ${appdir}/picsimlab_NOGUI.desktop
-	sed -i 's/PICSimLab/PICSimLab\_NOGUI/g' ${appdir}/picsimlab_NOGUI.desktop
+	sed -i.bak 's/picsimlab/picsimlab\_NOGUI/g' ${appdir}/picsimlab_NOGUI.desktop
+	sed -i.bak 's/PICSimLab/PICSimLab\_NOGUI/g' ${appdir}/picsimlab_NOGUI.desktop
+	rm -f ${appdir}/picsimlab_NOGUI.desktop.bak
 	$(CP) -drvf ../share/* ${sharedir} 
 	$(CP) -drvf ../lib/* ${libdir} 
 	$(CP) -dvf picsimlab_NOGUI ${execdir}

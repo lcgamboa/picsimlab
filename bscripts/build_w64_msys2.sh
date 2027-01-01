@@ -66,6 +66,7 @@ MSYS2_PACKAGES=(
 	mingw-w64-x86_64-libunistring-1.5-1-any.pkg.tar.zst
 	mingw-w64-x86_64-libwebp-1.6.0-1-any.pkg.tar.zst
 	mingw-w64-x86_64-libwinpthread-14.0.0.r861.g1ab7bf398-1-any.pkg.tar.zst
+	mingw-w64-x86_64-minizip-1.4-3-any.pkg.tar.zst
 	mingw-w64-x86_64-openal-1.25.2-1-any.pkg.tar.zst
 	mingw-w64-x86_64-pcre2-10.50-2-any.pkg.tar.zst
 	mingw-w64-x86_64-pixman-0.46.4-3-any.pkg.tar.zst
@@ -256,6 +257,22 @@ mkdir -p "$DEV_DIR/include/lxrad"
 cp "$LX_SRC"/include/*.h "$DEV_DIR/include/lxrad/"
 cp "$LX_SRC/lib/lxrad.dll" "$RUNTIME_DIR/lxrad.dll"
 
+log "------------------- build lxrad_nogui against MSYS2 libs --------------"
+LXNOGUI_SRC="$BUILD_DIR/lxrad_nogui"
+prepare_git_source "$LX_RAD_NOGUI_REPO" "$LXNOGUI_SRC" "$LX_RAD_NOGUI_REF"
+(
+	cd "$LXNOGUI_SRC"
+	LXNOGUI_CFLAGS="-O2 -Wall -D_LX_NOGUI -D_REENTRANT -D_WIN_ -D_USE_MATH_DEFINES -std=c++17 -I$DEV_DIR/include -I$LXNOGUI_SRC/include -I$LXNOGUI_SRC"
+	cl make -C lib static -j"$(nproc)" \
+		CC="$POSIX_CXX" \
+		CFLAGS="$LXNOGUI_CFLAGS" ARCFLAGS="$LXNOGUI_CFLAGS" \
+		AR=x86_64-w64-mingw32-ar
+)
+
+mkdir -p "$DEV_DIR/include/lxrad_nogui"
+cp "$LXNOGUI_SRC"/include/*.h "$DEV_DIR/include/lxrad_nogui/"
+cp "$LXNOGUI_SRC/lib/liblxrad_NOGUI.a" "$DEV_DIR/lib/"
+
 log "----------------------------- build picsim -------------------------"
 PICSIM_SRC="$BUILD_DIR/picsim"
 prepare_git_source "$PICSIM_REPO" "$PICSIM_SRC" "$PICSIM_REF"
@@ -271,10 +288,10 @@ SIMAVR_SRC="$BUILD_DIR/simavr"
 prepare_git_source "$SIMAVR_REPO" "$SIMAVR_SRC" "$SIMAVR_REF"
 (
 	cd "$SIMAVR_SRC"
-	cl patch -p1 < "$PATCH_DIR/simavr-win.patch"
 	export CC=x86_64-w64-mingw32-gcc
 	export AR=x86_64-w64-mingw32-ar
 	export RANLIB=x86_64-w64-mingw32-ranlib
+	export CFLAGS="${CFLAGS-} -D_NO_ELF"
 	cl make -C simavr config
 	cl make -C simavr -j"$(nproc)" obj-x86_64-w64-mingw32/libsimavr.a
 	cl x86_64-w64-mingw32-gcc -shared \
@@ -470,6 +487,10 @@ if command -v ccache >/dev/null 2>&1; then
 fi
 cl make CXX="$CXX_BUILD" FILE=Makefile.cross -j"$(nproc)" PKG=\"DIST\" ${TARGET}
 
+log "---------------------------- build picsimlab nogui -----------------"
+cl make -C src -f Makefile.NOGUI_cross clean
+cl make -C src CXX="$CXX_BUILD" -f Makefile.NOGUI_cross -j"$(nproc)" PKG=\"DIST\" ${TARGET}
+
 log "---------------------- copy runtime libraries ----------------------"
 # Copy the MSYS2 runtime DLL dependency closure into picsimlab_win64.
 python3 - "$RUNTIME_DIR" "$MSYS2_ROOT/mingw64/bin" <<'PY'
@@ -553,7 +574,7 @@ rm -rf "$RUNTIME_DIR/share"
 cp -a "$ARCHIVE_DIR/share" "$RUNTIME_DIR/"
 cp -a "$ARCHIVE_DIR/docs" "$RUNTIME_DIR/share/"
 rm -rf "$RUNTIME_DIR/share/docs"
-rm -f "$RUNTIME_DIR/picsimlab_w64.debug"
+rm -f "$RUNTIME_DIR/picsimlab_w64.debug" "$RUNTIME_DIR/picsimlab_NOGUI_w64.debug"
 
 ISCC="${ISCC:-/home/win/Program Files (x86)/Inno Setup 7/ISCC.exe}"
 if [ ! -f "$ISCC" ]; then
@@ -571,6 +592,7 @@ if [ -n "$BUILD_EXPERIMENTAL" ]; then
 else
 	mv "picsimlab_${VERSION}_win64_setup.exe" "PICSimLab_${VERSION}_win64_setup.exe"
 	cp -v "$BASE_DIR/src/picsimlab_w64.debug" "$RUNTIME_DIR/"
+	cp -v "$BASE_DIR/src/picsimlab_NOGUI_w64.debug" "$RUNTIME_DIR/"
 	rm -f "PICSimLab_${VERSION}_w64-dev.zip"
 	cl zip -qr "PICSimLab_${VERSION}_w64-dev.zip" picsimlab_win64/ dev_w64/
 fi

@@ -24,7 +24,11 @@ mv tools/psterm/Makefile.static tools/psterm/Makefile
 mv tools/picsimlab_tool/Makefile.static tools/picsimlab_tool/Makefile
 PWD=`pwd`
 echo -e "\noverride_dh_auto_build:\n\tmake -j$(nproc) PKG=\"DEB\" $1\n\n" >> debian/rules
-echo -e "\noverride_dh_auto_install:\n\tdh_auto_install\n\tinstall -d ${PWD}/debian/picsimlab/usr/lib/picsimlab/" >> debian/rules
+echo -e "\noverride_dh_auto_install:\n\tdh_auto_install" >> debian/rules
+echo -e "\tmake -C src -f Makefile.NOGUI LIBPATH=../../ PKG=\"DEB\" clean" >> debian/rules
+echo -e "\tmake -C src -f Makefile.NOGUI LIBPATH=../../ PKG=\"DEB\" $1 -j$(nproc)" >> debian/rules
+echo -e "\tmake -C src -f Makefile.NOGUI LIBPATH=../../ PKG=\"DEB\" DESTDIR=${PWD}/debian/picsimlab install" >> debian/rules
+echo -e "\tinstall -d ${PWD}/debian/picsimlab/usr/lib/picsimlab/" >> debian/rules
 echo -e "\tcp -Rv ../../lib/qemu  ${PWD}/debian/picsimlab/usr/lib/picsimlab/\n\n" >> debian/rules
 sed -i 's/gtkwave/gtkwave,gpsim,libgcrypt20/g' debian/control
 

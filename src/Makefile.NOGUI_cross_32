@@ -1,0 +1,48 @@
+include Makefile.Common
+
+
+TOOL_PREFIX=i686-w64-mingw32-
+CXX = $(TOOL_PREFIX)g++
+WINDRES =  $(TOOL_PREFIX)windres  
+STRIP =  $(TOOL_PREFIX)strip
+OBJCOPY =  $(TOOL_PREFIX)objcopy  
+PKG_CONFIG= -mms-bitfields -I../dev_w32/include/glib-2.0 -I../dev_w32/lib/glib-2.0/include
+
+override CXXFLAGS+= -D_ARCH_=\"Windows32_NOGUI\" -D_DATE_=\"${DATE}\"
+override CXXFLAGS+= -Wall -g -D_WIN_ -D_LX_NOGUI -I../dev_w32/include -I../dev_w32/include/lxrad_nogui \
+-D_VERSION_=\"$(VERSION)\" -D_SHARE_=\"share/\"  -D_LIB_=\"lib/\"
+override CXXFLAGS+= -DEXT_BROWSER
+override CXXFLAGS+= -O2 -std=c++14 -include algorithm -DFAKESJLJ
+override CXXFLAGS+= -D_NOTHREAD -DNO_TOOLS -D_CONSOLE_LOG_ -D_PRINT_RCONTROL_
+#CXXFLAGS+=`i686-w64-mingw32-msw-unicode-3.2  --cxxflags` 
+
+LIBS= -L../dev_w32/lib -llxrad_NOGUI -lOpenAL32 -lpicsim -lsimavr -lws2_32 -lgpsim -lucsim -lcurl -lminizip -lpthread -limagehlp
+LIBS+= -Wl,--subsystem,console -mconsole
+
+#LIBS+=`i686-w64-mingw32-msw-unicode-3.2 --libs` 
+
+all: $(OBJS)
+	@echo "Linking picsimlab_NOGUI"
+	@$(WINDRES) $(WINRESFLAGS) picsimlab_res.rc  -O coff -o picsimlab_res.o
+	@$(CXX) $(CXXFLAGS) $(OBJS) picsimlab_res.o -opicsimlab_NOGUI.exe $(LIBS) -static-libgcc -static-libstdc++
+	@$(OBJCOPY) --only-keep-debug picsimlab_NOGUI.exe picsimlab_NOGUI_w32.debug
+	@$(STRIP) --strip-debug picsimlab_NOGUI.exe
+	@$(OBJCOPY) --add-gnu-debuglink=picsimlab_NOGUI_w32.debug picsimlab_NOGUI.exe
+	@mv -f picsimlab_NOGUI.exe ../picsimlab_win32/
+
+
+%.o: %.cpp
+	@echo "Compiling $<"
+	@$(CXX) -c $(CXXFLAGS) $< -o $@ 
+
+run: 
+	cd ../picsimlab_win32/; wine ./picsimlab_NOGUI.exe
+
+debug:
+	cd ../picsimlab_win32/; wine /usr/share/win32/gdbserver.exe localhost:1234 picsimlab_NOGUI.exe
+
+
+install:
+
+clean:
+	rm -f picsimlab_NOGUI.exe *.o core */*.o 

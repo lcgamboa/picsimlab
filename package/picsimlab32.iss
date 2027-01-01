@@ -7,6 +7,7 @@
 #define MyAppPublisher "Luis Claudio Gamboa Lopes"
 #define MyAppURL "https://github.com/lcgamboa/picsimlab"
 #define MyAppExeName "picsimlab.exe"
+#define MyAppNoGuiExeName "picsimlab_NOGUI.exe"
 
 [Setup]
 ; NOTE: The value of AppId uniquely identifies this application.
@@ -47,11 +48,13 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "..\picsimlab_win32\picsimlab.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\picsimlab_win32\picsimlab_NOGUI.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\picsimlab_win32\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
+Name: "{group}\PICSimLab NOGUI"; Filename: "{app}\{#MyAppNoGuiExeName}"
 Name: "{group}\PICSimLab Serial Terminal"; Filename: "{app}\psterm.exe"
 Name: "{group}\Serial Remote Tank"; Filename: "{app}\srtank.exe"
 Name: "{group}\ESP8266 Modem Simulator"; Filename: "{app}\espmsim.exe"
