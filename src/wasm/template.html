@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>PICSimLab</title>
+    <meta name="description" content="PICSimLab Simulator Online version">
+    <link rel="stylesheet" href="picsimlab.css">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" href="../favicon-32x32.png" sizes="32x32" type="image/png">
+    <link rel="icon" href="../favicon-16x16.png" sizes="16x16" type="image/png">
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" sizes="180x180">
+    <link rel="manifest" href="../site.webmanifest">
+    <script src="coi-serviceworker.js"></script>
+</head>
+
+<body>
+    <div class="spinner" id='spinner'></div>
+    <div class="emscripten" id="status">Downloading...</div>
+
+    <div class="emscripten">
+        <progress value="0" max="100" id="progress" hidden=1></progress>
+    </div>
+
+    <div class='floating-bottom-left'>
+        <div class='floating-button'><button class='button' id='play_btn' onclick="togglePlay();"></button></div>
+        <div class='floating-button' id='up_btn' onclick='lxrad_scale_up()'>+</div>
+        <div class='floating-button' id='down_btn' onclick='lxrad_scale_down()'>-</div>
+    </div>
+    <div id="nav">
+        <div class="nav-btn" onclick="nav_toggle()">
+            <div class="nav-btn-bar1"></div>
+            <div class="nav-btn-bar2"></div>
+            <div class="nav-btn-bar3"></div>
+        </div>
+        <div class="main-nav-bar" id="main-nav-bar">
+            <ul class="main-nav-list">
+                <li class="main-nav-item">
+                    <div class="main-nav-link" onclick="nav_toggle();toggle_load_panel();">load file...</div>
+                </li>
+
+                <li class="main-nav-item">
+                    <a class="main-nav-link" onclick="nav_toggle()" href="picsimlab_wasm.html">wasm version</a>
+                </li>
+
+                <li class="main-nav-item">
+                    <a class="main-nav-link" onclick="nav_toggle()" href="picsimlab_mt.html">wasm mt version</a>
+                </li>
+
+                <li class="main-nav-item">
+                    <a class="main-nav-link" onclick="nav_toggle()" href="http://github.com/lcgamboa/picsimlab"
+                        target="_blank">source</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="panel hidden" id="systems_panel">
+        <div class="panel-content" id="systems_panel_container">
+        </div>
+    </div>
+
+    <div class="panel hidden" id="quickload_panel">
+        <div class="panel-content" id="quickload_panel_container">
+            <ul class="panel-list" id="quickload-list">
+                <!-- will be populated by JS -->
+            </ul>
+        </div>
+    </div>
+
+    <input type='file' id='filepicker' style='display:none' onchange='load_file(this.files)'>
+    <div class="panel hidden" id="load_panel">
+        <div class="panel-content panel-text-area" id="load_panel_container">
+            Click 'Load' button or drop file<br>
+            <div style="text-align:left;padding-top:10px;padding-left:30px">
+                <b>Accepted file types:</b><br>
+                <ul>
+                    <li><b>Intel hex file:</b> .hex</li>
+                    <li><b>PICSimLab Zipped Workspace:</b> .pzw</li>
+                    <li><b>PICSimLab part configuration file:</b> .pcf</li>
+                </ul>
+            </div>
+            <div class="panel-button-row">
+                <div class="panel-button" onclick="toggle_load_panel();ui_open_filepicker();">Load...</div>
+                <div class="panel-button" onclick="toggle_load_panel();">Cancel</div>
+            </div>
+        </div>
+    </div>
+
+
+    <canvas class="game" id="canvas" oncontextmenu="event.preventDefault()"></canvas>
+    <script type="text/javascript" src="emsc.js"></script>
+
+    {{{ SCRIPT }}}
+
+</body>
+
+</html>
